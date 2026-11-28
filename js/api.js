@@ -2,7 +2,8 @@
 import { SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_JS } from './config.js';
 import { todayAD } from './bs.js';
 
-export const LIVE = !!(SUPABASE_URL && SUPABASE_ANON_KEY);
+// ?demo=1 on the address opens a practice copy (sample data kept only in this browser)
+export const LIVE = !!(SUPABASE_URL && SUPABASE_ANON_KEY) && !new URLSearchParams(location.search).has('demo');
 const BASE_URL = SUPABASE_URL === 'same-origin' ? location.origin : SUPABASE_URL;
 // invite / password-recovery links arrive as #access_token=...&type=invite|recovery
 export const AUTH_LINK_TYPE = new URLSearchParams(location.hash.replace(/^#/, '')).get('type');
@@ -179,10 +180,30 @@ export async function taskReview(id, approve, comment) {
   const t = D.tasks.find(x => x.id === +id);
   if (t.status !== 'submitted') throw new Error('Task is not awaiting review');
   if (!canCheck(t.department_id)) throw new Error('Only the department head or admin can review');
-  if (t.maker === ME.id) throw new Error('Maker-checker: you cannot approve your own submission');
+  if (t.maker === ME.id && !isAdmin()) throw new Error('Maker-checker: you cannot approve your own submission');
   if (!approve && !String(comment || '').trim()) throw new Error('Give a reason for rejection');
   demoUpdateTask(id, { status: approve ? 'approved' : 'rejected', checker: ME.id, reviewed_at: new Date().toISOString(), review_comment: comment || null });
   if (t.maker) demoNotify([t.maker], approve ? 'Approved' : 'Returned for correction', D.obligations.find(o => o.id === t.obligation_id).title, '#/task/' + id); save();
+}
+export async function taskAdminComplete(id, completedOn, evidenceRef, comment) {
+  if (LIVE) { const { error } = await sb.rpc('task_admin_complete', { p_task: id, p_completed_on: completedOn, p_evidence_ref: evidenceRef || '', p_comment: comment || null }); return err(error); }
+  const t = D.tasks.find(x => x.id === +id);
+  if (!isAdmin()) throw new Error('Admin only');
+  if (t.status === 'approved') throw new Error('Task is already approved');
+  if (!completedOn) throw new Error('Completion date is required');
+  if (!String(evidenceRef || '').trim() && !D.evidence.some(e => e.task_id === +id)) throw new Error('Attach evidence or give an evidence reference');
+  demoUpdateTask(id, { status: 'approved', maker: t.maker || ME.id, checker: ME.id, completed_on: completedOn, evidence_ref: evidenceRef || t.evidence_ref, reviewed_at: new Date().toISOString(), review_comment: 'Completed by Admin (single sign-off)' + (comment ? ': ' + comment : '') });
+  if (comment) await addComment(id, comment);
+}
+export async function taskReopen(id, reason, to = 'submitted') {
+  if (LIVE) { const { error } = await sb.rpc('task_reopen', { p_task: id, p_reason: reason, p_to: to }); return err(error); }
+  const t = D.tasks.find(x => x.id === +id);
+  if (!['approved', 'not_applicable'].includes(t.status)) throw new Error('Only approved or not-applicable tasks can be reopened');
+  if (!canCheck(t.department_id)) throw new Error('Only the department head or admin can reopen');
+  if (!String(reason || '').trim()) throw new Error('Give the reason for reopening');
+  if (to === 'submitted' && !t.maker) to = 'rejected';
+  demoUpdateTask(id, { status: to, checker: to === 'rejected' ? ME.id : null, review_comment: 'Reopened: ' + reason });
+  await addComment(id, `REOPENED (${to === 'submitted' ? 'back to awaiting approval' : 'returned to maker'}): ${reason}`);
 }
 export async function taskAssign(id, userId) {
   if (LIVE) { const { error } = await sb.rpc('task_assign', { p_task: id, p_user: userId || null }); return err(error); }

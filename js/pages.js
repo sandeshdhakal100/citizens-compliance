@@ -125,10 +125,12 @@ export async function taskDetail(el, id) {
           ${t.status === 'rejected' ? `<div class="cite" style="border-color:var(--red);background:var(--red-soft)"><b>Returned for correction:</b> ${esc(t.review_comment)}</div>` : ''}
           ${t.status === 'not_applicable' ? `<div class="cite"><b>Marked not applicable:</b> ${esc(t.review_comment)}</div>` : ''}
           <div class="row mt" id="actions">
-            ${work && t.status !== 'in_progress' ? '<button class="btn" id="start">Start</button>' : ''}
-            ${work ? '<button class="btn primary" id="submit">Submit for approval</button>' : ''}
+            ${api.isAdmin() && !isDone(t) && t.status !== 'submitted' ? '<button class="btn primary" id="adminDone">Complete &amp; sign off</button>' : ''}
+            ${work && t.status !== 'in_progress' && !api.isAdmin() ? '<button class="btn" id="start">Start</button>' : ''}
+            ${work && !api.isAdmin() ? '<button class="btn primary" id="submit">Submit for approval</button>' : ''}
             ${check ? '<button class="btn primary" id="approve">Approve</button><button class="btn danger" id="reject">Return</button>' : ''}
             ${head_ && !isDone(t) ? '<button class="btn" id="assign">Assign</button><button class="btn" id="na">Not applicable</button>' : ''}
+            ${head_ && isDone(t) ? '<button class="btn" id="reopen">Reopen</button>' : ''}
             ${work ? '<label class="btn" style="margin:0">Upload evidence<input type="file" id="file" hidden></label>' : ''}
           </div>
         </div>
@@ -165,6 +167,23 @@ export async function taskDetail(el, id) {
       <div class="field"><label>Comment (optional)</label><textarea id="cmt"></textarea></div>
       <p class="small muted">A different person (Department Head or Admin) must approve it. Upload files with “Upload evidence”.</p>`,
     [{ label: 'Cancel' }, { label: 'Submit', cls: 'primary', onClick: async bg => { await api.taskSubmit(t.id, $('#dt', bg).value, $('#ref', bg).value, $('#cmt', bg).value); toast('Submitted for approval'); reload(); } }]));
+  on('#adminDone', () => modal('Complete & sign off (Admin)', `
+      <div class="field"><label>Date completed / filed (AD)</label><input type="date" id="dt" value="${todayAD()}"></div>
+      <div class="field"><label>Evidence reference (receipt no., letter ref., portal acknowledgement)</label><input id="ref" value="${esc(t.evidence_ref || '')}"></div>
+      <div class="field"><label>Attach evidence files (optional, you can select several)</label><input type="file" id="files" multiple></div>
+      <div class="field"><label>Note (optional)</label><textarea id="cmt"></textarea></div>
+      <p class="small muted">Recorded as "Completed by Admin (single sign-off)". You can Reopen it later if needed.</p>`,
+    [{ label: 'Cancel' }, { label: 'Complete', cls: 'primary', onClick: async bg => {
+      const files = [...($('#files', bg).files || [])];
+      for (const f of files) await api.uploadEvidence(t.id, f);
+      await api.taskAdminComplete(t.id, $('#dt', bg).value, $('#ref', bg).value, $('#cmt', bg).value);
+      toast('Completed and signed off'); reload();
+    } }]));
+  on('#reopen', () => modal('Reopen task', `
+      <p class="small">Use this to correct a mistaken approval. The original approval stays in the history and audit trail.</p>
+      <div class="field"><label>Reason (required)</label><textarea id="c"></textarea></div>
+      <div class="field"><label>Send it to</label><select id="to">${t.maker ? '<option value="submitted">Awaiting approval (review again)</option>' : ''}<option value="rejected">Returned to the person who did it, for correction</option></select></div>`,
+    [{ label: 'Cancel' }, { label: 'Reopen', cls: 'danger', onClick: async bg => { await api.taskReopen(t.id, $('#c', bg).value, $('#to', bg).value); toast('Task reopened'); reload(); } }]));
   on('#approve', () => modal('Approve', `<p>Confirm the filing/evidence is correct and complete.</p><div class="field"><label>Note (optional)</label><textarea id="c"></textarea></div>`,
     [{ label: 'Cancel' }, { label: 'Approve', cls: 'primary', onClick: async bg => { await api.taskReview(t.id, true, $('#c', bg).value); toast('Approved'); reload(); } }]));
   on('#reject', () => modal('Return for correction', `<div class="field"><label>Reason (required)</label><textarea id="c"></textarea></div>`,
