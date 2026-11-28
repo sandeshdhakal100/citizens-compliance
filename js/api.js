@@ -1,6 +1,6 @@
 // Data layer: Supabase (live) or Demo (in-browser). Pages only call these functions.
-import { SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_JS } from './config.js';
-import { todayAD } from './bs.js';
+import { SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_JS } from './config.js?v=20261128232155';
+import { todayAD } from './bs.js?v=20261128232155';
 
 // ?demo=1 on the address opens a practice copy (sample data kept only in this browser)
 export const LIVE = !!(SUPABASE_URL && SUPABASE_ANON_KEY) && !new URLSearchParams(location.search).has('demo');
@@ -35,7 +35,7 @@ export async function init() {
       if (uid !== ME.id) location.reload();
     });
   } else {
-    const { DEMO } = await import('./demo-data.js');
+    const { DEMO } = await import('./demo-data.js?v=20261128232155');
     let saved = null; try { saved = JSON.parse(localStorage.getItem('cc-demo') || 'null'); } catch { }
     D = saved && saved.v === 3 ? saved : demoState(DEMO);
   }
@@ -344,7 +344,7 @@ export async function upsertObligations(rows) {
 }
 export async function addTask(obligationId, fyId, label, y, m, d) {
   if (LIVE) { const { data, error } = await sb.rpc('admin_add_task', { p_obligation: obligationId, p_fy: fyId, p_label: label, y, m, d }); err(error); return data; }
-  const { toAD } = await import('./bs.js');
+  const { toAD } = await import('./bs.js?v=20261128232155');
   const o = D.obligations.find(x => x.id === obligationId); if (!o) throw new Error('Unknown obligation ' + obligationId);
   const t = { id: ++D.seq, obligation_id: obligationId, fy_id: fyId, instance_label: label, y, m, d, due_ad: toAD(y, m, d), department_id: o.department_id, status: 'not_started' };
   D.tasks.push(t); demoAudit('INSERT', 'tasks', t.id, null, t); save(); return t.id;

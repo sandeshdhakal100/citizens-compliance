@@ -1,8 +1,8 @@
-import * as api from './api.js';
-import { esc, toast, icon, $, modal } from './ui.js';
-import { adToBSText, todayAD } from './bs.js';
-import * as P from './pages.js';
-import * as A from './admin.js';
+import * as api from './api.js?v=20261128232155';
+import { esc, toast, icon, $, modal } from './ui.js?v=20261128232155';
+import { adToBSText, todayAD } from './bs.js?v=20261128232155';
+import * as P from './pages.js?v=20261128232155';
+import * as A from './admin.js?v=20261128232155';
 
 const root = document.getElementById('root');
 const ROUTES = [
