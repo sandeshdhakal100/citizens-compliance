@@ -1,6 +1,6 @@
 // Data layer: Supabase (live) or Demo (in-browser). Pages only call these functions.
-import { SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_JS } from './config.js?v=20261128232155';
-import { todayAD } from './bs.js?v=20261128232155';
+import { SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_JS } from './config.js?v=20261128234036';
+import { todayAD } from './bs.js?v=20261128234036';
 
 // ?demo=1 on the address opens a practice copy (sample data kept only in this browser)
 export const LIVE = !!(SUPABASE_URL && SUPABASE_ANON_KEY) && !new URLSearchParams(location.search).has('demo');
@@ -35,7 +35,7 @@ export async function init() {
       if (uid !== ME.id) location.reload();
     });
   } else {
-    const { DEMO } = await import('./demo-data.js?v=20261128232155');
+    const { DEMO } = await import('./demo-data.js?v=20261128234036');
     let saved = null; try { saved = JSON.parse(localStorage.getItem('cc-demo') || 'null'); } catch { }
     D = saved && saved.v === 3 ? saved : demoState(DEMO);
   }
@@ -245,6 +245,25 @@ export async function uploadEvidence(taskId, file) {
   const e = { id: ++D.seq, task_id: +taskId, storage_path: path, file_name: file.name + ' (demo: file not stored)', sha256: hash, uploaded_by: ME.id, uploaded_at: new Date().toISOString() };
   D.evidence.push(e); demoAudit('INSERT', 'evidence', e.id, null, e); save();
 }
+// All evidence files the user may see (RLS filters by department), newest first, with task and obligation details.
+export async function evidenceAll() {
+  if (LIVE) {
+    const all = []; let from = 0;
+    for (;;) {
+      const { data, error } = await sb.from('evidence')
+        .select('*, task:tasks(id, obligation_id, instance_label, department_id, status, completed_on, evidence_ref, due_ad, obligation:obligations(title, law_title, reference))')
+        .order('uploaded_at', { ascending: false }).range(from, from + 999);
+      err(error); all.push(...data); if (data.length < 1000) break; from += 1000;
+    }
+    return all;
+  }
+  return D.evidence.filter(e => { const t = D.tasks.find(x => x.id === e.task_id); return t && demoVisible(t); })
+    .map(e => ({ ...e, task: demoTask(D.tasks.find(x => x.id === e.task_id)) })).reverse();
+}
+export async function evidenceBlob(path) {   // file contents, for ZIP download
+  if (!LIVE) throw new Error('Demo mode does not store files');
+  const { data, error } = await sb.storage.from('evidence').download(path); err(error); return data;
+}
 export async function evidenceUrl(path) {
   if (!LIVE) throw new Error('Demo mode does not store files');
   const { data, error } = await sb.storage.from('evidence').createSignedUrl(path, 120); err(error); return data.signedUrl;
@@ -344,7 +363,7 @@ export async function upsertObligations(rows) {
 }
 export async function addTask(obligationId, fyId, label, y, m, d) {
   if (LIVE) { const { data, error } = await sb.rpc('admin_add_task', { p_obligation: obligationId, p_fy: fyId, p_label: label, y, m, d }); err(error); return data; }
-  const { toAD } = await import('./bs.js?v=20261128232155');
+  const { toAD } = await import('./bs.js?v=20261128234036');
   const o = D.obligations.find(x => x.id === obligationId); if (!o) throw new Error('Unknown obligation ' + obligationId);
   const t = { id: ++D.seq, obligation_id: obligationId, fy_id: fyId, instance_label: label, y, m, d, due_ad: toAD(y, m, d), department_id: o.department_id, status: 'not_started' };
   D.tasks.push(t); demoAudit('INSERT', 'tasks', t.id, null, t); save(); return t.id;

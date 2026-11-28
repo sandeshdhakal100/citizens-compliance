@@ -1,18 +1,19 @@
-import * as api from './api.js?v=20261128232155';
-import { esc, toast, icon, $, modal } from './ui.js?v=20261128232155';
-import { adToBSText, todayAD } from './bs.js?v=20261128232155';
-import * as P from './pages.js?v=20261128232155';
-import * as A from './admin.js?v=20261128232155';
+import * as api from './api.js?v=20261128234036';
+import { esc, toast, icon, $, modal } from './ui.js?v=20261128234036';
+import { adToBSText, todayAD } from './bs.js?v=20261128234036';
+import * as P from './pages.js?v=20261128234036';
+import * as A from './admin.js?v=20261128234036';
+import { evidenceRegister } from './evidence.js?v=20261128234036';
 
 const root = document.getElementById('root');
 const ROUTES = [
   [/^#?\/?$/, P.dashboard], [/^#\/tasks/, P.tasks], [/^#\/task\/(\d+)/, P.taskDetail], [/^#\/calendar(?:\/(\d+)\/(\d+))?/, P.calendar],
-  [/^#\/register/, P.register], [/^#\/obligation\/([\w-]+)/, P.obligationDetail], [/^#\/decisions/, P.decisions],
+  [/^#\/register/, P.register], [/^#\/obligation\/([\w-]+)/, P.obligationDetail], [/^#\/decisions/, P.decisions], [/^#\/evidence/, evidenceRegister],
   [/^#\/calculator/, P.calculator], [/^#\/ask/, P.ask], [/^#\/laws/, P.lawsPage],
   [/^#\/admin\/users/, A.users], [/^#\/admin\/tools/, A.tools], [/^#\/admin\/audit/, A.audit], [/^#\/security/, A.security],
 ];
 const NAV = [
-  ['Work', [['#/', 'Dashboard', 'dash'], ['#/tasks', 'Compliance tasks', 'list'], ['#/calendar', 'BS calendar', 'cal'], ['#/decisions', 'Decision tracker', 'gavel']]],
+  ['Work', [['#/', 'Dashboard', 'dash'], ['#/tasks', 'Compliance tasks', 'list'], ['#/calendar', 'BS calendar', 'cal'], ['#/decisions', 'Decision tracker', 'gavel'], ['#/evidence', 'Evidence register', 'doc']]],
   ['Knowledge', [['#/ask', 'Ask Compliance', 'ask'], ['#/register', 'Obligation register', 'book'], ['#/laws', 'Law library', 'law'], ['#/calculator', 'Deadline calculator', 'calc']]],
 ];
 const ADMIN_NAV = ['Administration', [['#/admin/users', 'Users & roles', 'users'], ['#/admin/tools', 'Import, roll-forward, backup', 'tool'], ['#/admin/audit', 'Audit trail', 'shield']]];
