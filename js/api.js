@@ -26,6 +26,13 @@ export async function init() {
     sb = createClient(BASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
     await sb.auth.getSession();                       // consumes invite/recovery tokens from the URL
     if (AUTH_LINK_TYPE) history.replaceState(null, '', location.pathname + '#/');
+    // One browser = one login. If another tab signs in as someone else (or signs out), refresh this tab
+    // so it never keeps showing the previous user's screens.
+    window.addEventListener('storage', e => {
+      if (!e.key || !/^sb-.*-auth-token$/.test(e.key) || !ME) return;
+      let uid = null; try { uid = JSON.parse(e.newValue || 'null')?.user?.id || null; } catch { }
+      if (uid !== ME.id) location.reload();
+    });
   } else {
     const { DEMO } = await import('./demo-data.js');
     let saved = null; try { saved = JSON.parse(localStorage.getItem('cc-demo') || 'null'); } catch { }
@@ -58,6 +65,15 @@ export async function session() {
   return { user: { email: ME.email }, profile: ME };
 }
 export const me = () => ME;
+export async function approvalCount() {   // tasks this user may approve now
+  if (!ME || !['admin', 'dept_head'].includes(ME.role)) return 0;
+  if (LIVE) {
+    let q = sb.from('tasks').select('id', { count: 'exact', head: true }).eq('status', 'submitted').neq('maker', ME.id);
+    if (ME.role === 'dept_head') q = q.eq('department_id', ME.department_id);
+    const { count } = await q; return count || 0;
+  }
+  return D.tasks.filter(t => t.status === 'submitted' && t.maker !== ME.id && (ME.role === 'admin' || t.department_id === ME.department_id)).length;
+}
 export const isAdmin = () => ME?.role === 'admin';
 export const isViewer = () => ME?.role === 'viewer';
 export const canCheck = deptId => ME && (ME.role === 'admin' || (ME.role === 'dept_head' && ME.department_id === deptId));

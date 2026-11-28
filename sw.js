@@ -1,5 +1,5 @@
 // Service worker: caches the app shell only (never API data, so company data is not stored offline).
-const CACHE = 'cc-shell-v1';
+const CACHE = 'cc-shell-20261128231252';
 const SHELL = ['./', 'index.html', 'css/app.css', 'js/app.js', 'js/api.js', 'js/ui.js', 'js/bs.js', 'js/config.js', 'js/pages.js', 'js/admin.js', 'manifest.webmanifest', 'icons/icon.svg', 'vendor/supabase.js'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));

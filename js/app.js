@@ -36,6 +36,7 @@ async function route() {
   if (api.LIVE && api.isAdmin() && !location.hash.startsWith('#/security') && (await api.security()).require_admin_mfa) {
     try { const m = await api.mfaStatus(); if (m.current !== 'aal2') { location.hash = '#/security'; return; } } catch { }
   }
+  if (window.__shellUser !== s.profile.id) { root.innerHTML = ''; window.__shellUser = s.profile.id; }   // redraw for the real user
   shell();
   const h = location.hash || '#/';
   const content = $('#content');
@@ -52,13 +53,14 @@ async function route() {
 
 function shell() {
   if ($('#content')) return;          // already rendered
-  const u = api.me(); const groups = [...NAV]; if (api.isAdmin()) groups.push(ADMIN_NAV);
+  const u = api.me(); const groups = NAV.map(([g, items]) => [g, [...items]]); if (api.isAdmin()) groups.push(ADMIN_NAV);
+  if (['admin', 'dept_head'].includes(u.role)) groups[0][1].splice(2, 0, ['#/tasks?state=submitted', 'Approvals', 'shield']);
   const roleTxt = { admin: 'Admin', dept_head: 'Department Head', staff: 'Staff', viewer: 'Viewer / Auditor' }[u.role];
   root.innerHTML = `
   <div class="shell">
     <aside class="side" id="side">
       <div class="logo"><img src="icons/icon.svg" alt=""><div>Citizens Compliance<small>Citizens Share Broker Ltd</small></div></div>
-      <nav>${groups.map(([g, items]) => `<div class="sect">${g}</div>` + items.map(([href, label, ic]) => `<a href="${href}" data-nav="${href}">${icon(ic)}${label}</a>`).join('')).join('')}</nav>
+      <nav>${groups.map(([g, items]) => `<div class="sect">${g}</div>` + items.map(([href, label, ic]) => `<a href="${href}" data-nav="${href}">${icon(ic)}${label}${label === 'Approvals' ? '<span class="navbadge" id="apprBadge" hidden></span>' : ''}</a>`).join('')).join('')}</nav>
       <div class="me"><b>${esc(u.full_name || u.email)}</b>${esc(roleTxt)}${u.dept ? ' · ' + esc(u.dept.name) : ''}
         <div class="row mt8"><a href="#/security" class="small">Security</a><span class="muted">·</span><a href="#" id="signout" class="small">Sign out</a></div></div>
     </aside>
@@ -67,6 +69,7 @@ function shell() {
       <header class="top">
         <button class="btn sm menu-btn" id="menu" aria-label="Menu">${icon('menu')}</button>
         <div class="today">Today: <b>${adToBSText(todayAD())}</b> · ${todayAD()}</div>
+        <div class="who">Signed in as <b>${esc(u.full_name || u.email)}</b> <span class="b ${u.role === 'admin' ? 'red' : u.role === 'dept_head' ? 'blue' : ''}">${esc(roleTxt)}</span></div>
         <div class="grow"></div>
         <button class="btn sm bell" id="bell" aria-label="Notifications">${icon('bell')}<span class="dot" hidden></span></button>
         <button class="btn sm" id="theme" aria-label="Toggle theme">◐</button>
@@ -85,7 +88,10 @@ function shell() {
   $('#bell').onclick = showNotifications;
   refreshBell();
 }
-async function refreshBell() { try { const n = await api.notifications(); const dot = $('#bell .dot'); if (dot) dot.hidden = !n.some(x => !x.read_at); } catch { } }
+async function refreshBell() {
+  try { const n = await api.notifications(); const dot = $('#bell .dot'); if (dot) dot.hidden = !n.some(x => !x.read_at); } catch { }
+  try { const c = await api.approvalCount(); const b = $('#apprBadge'); if (b) { b.textContent = c; b.hidden = !c; } } catch { }
+}
 async function showNotifications() {
   const n = await api.notifications();
   await modal('Notifications', n.length ? '<ul class="timeline">' + n.map(x => `<li><a href="${esc(x.link || '#/')}" class="nl"><b>${esc(x.title)}</b></a><div class="small">${esc(x.body || '')}</div><div class="small muted">${new Date(x.created_at).toLocaleString()}</div></li>`).join('') + '</ul>' : '<div class="empty">No notifications.</div>');
@@ -93,7 +99,8 @@ async function showNotifications() {
 }
 function markNav(h) {
   document.querySelectorAll('[data-nav]').forEach(a => {
-    const k = a.dataset.nav; a.classList.toggle('on', k === '#/' ? (h === '#/' || h === '') : h.startsWith(k));
+    const k = a.dataset.nav; const appr = h.includes('state=submitted');
+    a.classList.toggle('on', k === '#/' ? (h === '#/' || h === '') : k.includes('state=submitted') ? appr : (h.startsWith(k) && !(k === '#/tasks' && appr)));
   });
   refreshBell();
 }

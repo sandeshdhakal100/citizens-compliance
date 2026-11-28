@@ -4,7 +4,12 @@ import { MONTHS, CAL, toAD, toBS, todayAD } from './bs.js';
 
 const head = (t, s, a = '') => `<div class="pagehead"><div><h1>${t}</h1>${s ? `<p>${s}</p>` : ''}</div><div class="actions">${a}</div></div>`;
 const ROLE = { admin: 'Admin', dept_head: 'Department Head', staff: 'Staff', viewer: 'Viewer / Auditor' };
-const guard = el => { if (!api.isAdmin()) { el.innerHTML = '<div class="card empty">Admin only.</div>'; return false; } return true; };
+const guard = el => {
+  if (api.isAdmin()) return true;
+  const u = api.me() || {};
+  el.innerHTML = `<div class="card empty">Admin only. You are signed in as <b>${esc(u.full_name || u.email || '?')}</b> (${esc(ROLE[u.role] || u.role || '')}).<br><span class="small">If this is not you, sign out and sign in with your Admin account. Use a different browser or a private window to test other users.</span></div>`;
+  return false;
+};
 
 // ------------------------------------------------------------ users
 export async function users(el) {
