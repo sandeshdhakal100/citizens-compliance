@@ -1,0 +1,149 @@
+import * as api from './api.js';
+import { esc, toast, icon, $, modal } from './ui.js';
+import { adToBSText, todayAD } from './bs.js';
+import * as P from './pages.js';
+import * as A from './admin.js';
+
+const root = document.getElementById('root');
+const ROUTES = [
+  [/^#?\/?$/, P.dashboard], [/^#\/tasks/, P.tasks], [/^#\/task\/(\d+)/, P.taskDetail], [/^#\/calendar(?:\/(\d+)\/(\d+))?/, P.calendar],
+  [/^#\/register/, P.register], [/^#\/obligation\/([\w-]+)/, P.obligationDetail], [/^#\/decisions/, P.decisions],
+  [/^#\/calculator/, P.calculator], [/^#\/ask/, P.ask], [/^#\/laws/, P.lawsPage],
+  [/^#\/admin\/users/, A.users], [/^#\/admin\/tools/, A.tools], [/^#\/admin\/audit/, A.audit], [/^#\/security/, A.security],
+];
+const NAV = [
+  ['Work', [['#/', 'Dashboard', 'dash'], ['#/tasks', 'Compliance tasks', 'list'], ['#/calendar', 'BS calendar', 'cal'], ['#/decisions', 'Decision tracker', 'gavel']]],
+  ['Knowledge', [['#/ask', 'Ask Compliance', 'ask'], ['#/register', 'Obligation register', 'book'], ['#/laws', 'Law library', 'law'], ['#/calculator', 'Deadline calculator', 'calc']]],
+];
+const ADMIN_NAV = ['Administration', [['#/admin/users', 'Users & roles', 'users'], ['#/admin/tools', 'Import, roll-forward, backup', 'tool'], ['#/admin/audit', 'Audit trail', 'shield']]];
+
+async function start() {
+  try { await api.init(); } catch (e) { root.innerHTML = `<div class="boot">Could not start: ${esc(e.message)}</div>`; return; }
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
+  window.addEventListener('hashchange', route);
+  await route();
+}
+
+async function route() {
+  let s = null;
+  try { s = await api.session(); } catch (e) { toast(e.message, true); }
+  if (!s) return loginView();
+  if (api.LIVE && ['invite', 'recovery'].includes(api.AUTH_LINK_TYPE) && !window.__pwSet) return setPasswordView(api.AUTH_LINK_TYPE);
+  if (!s.profile) {
+    root.innerHTML = `<div class="login"><div class="card"><h2>Account not activated</h2><p class="muted">Your login works, but the Admin has not activated your profile or assigned a department yet. Please contact the Compliance Officer.</p><button class="btn" id="lo">Sign out</button></div></div>`;
+    $('#lo').onclick = async () => { await api.signOut(); route(); }; return;
+  }
+  if (api.LIVE && api.isAdmin() && !location.hash.startsWith('#/security') && (await api.security()).require_admin_mfa) {
+    try { const m = await api.mfaStatus(); if (m.current !== 'aal2') { location.hash = '#/security'; return; } } catch { }
+  }
+  shell();
+  const h = location.hash || '#/';
+  const content = $('#content');
+  for (const [re, fn] of ROUTES) {
+    const m = h.match(re);
+    if (m) {
+      content.innerHTML = '<div class="empty">Loading…</div>';
+      try { await fn(content, ...m.slice(1)); } catch (e) { content.innerHTML = `<div class="card"><h2>Something went wrong</h2><p>${esc(e.message)}</p></div>`; }
+      markNav(h); window.scrollTo(0, 0); return;
+    }
+  }
+  content.innerHTML = '<div class="empty">Page not found.</div>';
+}
+
+function shell() {
+  if ($('#content')) return;          // already rendered
+  const u = api.me(); const groups = [...NAV]; if (api.isAdmin()) groups.push(ADMIN_NAV);
+  const roleTxt = { admin: 'Admin', dept_head: 'Department Head', staff: 'Staff', viewer: 'Viewer / Auditor' }[u.role];
+  root.innerHTML = `
+  <div class="shell">
+    <aside class="side" id="side">
+      <div class="logo"><img src="icons/icon.svg" alt=""><div>Citizens Compliance<small>Citizens Share Broker Ltd</small></div></div>
+      <nav>${groups.map(([g, items]) => `<div class="sect">${g}</div>` + items.map(([href, label, ic]) => `<a href="${href}" data-nav="${href}">${icon(ic)}${label}</a>`).join('')).join('')}</nav>
+      <div class="me"><b>${esc(u.full_name || u.email)}</b>${esc(roleTxt)}${u.dept ? ' · ' + esc(u.dept.name) : ''}
+        <div class="row mt8"><a href="#/security" class="small">Security</a><span class="muted">·</span><a href="#" id="signout" class="small">Sign out</a></div></div>
+    </aside>
+    <div class="main">
+      ${api.LIVE ? '' : `<div class="banner">DEMO MODE – no database connected. Statutory register only; changes stay in this browser. <a href="#" id="reset">Reset demo</a></div>`}
+      <header class="top">
+        <button class="btn sm menu-btn" id="menu" aria-label="Menu">${icon('menu')}</button>
+        <div class="today">Today: <b>${adToBSText(todayAD())}</b> · ${todayAD()}</div>
+        <div class="grow"></div>
+        <button class="btn sm bell" id="bell" aria-label="Notifications">${icon('bell')}<span class="dot" hidden></span></button>
+        <button class="btn sm" id="theme" aria-label="Toggle theme">◐</button>
+      </header>
+      <main class="content" id="content"></main>
+    </div>
+  </div>`;
+  $('#signout').onclick = async e => { e.preventDefault(); await api.signOut(); root.innerHTML = ''; route(); };
+  $('#menu').onclick = () => $('#side').classList.toggle('open');
+  $('#side').addEventListener('click', e => { if (e.target.closest('a')) $('#side').classList.remove('open'); });
+  $('#theme').onclick = () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = cur === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = next; try { localStorage.setItem('cc-theme', next); } catch { }
+  };
+  const r = $('#reset'); if (r) r.onclick = e => { e.preventDefault(); api.resetDemo(); };
+  $('#bell').onclick = showNotifications;
+  refreshBell();
+}
+async function refreshBell() { try { const n = await api.notifications(); const dot = $('#bell .dot'); if (dot) dot.hidden = !n.some(x => !x.read_at); } catch { } }
+async function showNotifications() {
+  const n = await api.notifications();
+  await modal('Notifications', n.length ? '<ul class="timeline">' + n.map(x => `<li><a href="${esc(x.link || '#/')}" class="nl"><b>${esc(x.title)}</b></a><div class="small">${esc(x.body || '')}</div><div class="small muted">${new Date(x.created_at).toLocaleString()}</div></li>`).join('') + '</ul>' : '<div class="empty">No notifications.</div>');
+  await api.markRead(n.filter(x => !x.read_at).map(x => x.id)); refreshBell();
+}
+function markNav(h) {
+  document.querySelectorAll('[data-nav]').forEach(a => {
+    const k = a.dataset.nav; a.classList.toggle('on', k === '#/' ? (h === '#/' || h === '') : h.startsWith(k));
+  });
+  refreshBell();
+}
+
+function loginView() {
+  const demo = !api.LIVE;
+  root.innerHTML = `
+  <div class="login"><div class="card">
+    <div class="logo"><img src="icons/icon.svg" alt=""><div><h1>Citizens Compliance</h1><div class="muted small">Citizens Share Broker Ltd</div></div></div>
+    ${demo ? `<p class="small muted">Demo mode (no database connected). Choose a role to preview the app.</p>
+      <div class="field"><label>Demo user</label><select id="u">${api.demoUsers().map(u => `<option value="${u.id}">${esc(u.full_name)}</option>`).join('')}</select></div>
+      <button class="btn primary" id="go" style="width:100%">Enter demo</button>`
+    : `<form id="f"><div class="field"><label>Email</label><input id="e" type="email" autocomplete="username" required></div>
+      <div class="field"><label>Password</label><input id="p" type="password" autocomplete="current-password" required></div>
+      <button class="btn primary" style="width:100%">Sign in</button></form>
+      <p class="small mt"><a href="#" id="fp">Forgot password?</a></p>
+      <p class="small muted">Accounts are issued by the Admin. There is no self sign-up.</p>`}
+  </div></div>`;
+  if (demo) $('#go').onclick = async () => { await api.signIn($('#u').value); root.innerHTML = ''; route(); };
+  else {
+    $('#f').onsubmit = async e => {
+      e.preventDefault();
+      try { await api.signIn($('#e').value.trim(), $('#p').value); root.innerHTML = ''; await mfaStep(); }
+      catch (x) { toast(x.message, true); }
+    };
+    $('#fp').onclick = async e => { e.preventDefault(); const em = $('#e').value.trim(); if (!em) return toast('Type your email first', true);
+      try { await api.resetPassword(em); toast('Password reset email sent'); } catch (x) { toast(x.message, true); } };
+  }
+}
+function setPasswordView(type) {
+  root.innerHTML = `<div class="login"><div class="card">
+    <div class="logo"><img src="icons/icon.svg" alt=""><div><h1>${type === 'invite' ? 'Welcome' : 'Reset password'}</h1><div class="muted small">Citizens Compliance</div></div></div>
+    <p class="small">${type === 'invite' ? 'Choose a password for your new account.' : 'Choose a new password.'} Use at least 8 characters.</p>
+    <form id="f"><div class="field"><label>New password</label><input id="p1" type="password" autocomplete="new-password" required></div>
+    <div class="field"><label>Repeat password</label><input id="p2" type="password" autocomplete="new-password" required></div>
+    <button class="btn primary" style="width:100%">Save password</button></form></div></div>`;
+  $('#f').onsubmit = async e => {
+    e.preventDefault();
+    if ($('#p1').value !== $('#p2').value) return toast('Passwords do not match', true);
+    try { await api.changePassword($('#p1').value); window.__pwSet = true; toast('Password saved'); root.innerHTML = ''; route(); } catch (x) { toast(x.message, true); }
+  };
+}
+async function mfaStep() {
+  const m = await api.mfaStatus();
+  if (m.next === 'aal2' && m.current !== 'aal2' && m.factors.length) {
+    const code = await modal('Two-factor authentication', `<div class="field"><label>6-digit code from your authenticator app</label><input id="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></div>`,
+      [{ label: 'Verify', cls: 'primary', onClick: async bg => { await api.mfaVerify(m.factors[0].id, bg.querySelector('#code').value.trim()); } }]);
+  }
+  route();
+}
+
+try { const t = localStorage.getItem('cc-theme'); if (t) document.documentElement.dataset.theme = t; } catch { }
+start();

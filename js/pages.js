@@ -1,0 +1,383 @@
+import * as api from './api.js';
+import { esc, toast, modal, badge, STATUS, downloadFile, toCSV, icon, $, $$ } from './ui.js';
+import { MONTHS, CAL, toAD, toBS, fmtBS, adToBSText, todayAD, daysBetween, addDaysAD, addMonthsBS, monthEnd } from './bs.js';
+
+// ------------------------------------------------------------ helpers
+const isDone = t => ['approved', 'not_applicable'].includes(t.status);
+export function stateOf(t, today = todayAD()) {
+  if (isDone(t)) return 'done';
+  if (t.status === 'submitted') return 'submitted';
+  if (!t.due_ad) return 'nodate';
+  const d = daysBetween(today, t.due_ad);
+  return d < 0 ? 'overdue' : d <= 30 ? 'due30' : 'upcoming';
+}
+const STATE = { done: ['Completed', 'green'], submitted: ['Awaiting approval', 'amber'], overdue: ['Date passed', 'red'], due30: ['Due ≤ 30 days', 'amber'], upcoming: ['Upcoming', 'blue'], nodate: ['No date', ''] };
+const dueTxt = t => t.due_ad ? `<div class="t nowrap">${fmtBS({ y: t.due_bs_year, m: t.due_bs_month, d: t.due_bs_day })}</div><div class="s">${t.due_ad}</div>` : '—';
+const daysTxt = t => { if (!t.due_ad || isDone(t)) return ''; const d = daysBetween(todayAD(), t.due_ad); return d < 0 ? `<span class="small" style="color:var(--red)">${-d} days ago</span>` : `<span class="small muted">in ${d} days</span>`; };
+const qs = () => Object.fromEntries(new URLSearchParams((location.hash.split('?')[1]) || ''));
+const setQS = o => { const base = location.hash.split('?')[0]; const p = new URLSearchParams(Object.entries(o).filter(([, v]) => v)); history.replaceState(null, '', base + (p.toString() ? '?' + p : '')); };
+let DEPTS = null; async function depts() { if (!DEPTS) DEPTS = await api.departments(); return DEPTS; }
+const deptName = (id) => (DEPTS || []).find(d => d.id === id)?.name || '—';
+let PROFILES = null; async function people() { if (!PROFILES) { try { PROFILES = await api.profiles(); } catch { PROFILES = []; } } return PROFILES; }
+const personName = id => (PROFILES || []).find(p => p.id === id)?.full_name || (id ? 'User' : '—');
+const head = (title, sub, actions = '') => `<div class="pagehead"><div><h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}</div><div class="actions">${actions}</div></div>`;
+const citeBadge = s => s === 'Verified in text' ? badge('Citation verified', 'green') : badge('Verify clause', 'amber');
+
+// ------------------------------------------------------------ dashboard
+export async function dashboard(el) {
+  const [T] = await Promise.all([api.tasks(), depts()]);
+  const today = todayAD(), u = api.me();
+  const st = T.map(t => [t, stateOf(t, today)]);
+  const count = k => st.filter(([, s]) => s === k).length;
+  const dueToDate = T.filter(t => t.due_ad && t.due_ad <= today);
+  const pct = dueToDate.length ? Math.round(100 * dueToDate.filter(isDone).length / dueToDate.length) : 100;
+  const byDept = DEPTS.map(d => {
+    const tt = st.filter(([t]) => t.department_id === d.id);
+    return { d, n: tt.length, done: tt.filter(([, s]) => s === 'done').length, sub: tt.filter(([, s]) => s === 'submitted').length, over: tt.filter(([, s]) => s === 'overdue').length, soon: tt.filter(([, s]) => s === 'due30').length };
+  }).filter(x => x.n);
+  const list = (rows, empty) => rows.length ? `<div class="tablewrap"><table><tbody>${rows.map(([t]) => `<tr class="click" data-href="#/task/${t.id}"><td style="width:150px">${dueTxt(t)}</td><td><div class="t">${esc(t.obligation?.title)}</div><div class="s">${esc(t.obligation_id)} · ${esc(t.instance_label)} · ${esc(deptName(t.department_id))}</div></td><td class="nowrap">${daysTxt(t)}</td></tr>`).join('')}</tbody></table></div>` : `<div class="empty">${empty}</div>`;
+  el.innerHTML = head(`Good ${new Date().getHours() < 12 ? 'morning' : new Date().getHours() < 17 ? 'afternoon' : 'evening'}, ${esc((u.full_name || '').split(' ')[0] || 'there')}`,
+      `FY 2083/84 compliance position${['admin', 'viewer'].includes(u.role) ? ' — all departments' : ' — ' + esc(u.dept?.name || '')}`,
+      `<a class="btn" href="#/tasks">${icon('list')}All tasks</a><a class="btn primary" href="#/ask">${icon('ask')}Ask Compliance</a>`) + `
+    <div class="grid g4">
+      <div class="card kpi red" data-href="#/tasks?state=overdue"><div class="lab">Date passed – not confirmed</div><div class="val">${count('overdue')}</div><div class="sub">record completion or escalate</div></div>
+      <div class="card kpi amber" data-href="#/tasks?state=due30"><div class="lab">Due in next 30 days</div><div class="val">${count('due30')}</div><div class="sub">plan now</div></div>
+      <div class="card kpi blue" data-href="#/tasks?state=submitted"><div class="lab">Awaiting approval</div><div class="val">${count('submitted')}</div><div class="sub">maker-checker queue</div></div>
+      <div class="card kpi green" data-href="#/tasks?state=done"><div class="lab">Compliance to date</div><div class="val">${pct}%</div><div class="sub">${dueToDate.filter(isDone).length} of ${dueToDate.length} due items completed</div></div>
+    </div>
+    <div class="grid g2 mt">
+      <div class="card"><h2>Date passed – confirm or file now</h2>${list(st.filter(([, s]) => s === 'overdue').slice(0, 8), 'Nothing overdue.')}${count('overdue') > 8 ? `<p class="small mt8"><a href="#/tasks?state=overdue">See all ${count('overdue')} →</a></p>` : ''}</div>
+      <div class="card"><h2>Next 30 days</h2>${list(st.filter(([, s]) => s === 'due30').slice(0, 8), 'Nothing due in the next 30 days.')}</div>
+    </div>
+    <div class="card mt"><h2>By department</h2>
+      <div class="tablewrap"><table><thead><tr><th>Department</th><th>Tasks</th><th>Completed</th><th>Awaiting approval</th><th>Date passed</th><th>Due ≤30 days</th><th style="width:28%">Progress</th></tr></thead><tbody>
+      ${byDept.map(x => `<tr class="click" data-href="#/tasks?dept=${x.d.id}"><td class="t">${esc(x.d.name)}</td><td>${x.n}</td><td>${x.done}</td><td>${x.sub}</td><td>${x.over ? `<b style="color:var(--red)">${x.over}</b>` : 0}</td><td>${x.soon}</td>
+        <td><div class="bar"><i style="width:${100 * x.done / x.n}%;background:var(--green)"></i><i style="width:${100 * x.sub / x.n}%;background:var(--amber)"></i><i style="width:${100 * x.over / x.n}%;background:var(--red)"></i></div></td></tr>`).join('')}
+      </tbody></table></div></div>`;
+  $$('[data-href]', el).forEach(r => r.onclick = () => location.hash = r.dataset.href);
+}
+
+// ------------------------------------------------------------ tasks list
+export async function tasks(el) {
+  const [T] = await Promise.all([api.tasks(), depts(), people()]);
+  const f = { state: '', dept: '', area: '', q: '', ...qs() };
+  const areas = [...new Set(T.map(t => t.obligation?.area).filter(Boolean))].sort();
+  el.innerHTML = head('Compliance tasks', 'Every dated obligation for FY 2083/84. Click a row to work on it.', `<button class="btn" id="csv">Export CSV</button>`) + `
+    <div class="filters">
+      <input type="search" id="q" placeholder="Search obligation, law, ID…" value="${esc(f.q)}">
+      <select id="state"><option value="">All statuses</option>${Object.entries(STATE).map(([k, [l]]) => `<option value="${k}" ${f.state === k ? 'selected' : ''}>${l}</option>`).join('')}<option value="open" ${f.state === 'open' ? 'selected' : ''}>All open</option></select>
+      <select id="dept"><option value="">All departments</option>${DEPTS.map(d => `<option value="${d.id}" ${+f.dept === d.id ? 'selected' : ''}>${esc(d.name)}</option>`).join('')}</select>
+      <select id="area"><option value="">All areas</option>${areas.map(a => `<option ${f.area === a ? 'selected' : ''}>${esc(a)}</option>`).join('')}</select>
+    </div><div id="tbl"></div>`;
+  const filtered = () => {
+    const q = $('#q').value.toLowerCase(), s = $('#state').value, d = $('#dept').value, a = $('#area').value;
+    setQS({ q: $('#q').value, state: s, dept: d, area: a });
+    return T.filter(t => {
+      const k = stateOf(t);
+      if (s === 'open' ? k === 'done' : s && k !== s) return false;
+      if (d && t.department_id !== +d) return false;
+      if (a && t.obligation?.area !== a) return false;
+      if (q && !`${t.obligation_id} ${t.obligation?.title} ${t.obligation?.law_title} ${t.obligation?.reference} ${t.instance_label}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+  };
+  const draw = () => {
+    const R = filtered();
+    $('#tbl').innerHTML = R.length ? `<div class="small muted" style="margin-bottom:6px">${R.length} tasks</div><div class="tablewrap"><table><thead><tr><th>Due</th><th>Obligation</th><th>Reference</th><th>Department</th><th>Status</th><th>Assignee</th></tr></thead><tbody>${R.map(t => {
+      const k = stateOf(t); const [sl, sc] = STATUS[t.status];
+      return `<tr class="click" data-href="#/task/${t.id}"><td style="width:140px">${dueTxt(t)}${daysTxt(t)}</td>
+      <td><div class="t">${esc(t.obligation?.title)}</div><div class="s">${esc(t.obligation_id)} · ${esc(t.instance_label)}</div></td>
+      <td class="small">${esc(t.obligation?.reference)}<div>${citeBadge(t.obligation?.citation_status)}</div></td>
+      <td class="small">${esc(deptName(t.department_id))}</td>
+      <td>${badge(sl, sc)}${k === 'overdue' ? '<div class="mt8">' + badge('Date passed', 'red') + '</div>' : ''}</td>
+      <td class="small">${esc(personName(t.assignee))}</td></tr>`;
+    }).join('')}</tbody></table></div>` : '<div class="card empty">No tasks match these filters.</div>';
+    $$('[data-href]', el).forEach(r => r.onclick = () => location.hash = r.dataset.href);
+  };
+  ['q', 'state', 'dept', 'area'].forEach(id => $('#' + id).addEventListener('input', draw));
+  $('#csv').onclick = () => downloadFile(`compliance-tasks-${todayAD()}.csv`, toCSV(filtered(), [
+    { label: 'Task ID', key: 'id' }, { label: 'Obligation ID', key: 'obligation_id' }, { label: 'Obligation', get: t => t.obligation?.title }, { label: 'Instance', key: 'instance_label' },
+    { label: 'Due (BS)', get: t => fmtBS({ y: t.due_bs_year, m: t.due_bs_month, d: t.due_bs_day }) }, { label: 'Due (AD)', key: 'due_ad' },
+    { label: 'Law', get: t => t.obligation?.law_title }, { label: 'Reference', get: t => t.obligation?.reference }, { label: 'Citation status', get: t => t.obligation?.citation_status },
+    { label: 'Department', get: t => deptName(t.department_id) }, { label: 'Status', get: t => STATUS[t.status][0] }, { label: 'Assignee', get: t => personName(t.assignee) },
+    { label: 'Completed on', key: 'completed_on' }, { label: 'Evidence ref', key: 'evidence_ref' }, { label: 'Review comment', key: 'review_comment' }]));
+  draw();
+}
+
+// ------------------------------------------------------------ task detail
+export async function taskDetail(el, id) {
+  const [t] = await Promise.all([api.task(+id), depts(), people()]);
+  if (!t) { el.innerHTML = '<div class="card empty">Task not found, or you do not have access to it.</div>'; return; }
+  const o = t.obligation || {}; const L = await api.laws(); const law = L.find(l => l.title === o.law_title);
+  const [C, E, H] = await Promise.all([api.comments(t.id), api.evidence(t.id), api.history('tasks', t.id)]);
+  const k = stateOf(t); const [sl, sc] = STATUS[t.status];
+  const steps = ['Not started', 'In progress', 'Submitted', 'Approved'];
+  const at = { not_started: 0, in_progress: 1, rejected: 1, submitted: 2, approved: 3, not_applicable: 3 }[t.status];
+  const work = api.canWork(t), check = api.canCheck(t.department_id) && t.status === 'submitted', head_ = api.canCheck(t.department_id);
+  el.innerHTML = head(esc(o.title), `${esc(t.obligation_id)} · ${esc(t.instance_label)} · ${esc(deptName(t.department_id))}`,
+      `<a class="btn" href="#/tasks">← Tasks</a>`) + `
+    <div class="grid g3" style="grid-template-columns:2fr 1fr">
+      <div>
+        <div class="card">
+          <div class="row">${badge(sl, sc)} ${['submitted', 'done'].includes(k) ? '' : badge(...STATE[k])} ${citeBadge(o.citation_status)}<div class="spacer"></div>
+            <span class="small muted">Due</span> <b>${t.due_ad ? fmtBS({ y: t.due_bs_year, m: t.due_bs_month, d: t.due_bs_day }) + ' · ' + t.due_ad : '—'}</b></div>
+          <div class="steps mt">${steps.map((s, i) => `<span class="${i < at ? 'done' : i === at ? 'on' : ''}">${s}</span>`).join('')}</div>
+          ${t.status === 'rejected' ? `<div class="cite" style="border-color:var(--red);background:var(--red-soft)"><b>Returned for correction:</b> ${esc(t.review_comment)}</div>` : ''}
+          ${t.status === 'not_applicable' ? `<div class="cite"><b>Marked not applicable:</b> ${esc(t.review_comment)}</div>` : ''}
+          <div class="row mt" id="actions">
+            ${work && t.status !== 'in_progress' ? '<button class="btn" id="start">Start</button>' : ''}
+            ${work ? '<button class="btn primary" id="submit">Submit for approval</button>' : ''}
+            ${check ? '<button class="btn primary" id="approve">Approve</button><button class="btn danger" id="reject">Return</button>' : ''}
+            ${head_ && !isDone(t) ? '<button class="btn" id="assign">Assign</button><button class="btn" id="na">Not applicable</button>' : ''}
+            ${work ? '<label class="btn" style="margin:0">Upload evidence<input type="file" id="file" hidden></label>' : ''}
+          </div>
+        </div>
+        <div class="card mt"><h2>Legal basis</h2>
+          <div class="cite"><b>${esc(o.law_title)}</b>, ${esc(o.reference)}${o.pdf_page && o.pdf_page !== '-' ? ', PDF page ' + esc(o.pdf_page) : ''}
+            ${o.citation_status !== 'Verified in text' ? '<div class="small" style="margin-top:4px">⚠ Section/clause number not confirmed in the text. Check the PDF page before quoting.</div>' : ''}</div>
+          <dl class="dl mt">
+            <dt>Authority</dt><dd>${esc(o.authority)}</dd><dt>Deadline rule</dt><dd>${esc(o.deadline_rule)}</dd><dt>Frequency</dt><dd>${esc(o.frequency)}</dd>
+            <dt>If not done</dt><dd>${esc(o.consequence)}</dd><dt>Evidence required</dt><dd>${esc(o.evidence_required)}</dd>
+            ${o.notes ? `<dt>Notes</dt><dd>${esc(o.notes)}</dd>` : ''}
+            <dt>Source</dt><dd>${law?.source_url ? `<a href="${esc(law.source_url)}" target="_blank" rel="noopener">Official source</a>` : '—'}${law?.file_path ? ` <span class="small muted">· Office copy: 01 Applicable Laws\\${esc(law.file_path)}</span>` : ''}</dd>
+          </dl></div>
+        <div class="card mt"><h2>Comments</h2>
+          ${C.length ? '<ul class="timeline">' + C.map(c => `<li><b>${esc(personName(c.author))}</b> <span class="small muted">${new Date(c.created_at).toLocaleString()}</span><div>${esc(c.body)}</div></li>`).join('') + '</ul>' : '<div class="muted small">No comments yet.</div>'}
+          ${api.isViewer() ? '' : '<div class="row mt"><input id="cm" placeholder="Add a comment" style="flex:1"><button class="btn" id="addc">Post</button></div>'}
+        </div>
+      </div>
+      <div>
+        <div class="card"><h2>Record</h2><dl class="dl" style="grid-template-columns:110px 1fr">
+          <dt>Assignee</dt><dd>${esc(personName(t.assignee))}</dd><dt>Completed on</dt><dd>${t.completed_on ? esc(t.completed_on) + '<div class="small muted">' + adToBSText(t.completed_on) + '</div>' : '—'}</dd>
+          <dt>Evidence ref</dt><dd>${esc(t.evidence_ref || '—')}</dd><dt>Maker</dt><dd>${esc(t.maker ? personName(t.maker) : '—')}</dd>
+          <dt>Checker</dt><dd>${esc(t.checker ? personName(t.checker) : '—')}</dd>${t.review_comment && t.status === 'approved' ? `<dt>Checker note</dt><dd>${esc(t.review_comment)}</dd>` : ''}</dl></div>
+        <div class="card mt"><h2>Evidence files</h2>${E.length ? '<ul class="timeline">' + E.map(e => `<li>${icon('doc')} <a href="#" data-path="${esc(e.storage_path)}">${esc(e.file_name)}</a><div class="small muted">${new Date(e.uploaded_at).toLocaleString()} · ${esc(personName(e.uploaded_by))}</div><div class="small muted" title="SHA-256">#${esc((e.sha256 || '').slice(0, 16))}</div></li>`).join('') + '</ul>' : '<div class="muted small">No files yet.</div>'}</div>
+        ${H ? `<div class="card mt"><h2>History</h2><ul class="timeline">${H.map(h => `<li><b>${esc(h.action)}</b> by ${esc(h.actor_email || '')}<div class="small muted">${new Date(h.at).toLocaleString()}</div>${h.new_data?.status && h.old_data?.status !== h.new_data?.status ? `<div class="small">${esc(h.old_data?.status || '')} → ${esc(h.new_data.status)}</div>` : ''}</li>`).join('')}</ul></div>` : ''}
+      </div>
+    </div>`;
+  const reload = () => taskDetail(el, id);
+  const act = async fn => { try { await fn(); toast('Saved'); reload(); } catch (e) { toast(e.message, true); } };
+  const on = (sel, fn) => { const b = $(sel, el); if (b) b.onclick = fn; };
+  on('#start', () => act(() => api.taskStart(t.id)));
+  on('#submit', () => modal('Submit for approval', `
+      <div class="field"><label>Date completed / filed (AD)</label><input type="date" id="dt" value="${todayAD()}"></div>
+      <div class="field"><label>Evidence reference (receipt no., letter ref., portal ack.)</label><input id="ref" value="${esc(t.evidence_ref || '')}"></div>
+      <div class="field"><label>Comment (optional)</label><textarea id="cmt"></textarea></div>
+      <p class="small muted">A different person (Department Head or Admin) must approve it. Upload files with “Upload evidence”.</p>`,
+    [{ label: 'Cancel' }, { label: 'Submit', cls: 'primary', onClick: async bg => { await api.taskSubmit(t.id, $('#dt', bg).value, $('#ref', bg).value, $('#cmt', bg).value); toast('Submitted for approval'); reload(); } }]));
+  on('#approve', () => modal('Approve', `<p>Confirm the filing/evidence is correct and complete.</p><div class="field"><label>Note (optional)</label><textarea id="c"></textarea></div>`,
+    [{ label: 'Cancel' }, { label: 'Approve', cls: 'primary', onClick: async bg => { await api.taskReview(t.id, true, $('#c', bg).value); toast('Approved'); reload(); } }]));
+  on('#reject', () => modal('Return for correction', `<div class="field"><label>Reason (required)</label><textarea id="c"></textarea></div>`,
+    [{ label: 'Cancel' }, { label: 'Return', cls: 'danger', onClick: async bg => { await api.taskReview(t.id, false, $('#c', bg).value); toast('Returned'); reload(); } }]));
+  on('#assign', () => {
+    const opts = (PROFILES || []).filter(p => p.active && (api.isAdmin() || p.department_id === t.department_id) && p.role !== 'viewer');
+    modal('Assign task', `<div class="field"><label>Assign to</label><select id="u"><option value="">— Unassigned —</option>${opts.map(p => `<option value="${p.id}" ${p.id === t.assignee ? 'selected' : ''}>${esc(p.full_name || p.email)}</option>`).join('')}</select></div>`,
+      [{ label: 'Cancel' }, { label: 'Save', cls: 'primary', onClick: async bg => { await api.taskAssign(t.id, $('#u', bg).value); toast('Assigned'); reload(); } }]);
+  });
+  on('#na', () => modal('Mark not applicable', `<div class="field"><label>Reason and legal basis (required)</label><textarea id="c"></textarea></div>`,
+    [{ label: 'Cancel' }, { label: 'Save', cls: 'primary', onClick: async bg => { await api.taskMarkNA(t.id, $('#c', bg).value); toast('Saved'); reload(); } }]));
+  const fi = $('#file', el); if (fi) fi.onchange = () => fi.files[0] && act(() => api.uploadEvidence(t.id, fi.files[0]));
+  on('#addc', () => { const v = $('#cm', el).value.trim(); if (v) act(() => api.addComment(t.id, v)); });
+  $$('[data-path]', el).forEach(a => a.onclick = async e => { e.preventDefault(); try { window.open(await api.evidenceUrl(a.dataset.path), '_blank', 'noopener'); } catch (x) { toast(x.message, true); } });
+}
+
+// ------------------------------------------------------------ BS calendar
+export async function calendar(el, y, m) {
+  const tb = toBS(todayAD());
+  y = +y || tb.y; m = +m || tb.m;
+  if (!CAL[y]) { y = tb.y; m = tb.m; }
+  const [T] = await Promise.all([api.tasks(), depts()]);
+  const first = toAD(y, m, 1), dow = new Date(first + 'T00:00:00Z').getUTCDay(), n = CAL[y][m - 1];
+  const prev = m === 1 ? [y - 1, 12] : [y, m - 1], next = m === 12 ? [y + 1, 1] : [y, m + 1];
+  const inMonth = T.filter(t => t.due_bs_year === y && t.due_bs_month === m);
+  const cells = [];
+  for (let i = 0; i < dow; i++) cells.push('<div class="d off"></div>');
+  for (let d = 1; d <= n; d++) {
+    const ad = toAD(y, m, d), ev = inMonth.filter(t => t.due_bs_day === d);
+    const cls = { done: 'green', overdue: 'red', due30: 'amber', submitted: 'amber' };
+    cells.push(`<div class="d ${ad === todayAD() ? 'today' : ''}"><div class="n">${d}<small>${ad.slice(5).replace('-', '/')}</small></div>${ev.map(t => `<a class="ev ${cls[stateOf(t)] || ''}" href="#/task/${t.id}" title="${esc(t.obligation?.title)}">${esc(t.obligation_id)} ${esc(t.obligation?.title)}</a>`).join('')}</div>`);
+  }
+  el.innerHTML = head(`${MONTHS[m - 1]} ${y}`, `${first} to ${toAD(y, m, n)} · ${inMonth.length} deadlines`,
+      `${CAL[prev[0]] ? `<a class="btn" href="#/calendar/${prev[0]}/${prev[1]}">←</a>` : ''}<a class="btn" href="#/calendar">Today</a>${CAL[next[0]] ? `<a class="btn" href="#/calendar/${next[0]}/${next[1]}">→</a>` : ''}`) + `
+    <div class="cal">${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => `<div class="dh">${d}</div>`).join('')}${cells.join('')}</div>
+    <p class="small muted mt">Red = date passed and not confirmed · Amber = due within 30 days or awaiting approval · Green = completed · Blue = upcoming.</p>`;
+}
+
+// ------------------------------------------------------------ obligation register
+export async function register(el) {
+  const [O] = await Promise.all([api.obligations(), depts()]);
+  const f = { q: '', area: '', cite: '', ...qs() };
+  const areas = [...new Set(O.map(o => o.area))].sort();
+  el.innerHTML = head('Obligation register', `${O.length} obligations · ${O.filter(o => o.citation_status === 'Verified in text').length} citations verified in the law text`, `<button class="btn" id="csv">Export CSV</button>`) + `
+    <div class="filters"><input type="search" id="q" placeholder="Search…" value="${esc(f.q)}">
+      <select id="area"><option value="">All areas</option>${areas.map(a => `<option ${a === f.area ? 'selected' : ''}>${esc(a)}</option>`).join('')}</select>
+      <select id="cite"><option value="">All citations</option><option value="v" ${f.cite === 'v' ? 'selected' : ''}>Verified in text</option><option value="x" ${f.cite === 'x' ? 'selected' : ''}>Verify clause</option></select></div><div id="tbl"></div>`;
+  const filtered = () => {
+    const q = $('#q').value.toLowerCase(), a = $('#area').value, c = $('#cite').value; setQS({ q: $('#q').value, area: a, cite: c });
+    return O.filter(o => (!a || o.area === a) && (!c || (c === 'v') === (o.citation_status === 'Verified in text')) && (!q || `${o.id} ${o.title} ${o.law_title} ${o.reference} ${o.authority}`.toLowerCase().includes(q)));
+  };
+  const draw = () => {
+    const R = filtered();
+    $('#tbl').innerHTML = `<div class="tablewrap"><table><thead><tr><th>ID</th><th>Obligation</th><th>Law & reference</th><th>Deadline rule</th><th>Department</th></tr></thead><tbody>${R.map(o => `<tr class="click" data-href="#/obligation/${o.id}"><td class="nowrap">${esc(o.id)}</td><td><div class="t">${esc(o.title)}</div><div class="s">${esc(o.area)}</div></td><td class="small"><div>${esc(o.law_title)}</div><div class="muted">${esc(o.reference)}${o.pdf_page && o.pdf_page !== '-' ? ' · p.' + esc(o.pdf_page) : ''}</div>${citeBadge(o.citation_status)}</td><td class="small">${esc(o.deadline_rule)}</td><td class="small">${esc(deptName(o.department_id))}</td></tr>`).join('')}</tbody></table></div>`;
+    $$('[data-href]', el).forEach(r => r.onclick = () => location.hash = r.dataset.href);
+  };
+  ['q', 'area', 'cite'].forEach(i => $('#' + i).addEventListener('input', draw));
+  $('#csv').onclick = () => downloadFile(`obligation-register-${todayAD()}.csv`, toCSV(filtered(), [
+    { label: 'id', key: 'id' }, { label: 'area', key: 'area' }, { label: 'title', key: 'title' }, { label: 'law_title', key: 'law_title' }, { label: 'reference', key: 'reference' },
+    { label: 'pdf_page', key: 'pdf_page' }, { label: 'citation_status', key: 'citation_status' }, { label: 'authority', key: 'authority' }, { label: 'deadline_rule', key: 'deadline_rule' },
+    { label: 'frequency', key: 'frequency' }, { label: 'consequence', key: 'consequence' }, { label: 'department', get: o => deptName(o.department_id) },
+    { label: 'evidence_required', key: 'evidence_required' }, { label: 'notes', key: 'notes' }]));
+  draw();
+}
+export async function obligationDetail(el, id) {
+  const [O, T] = await Promise.all([api.obligations(), api.tasks(), depts()]);
+  const o = O.find(x => x.id === id); if (!o) { el.innerHTML = '<div class="card empty">Not found.</div>'; return; }
+  const L = await api.laws(); const law = L.find(l => l.title === o.law_title);
+  const mine = T.filter(t => t.obligation_id === id);
+  el.innerHTML = head(esc(o.title), `${esc(o.id)} · ${esc(o.area)}`, '<a class="btn" href="#/register">← Register</a>') + `
+    <div class="card"><div class="cite"><b>${esc(o.law_title)}</b>, ${esc(o.reference)}${o.pdf_page && o.pdf_page !== '-' ? ', PDF page ' + esc(o.pdf_page) : ''} ${citeBadge(o.citation_status)}</div>
+      <dl class="dl mt"><dt>Authority</dt><dd>${esc(o.authority)}</dd><dt>Deadline rule</dt><dd>${esc(o.deadline_rule)}</dd><dt>Frequency</dt><dd>${esc(o.frequency)}</dd>
+      <dt>If not done</dt><dd>${esc(o.consequence)}</dd><dt>Department</dt><dd>${esc(deptName(o.department_id))}</dd><dt>Evidence</dt><dd>${esc(o.evidence_required)}</dd>
+      ${o.notes ? `<dt>Notes</dt><dd>${esc(o.notes)}</dd>` : ''}${o.event_rule ? `<dt>Event rule</dt><dd>${esc(o.event_rule.event)} ${o.event_rule.offset > 0 ? '+' : ''}${o.event_rule.offset} ${esc(o.event_rule.unit)} · <a href="#/calculator?o=${o.id}">open calculator</a></dd>` : ''}
+      <dt>Source</dt><dd>${law?.source_url ? `<a href="${esc(law.source_url)}" target="_blank" rel="noopener">Official source</a>` : '—'}</dd></dl></div>
+    <div class="card mt"><h2>Dated tasks</h2>${mine.length ? `<div class="tablewrap"><table><tbody>${mine.map(t => `<tr class="click" data-href="#/task/${t.id}"><td style="width:150px">${dueTxt(t)}</td><td>${esc(t.instance_label)}</td><td>${badge(...STATUS[t.status])}</td></tr>`).join('')}</tbody></table></div>` : '<div class="muted small">Event-based or ongoing – no fixed date. Use the deadline calculator when the event happens.</div>'}</div>`;
+  $$('[data-href]', el).forEach(r => r.onclick = () => location.hash = r.dataset.href);
+}
+
+// ------------------------------------------------------------ decisions
+export async function decisions(el) {
+  const [R] = await Promise.all([api.decisions(), depts()]);
+  const edit = api.canEditDecisions();
+  el.innerHTML = head('Board / AGM / committee decision tracker', 'Expected statutory decisions and every recorded decision with its follow-up action.',
+      `<button class="btn" id="csv">Export CSV</button>${edit ? '<button class="btn primary" id="add">Record decision</button>' : ''}`) + `
+    <div class="tablewrap"><table><thead><tr><th>Ref</th><th>Meeting</th><th>Agenda / decision</th><th>Legal basis</th><th>Department</th><th>Action deadline</th><th>Status</th></tr></thead><tbody>
+    ${R.map(d => `<tr class="${edit ? 'click' : ''}" data-id="${d.id}"><td class="nowrap">${esc(d.ref || '')}</td><td class="small">${esc(d.meeting_type)}${d.meeting_no ? ' #' + esc(d.meeting_no) : ''}<div class="muted">${esc(d.meeting_date_bs || '')}</div></td>
+      <td><div class="t">${esc(d.agenda)}</div>${d.decision_text ? `<div class="s">${esc(d.decision_text)}</div>` : ''}</td><td class="small">${esc(d.legal_basis || '')}</td><td class="small">${esc(deptName(d.department_id))}</td>
+      <td class="small nowrap">${esc(d.action_deadline_bs || 'Event-based')}<div class="muted">${esc(d.action_deadline_ad || '')}</div></td>
+      <td>${badge(d.status, /complete|Filed/.test(d.status) ? 'green' : /Overdue/.test(d.status) ? 'red' : /pending/.test(d.status) ? 'amber' : '')}</td></tr>`).join('')}
+    </tbody></table></div>`;
+  const form = d => {
+    d = d || { meeting_type: 'Board', status: 'Decided - action pending' };
+    const statuses = ['Expected - not yet recorded', 'Decided - action pending', 'Action complete', 'Filed with regulator', 'Overdue'];
+    return modal(d.id ? 'Edit decision' : 'Record decision', `
+      <div class="grid g2"><div class="field"><label>Meeting type</label><select id="mt">${['Board', 'AGM', 'EGM', 'Audit Committee', 'Risk Management Committee', 'AML Committee', 'HR Committee', 'Management'].map(x => `<option ${x === d.meeting_type ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
+      <div class="field"><label>Meeting no.</label><input id="mn" value="${esc(d.meeting_no || '')}"></div></div>
+      <div class="grid g2"><div class="field"><label>Meeting date (AD)</label><input type="date" id="md" value="${esc(d.meeting_date_ad || '')}"></div>
+      <div class="field"><label>Action deadline (AD)</label><input type="date" id="ad" value="${esc(d.action_deadline_ad || '')}"></div></div>
+      <div class="field"><label>Agenda / decision required</label><input id="ag" value="${esc(d.agenda || '')}"></div>
+      <div class="field"><label>Decision text (from minutes)</label><textarea id="dt">${esc(d.decision_text || '')}</textarea></div>
+      <div class="grid g2"><div class="field"><label>Legal basis</label><input id="lb" value="${esc(d.legal_basis || '')}"></div>
+      <div class="field"><label>Responsible department</label><select id="dp">${DEPTS.map(x => `<option value="${x.id}" ${x.id === d.department_id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></div></div>
+      <div class="grid g2"><div class="field"><label>Status</label><select id="st">${statuses.map(x => `<option ${x === d.status ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
+      <div class="field"><label>Minute reference</label><input id="mr" value="${esc(d.minute_ref || '')}"></div></div>
+      <div class="field"><label>Regulatory filing done (ref / date)</label><input id="fr" value="${esc(d.filing_ref || '')}"></div>`,
+      [{ label: 'Cancel' }, { label: 'Save', cls: 'primary', onClick: async bg => {
+        const v = s => $(s, bg).value.trim() || null;
+        if (!v('#ag')) throw new Error('Agenda is required');
+        await api.saveDecision({ id: d.id, ref: d.ref, meeting_type: v('#mt'), meeting_no: v('#mn'), meeting_date_ad: v('#md'), meeting_date_bs: v('#md') ? adToBSText(v('#md')) : null,
+          action_deadline_ad: v('#ad'), action_deadline_bs: v('#ad') ? adToBSText(v('#ad')) : null, agenda: v('#ag'), decision_text: v('#dt'), legal_basis: v('#lb'),
+          department_id: +v('#dp'), status: v('#st'), minute_ref: v('#mr'), filing_ref: v('#fr') });
+        toast('Saved'); decisions(el);
+      } }]);
+  };
+  if (edit) { $('#add').onclick = () => form(); $$('tr[data-id]', el).forEach(r => r.onclick = () => form(R.find(x => String(x.id) === r.dataset.id))); }
+  $('#csv').onclick = () => downloadFile(`decisions-${todayAD()}.csv`, toCSV(R, ['ref', 'meeting_type', 'meeting_no', 'meeting_date_bs', 'meeting_date_ad', 'agenda', 'decision_text', 'legal_basis', 'action_deadline_bs', 'action_deadline_ad', 'status', 'filing_ref', 'minute_ref'].map(k => ({ label: k, key: k }))
+    .concat([{ label: 'department', get: d => deptName(d.department_id) }])));
+}
+
+// ------------------------------------------------------------ deadline calculator
+export async function calculator(el) {
+  const O = (await api.obligations()).filter(o => o.event_rule);
+  const pre = qs().o || '';
+  const tb = toBS(todayAD());
+  const ySel = (id, v) => `<select id="${id}">${Object.keys(CAL).map(y => `<option ${+y === v ? 'selected' : ''}>${y}</option>`).join('')}</select>`;
+  const mSel = (id, v) => `<select id="${id}">${MONTHS.map((n, i) => `<option value="${i + 1}" ${i + 1 === v ? 'selected' : ''}>${n}</option>`).join('')}</select>`;
+  el.innerHTML = head('Event-based deadline calculator', 'Pick the rule, enter the date of the event (in BS or AD) and get the legal deadline with its citation.') + `
+    <div class="grid g2">
+      <div class="card">
+        <div class="field"><label>Rule</label><select id="rule"><option value="">Custom: add days / months</option>${O.map(o => `<option value="${o.id}" ${o.id === pre ? 'selected' : ''}>${esc(o.id)} – ${esc(o.title.slice(0, 80))}</option>`).join('')}</select></div>
+        <div id="evlab" class="small muted" style="margin-bottom:8px"></div>
+        <label>Event date (BS)</label><div class="row" style="margin-bottom:10px">${ySel('y', tb.y)}${mSel('m', tb.m)}<input id="d" type="number" min="1" max="32" value="${tb.d}" style="width:70px"><span class="small muted">or AD</span><input type="date" id="ad" value="${todayAD()}"></div>
+        <div class="row" id="custom"><div class="field"><label>Add</label><input id="n" type="number" value="15" style="width:90px"></div><div class="field"><label>Unit</label><select id="unit"><option value="days">days</option><option value="months">BS months</option></select></div></div>
+        <button class="btn primary" id="go">Calculate</button>
+      </div>
+      <div class="card" id="out"><div class="empty">The deadline will appear here.</div></div>
+    </div>`;
+  const syncAD = () => { try { $('#ad').value = toAD(+$('#y').value, +$('#m').value, +$('#d').value); } catch { } };
+  const syncBS = () => { const b = toBS($('#ad').value); if (b) { $('#y').value = b.y; $('#m').value = b.m; $('#d').value = b.d; } };
+  ['y', 'm', 'd'].forEach(i => $('#' + i).addEventListener('change', syncAD)); $('#ad').addEventListener('change', syncBS);
+  const showRule = () => { const o = O.find(x => x.id === $('#rule').value); $('#custom').style.display = o ? 'none' : ''; $('#evlab').textContent = o ? `Event: ${o.event_rule.event} · ${o.event_rule.offset > 0 ? '+' : ''}${o.event_rule.offset} ${o.event_rule.unit}` : ''; };
+  $('#rule').onchange = showRule; showRule();
+  $('#go').onclick = () => {
+    const o = O.find(x => x.id === $('#rule').value);
+    const b = { y: +$('#y').value, m: +$('#m').value, d: Math.min(+$('#d').value, CAL[+$('#y').value][+$('#m').value - 1]) };
+    const unit = o ? o.event_rule.unit : $('#unit').value, n = o ? o.event_rule.offset : +$('#n').value;
+    let res;
+    try { res = unit === 'months' ? addMonthsBS(b, n) : toBS(addDaysAD(toAD(b.y, b.m, b.d), n)); } catch (e) { return toast(e.message, true); }
+    if (!res || !CAL[res.y]) return toast('Result outside the loaded BS calendar', true);
+    const ad = toAD(res.y, res.m, res.d), left = daysBetween(todayAD(), ad);
+    const wd = new Date(ad + 'T00:00:00Z').toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' });
+    $('#out').innerHTML = `<div class="small muted">Deadline</div><div style="font-size:26px;font-weight:650">${fmtBS(res)}</div><div>${ad} · ${wd}</div>
+      <div class="mt8">${left < 0 ? badge(-left + ' days ago', 'red') : badge('in ' + left + ' days', left <= 30 ? 'amber' : 'blue')}</div>
+      <div class="small mt">${fmtBS(b)} ${n >= 0 ? '+' : '−'} ${Math.abs(n)} ${unit === 'months' ? 'BS months' : 'days'}</div>
+      ${o ? `<div class="cite mt"><b>${esc(o.law_title)}</b>, ${esc(o.reference)} ${citeBadge(o.citation_status)}<div class="small mt8">${esc(o.deadline_rule)}</div></div>` : ''}
+      ${new Date(ad + 'T00:00:00Z').getUTCDay() === 6 ? '<p class="small mt" style="color:var(--amber)">Falls on Saturday (public holiday). Treat the previous working day as the safe deadline unless the law says otherwise.</p>' : ''}`;
+  };
+  if (pre) $('#go').click();
+}
+
+// ------------------------------------------------------------ Ask Compliance
+const PORTALS = 'sebon.gov.np, nepalstock.com, cdsc.com.np, nrb.org.np/fiu, ird.gov.np, lawcommission.gov.np, ocr.gov.np, dol.gov.np, ssf.gov.np';
+export async function ask(el) {
+  el.innerHTML = head('Ask Compliance', 'Searches the official law database first and shows the exact Act, section/rule/clause and page.') + `
+    <div class="card"><div class="ask-box"><input id="q" placeholder="e.g.  TTR 14 days   ·   मार्जिन कल   ·   वार्षिक साधारण सभा   ·   licence renewal" value="${esc(qs().q || '')}"><button class="btn primary" id="go">Search</button></div>
+    <p class="small muted mt8">Tip: Nepali laws are best searched with Nepali words (e.g. नवीकरण, सीमा कारोबार, उपदान). All words must appear in the provision.</p></div>
+    <div class="grid g3 mt" style="grid-template-columns:2fr 1fr"><div class="card" id="res"><div class="empty">Results with exact citations appear here.</div></div>
+    <div><div class="card"><h2>Ask Claude with these citations</h2><p class="small">Sends your question plus the matching provisions to Claude, asking for an answer that cites only these documents, and official portals if they are not enough.</p>
+      <button class="btn primary" id="claude" disabled>Copy question pack & open Claude</button>
+      <p class="small muted mt8">On the office PC, the <b>Citizens Compliance connector</b> in the Claude desktop app searches this folder directly. See 04 Setup Guides.</p></div>
+      <div class="card mt"><h2>Matching obligations</h2><div id="obl" class="small muted">—</div></div></div></div>`;
+  let last = [];
+  const go = async () => {
+    const q = $('#q').value.trim(); if (!q) return; setQS({ q });
+    $('#res').innerHTML = '<div class="empty">Searching…</div>';
+    try { last = await api.searchLaws(q, 25); } catch (e) { $('#res').innerHTML = `<div class="empty">${esc(e.message)}</div>`; return; }
+    $('#claude').disabled = false;
+    $('#res').innerHTML = last.length ? `<h2>${last.length} provisions</h2><p class="small" style="color:var(--amber)">Section/clause labels are generated automatically from the law text (some laws are OCR'd). Confirm the number on the PDF page before quoting it.</p>` + last.map(h => `<div class="hit"><div class="c">${esc(h.citation)}</div>
+      <div class="small muted">${h.source_url ? `<a href="${esc(h.source_url)}" target="_blank" rel="noopener">Official source</a> · ` : ''}Office copy: 01 Applicable Laws\\${esc(h.file_path || '')}${h.page ? ', page ' + h.page : ''}</div>
+      <div class="snip">${esc(h.snippet).replace(/&lt;&lt;/g, '<mark>').replace(/&gt;&gt;/g, '</mark>')}</div></div>`).join('')
+      : `<div class="empty">No provision in the local database matches all these words. Try fewer or Nepali words, or ask Claude to search the official portals (${PORTALS}).</div>`;
+    const O = await api.obligations(); const terms = q.toLowerCase().split(/\s+/);
+    const m = O.filter(o => terms.some(t => `${o.title} ${o.law_title} ${o.reference} ${o.area}`.toLowerCase().includes(t))).slice(0, 8);
+    $('#obl').innerHTML = m.length ? m.map(o => `<div style="margin-bottom:8px"><a href="#/obligation/${o.id}">${esc(o.id)}</a> ${esc(o.title)}</div>`).join('') : 'None.';
+  };
+  $('#go').onclick = go; $('#q').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+  $('#claude').onclick = async () => {
+    const q = $('#q').value.trim();
+    const pack = `I am the Compliance Officer of Citizens Share Broker Ltd (Nepal). Question: ${q}
+
+Answer ONLY from the provisions below, citing the exact Act/Regulation/Directive, section/rule/clause number and page for every statement. If a number is marked or looks uncertain (OCR text), say "verify clause". If these provisions are not enough, search only official sources (${PORTALS}) and give the circular/notice number and date. Do not guess section numbers.
+
+${last.slice(0, 10).map((h, i) => `[${i + 1}] ${h.citation}\nSource: ${h.source_url || h.file_path}\n${h.snippet.replace(/<<|>>/g, '')}`).join('\n\n')}`;
+    try { await navigator.clipboard.writeText(pack); toast('Question pack copied – paste it into Claude'); } catch { await modal('Copy this into Claude', `<textarea style="min-height:300px">${esc(pack)}</textarea>`); }
+    window.open('https://claude.ai/new', '_blank', 'noopener');
+  };
+  if (qs().q) go();
+}
+
+// ------------------------------------------------------------ law library
+export async function lawsPage(el) {
+  const L = await api.laws();
+  const cats = [...new Set(L.map(l => l.category))];
+  el.innerHTML = head('Law library', `${L.length} official documents downloaded from regulator and government websites.`) + `
+    <div class="filters"><input type="search" id="q" placeholder="Search law name…"><select id="pr"><option value="">All priorities</option>${['Critical', 'High', 'Conditional', 'Medium', 'Watch', 'Low', 'Reference'].map(p => `<option>${p}</option>`).join('')}</select></div><div id="lst"></div>`;
+  const pc = { Critical: 'red', High: 'amber', Conditional: 'blue', Watch: 'blue', Medium: '', Low: '', Reference: '' };
+  const draw = () => {
+    const q = $('#q').value.toLowerCase(), p = $('#pr').value;
+    $('#lst').innerHTML = cats.map(c => {
+      const R = L.filter(l => l.category === c && (!p || l.priority === p) && (!q || l.title.toLowerCase().includes(q)));
+      return R.length ? `<div class="card mt"><h2>${esc(c)}</h2><div class="tablewrap"><table><tbody>${R.map(l => `<tr><td><div class="t">${esc(l.title)}</div><div class="s">${esc(l.authority || '')} · ${esc(l.version || '')} · ${esc(l.text_status || '')}</div></td><td>${badge(l.priority || '', pc[l.priority] || '')}</td><td class="nowrap">${l.source_url ? `<a href="${esc(l.source_url)}" target="_blank" rel="noopener">Official source</a>` : ''}</td></tr>`).join('')}</tbody></table></div></div>` : '';
+    }).join('') || '<div class="card empty">No match.</div>';
+  };
+  $('#q').oninput = draw; $('#pr').onchange = draw; draw();
+}
