@@ -1,6 +1,6 @@
 // Data layer: Supabase (live) or Demo (in-browser). Pages only call these functions.
-import { SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_JS } from './config.js?v=20261128234036';
-import { todayAD } from './bs.js?v=20261128234036';
+import { SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_JS } from './config.js?v=20261129163737';
+import { todayAD } from './bs.js?v=20261129163737';
 
 // ?demo=1 on the address opens a practice copy (sample data kept only in this browser)
 export const LIVE = !!(SUPABASE_URL && SUPABASE_ANON_KEY) && !new URLSearchParams(location.search).has('demo');
@@ -35,7 +35,7 @@ export async function init() {
       if (uid !== ME.id) location.reload();
     });
   } else {
-    const { DEMO } = await import('./demo-data.js?v=20261128234036');
+    const { DEMO } = await import('./demo-data.js?v=20261129163737');
     let saved = null; try { saved = JSON.parse(localStorage.getItem('cc-demo') || 'null'); } catch { }
     D = saved && saved.v === 3 ? saved : demoState(DEMO);
   }
@@ -350,6 +350,32 @@ export async function updateProfile(id, role, dept, active, name) {
   if (!isAdmin()) throw new Error('Admin only');
   const u = D.users.find(x => x.id === id); const old = { ...u }; Object.assign(u, { role, department_id: dept || null, active, full_name: name || u.full_name }); demoAudit('UPDATE', 'profiles', id, old, { ...u }); save();
 }
+// Admin user management through the "admin-users" Edge Function (service key stays on the server)
+async function adminUsersFn(body) {
+  const { data, error } = await sb.functions.invoke('admin-users', { body });
+  if (error) {
+    let msg = error.message;
+    try { const j = await error.context?.json?.(); if (j?.error) msg = j.error; } catch { }
+    if (/Failed to send a request|not found|404/i.test(msg)) msg = 'User service not installed yet (ask Claude to deploy the admin-users function).';
+    throw new Error(msg);
+  }
+  if (data?.error) throw new Error(data.error);
+  return data;
+}
+export async function adminCreateUser(u) {
+  if (!isAdmin()) throw new Error('Admin only');
+  if (!LIVE) {
+    if (D.users.some(x => x.email === u.email)) throw new Error('A user with this email already exists');
+    const n = { id: 'u-' + (++D.seq), full_name: u.full_name, email: u.email, role: u.role, department_id: u.department_id || null, active: true };
+    D.users.push(n); demoAudit('INSERT', 'profiles', n.id, null, n); save(); return { ok: true, id: n.id };
+  }
+  return adminUsersFn({ action: 'create', ...u });
+}
+export async function adminSetPassword(userId, password) {
+  if (!isAdmin()) throw new Error('Admin only');
+  if (!LIVE) return { ok: true };
+  return adminUsersFn({ action: 'set_password', user_id: userId, password });
+}
 export async function upsertObligations(rows) {
   if (LIVE) { const { data, error } = await sb.rpc('admin_upsert_obligations', { p: rows }); err(error); return data; }
   if (!isAdmin()) throw new Error('Admin only');
@@ -363,7 +389,7 @@ export async function upsertObligations(rows) {
 }
 export async function addTask(obligationId, fyId, label, y, m, d) {
   if (LIVE) { const { data, error } = await sb.rpc('admin_add_task', { p_obligation: obligationId, p_fy: fyId, p_label: label, y, m, d }); err(error); return data; }
-  const { toAD } = await import('./bs.js?v=20261128234036');
+  const { toAD } = await import('./bs.js?v=20261129163737');
   const o = D.obligations.find(x => x.id === obligationId); if (!o) throw new Error('Unknown obligation ' + obligationId);
   const t = { id: ++D.seq, obligation_id: obligationId, fy_id: fyId, instance_label: label, y, m, d, due_ad: toAD(y, m, d), department_id: o.department_id, status: 'not_started' };
   D.tasks.push(t); demoAudit('INSERT', 'tasks', t.id, null, t); save(); return t.id;

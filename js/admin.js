@@ -1,6 +1,6 @@
-import * as api from './api.js?v=20261128234036';
-import { esc, toast, modal, badge, downloadFile, toCSV, parseCSV, $, $$ } from './ui.js?v=20261128234036';
-import { MONTHS, CAL, toAD, toBS, todayAD } from './bs.js?v=20261128234036';
+import * as api from './api.js?v=20261129163737';
+import { esc, toast, modal, badge, downloadFile, toCSV, parseCSV, $, $$ } from './ui.js?v=20261129163737';
+import { MONTHS, CAL, toAD, toBS, todayAD } from './bs.js?v=20261129163737';
 
 const head = (t, s, a = '') => `<div class="pagehead"><div><h1>${t}</h1>${s ? `<p>${s}</p>` : ''}</div><div class="actions">${a}</div></div>`;
 const ROLE = { admin: 'Admin', dept_head: 'Department Head', staff: 'Staff', viewer: 'Viewer / Auditor' };
@@ -16,16 +16,48 @@ export async function users(el) {
   if (!guard(el)) return;
   const [P, D] = await Promise.all([api.profiles(), api.departments()]);
   const dn = id => D.find(d => d.id === id)?.name || '—';
-  el.innerHTML = head('Users & roles', 'Access is enforced in the database. Department Heads and Staff see only their department; Viewers see everything read-only.') + `
-    <div class="card"><h2>Adding a user</h2><p class="small">${api.LIVE ? 'Supabase dashboard → <b>Authentication → Users → Invite user</b> (enter their office email). They set their own password from the invite email. The user then appears below: set role and department here.' : 'Demo mode: users are fixed. In the live system, users are invited from the Supabase dashboard (no public sign-up).'}</p></div>
+  const appUrl = location.origin + location.pathname;
+  el.innerHTML = head('Users & roles', 'Access is enforced in the database. Department Heads and Staff see only their department; Viewers see everything read-only.',
+      '<button class="btn primary" id="adduser">+ Add user</button>') + `
+    <div class="card small"><b>Roles:</b> <b>Department Head</b> approves own department's tasks · <b>Staff</b> does and submits tasks · <b>Viewer / Auditor</b> reads everything, changes nothing · <b>Admin</b> full control.
+      Untick <b>Active</b> to remove someone's access immediately.</div>
     <div class="tablewrap mt"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Department</th><th>Status</th><th></th></tr></thead><tbody>
     ${P.map(p => `<tr><td class="t">${esc(p.full_name || '—')}</td><td class="small">${esc(p.email)}</td><td>${badge(ROLE[p.role], p.role === 'admin' ? 'red' : p.role === 'dept_head' ? 'blue' : '')}</td><td class="small">${esc(dn(p.department_id))}</td>
-      <td>${p.active ? badge('Active', 'green') : badge('Disabled')}</td><td><button class="btn sm" data-id="${p.id}">Edit</button></td></tr>`).join('')}</tbody></table></div>`;
+      <td>${p.active ? badge('Active', 'green') : badge('Disabled')}</td><td class="nowrap"><button class="btn sm" data-id="${p.id}">Edit</button> <button class="btn sm" data-pw="${p.id}">Set password</button></td></tr>`).join('')}</tbody></table></div>`;
+  const deptOpts = sel => `<option value="">— none (Viewer/Admin) —</option>${D.map(d => `<option value="${d.id}" ${d.id === sel ? 'selected' : ''}>${esc(d.name)}</option>`).join('')}`;
+  const shareText = (name, email) => `Citizens Compliance – your account\nApp: ${appUrl}\nLogin: ${email}\nTemporary password: (sent separately)\nAfter signing in, open Security (bottom of the left menu) and change your password.`;
+  $('#adduser').onclick = () => modal('Add user', `
+      <div class="field"><label>Full name</label><input id="nm" autocomplete="off"></div>
+      <div class="field"><label>Email (used to log in)</label><input id="em" type="email" autocomplete="off"></div>
+      <div class="grid g2"><div class="field"><label>Role</label><select id="rl">${Object.entries(ROLE).map(([k, v]) => `<option value="${k}" ${k === 'staff' ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+      <div class="field"><label>Department</label><select id="dp">${deptOpts(null)}</select></div></div>
+      <div class="field"><label>Temporary password (min 8 characters – give it to the person; they change it after first login)</label><input id="pw" type="text" autocomplete="new-password"></div>`,
+    [{ label: 'Cancel' }, { label: 'Create user', cls: 'primary', onClick: async bg => {
+      const u = { full_name: $('#nm', bg).value.trim(), email: $('#em', bg).value.trim().toLowerCase(), role: $('#rl', bg).value,
+        department_id: $('#dp', bg).value ? +$('#dp', bg).value : null, password: $('#pw', bg).value };
+      if (!u.full_name || !u.email) throw new Error('Enter name and email');
+      if (['dept_head', 'staff'].includes(u.role) && !u.department_id) throw new Error('Department Heads and Staff need a department');
+      if ((u.password || '').length < 8) throw new Error('Temporary password must have at least 8 characters');
+      await api.adminCreateUser(u);
+      setTimeout(() => modal('User created', `<p><b>${esc(u.full_name)}</b> can now sign in as <b>${esc(ROLE[u.role])}</b>${u.department_id ? ' in ' + esc(dn(u.department_id)) : ''}.</p>
+        <label>Message to send them</label><textarea readonly style="min-height:120px">${esc(shareText(u.full_name, u.email))}</textarea>
+        <p class="small muted">Send the temporary password separately (e.g. by phone/SMS).</p>`, [{ label: 'Copy message', cls: 'primary', onClick: async () => { try { await navigator.clipboard.writeText(shareText(u.full_name, u.email)); toast('Copied'); } catch { } return false; } }, { label: 'Done' }]), 50);
+      users(el);
+    } }]);
+  $$('[data-pw]', el).forEach(b => b.onclick = () => {
+    const p = P.find(x => x.id === b.dataset.pw);
+    modal('Set a new password', `<p>For <b>${esc(p.full_name || p.email)}</b> (${esc(p.email)}). Use this when someone forgets their password.</p>
+      <div class="field"><label>New temporary password (min 8 characters)</label><input id="pw" type="text" autocomplete="new-password"></div>`,
+      [{ label: 'Cancel' }, { label: 'Set password', cls: 'primary', onClick: async bg => {
+        const pw = $('#pw', bg).value; if (pw.length < 8) throw new Error('At least 8 characters');
+        await api.adminSetPassword(p.id, pw); toast('Password set – give it to the person; they should change it under Security');
+      } }]);
+  });
   $$('[data-id]', el).forEach(b => b.onclick = () => {
     const p = P.find(x => x.id === b.dataset.id);
     modal('Edit user', `<div class="field"><label>Full name</label><input id="nm" value="${esc(p.full_name || '')}"></div>
       <div class="field"><label>Role</label><select id="rl">${Object.entries(ROLE).map(([k, v]) => `<option value="${k}" ${k === p.role ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
-      <div class="field"><label>Department</label><select id="dp"><option value="">— none (Viewer/Admin) —</option>${D.map(d => `<option value="${d.id}" ${d.id === p.department_id ? 'selected' : ''}>${esc(d.name)}</option>`).join('')}</select></div>
+      <div class="field"><label>Department</label><select id="dp">${deptOpts(p.department_id)}</select></div>
       <div class="field"><label><input type="checkbox" id="ac" ${p.active ? 'checked' : ''}> Active (untick to disable access immediately)</label></div>
       `,
       [{ label: 'Cancel' }, { label: 'Save', cls: 'primary', onClick: async bg => {

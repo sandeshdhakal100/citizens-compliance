@@ -1,6 +1,6 @@
-import * as api from './api.js?v=20261128234036';
-import { esc, toast, modal, badge, STATUS, downloadFile, toCSV, icon, $, $$ } from './ui.js?v=20261128234036';
-import { MONTHS, CAL, toAD, toBS, fmtBS, adToBSText, todayAD, daysBetween, addDaysAD, addMonthsBS, monthEnd } from './bs.js?v=20261128234036';
+import * as api from './api.js?v=20261129163737';
+import { esc, toast, modal, badge, STATUS, downloadFile, toCSV, icon, $, $$ } from './ui.js?v=20261129163737';
+import { MONTHS, CAL, toAD, toBS, fmtBS, adToBSText, todayAD, daysBetween, addDaysAD, addMonthsBS, monthEnd } from './bs.js?v=20261129163737';
 
 // ------------------------------------------------------------ helpers
 const isDone = t => ['approved', 'not_applicable'].includes(t.status);
@@ -115,7 +115,7 @@ export async function taskDetail(el, id) {
   const at = { not_started: 0, in_progress: 1, rejected: 1, submitted: 2, approved: 3, not_applicable: 3 }[t.status];
   const work = api.canWork(t), check = api.canCheck(t.department_id) && t.status === 'submitted', head_ = api.canCheck(t.department_id);
   el.innerHTML = head(esc(o.title), `${esc(t.obligation_id)} · ${esc(t.instance_label)} · ${esc(deptName(t.department_id))}`,
-      `<a class="btn" href="#/tasks">← Tasks</a>`) + `
+      `<a class="btn back-btn" href="#/tasks">← Back</a>`) + `
     <div class="grid g3" style="grid-template-columns:2fr 1fr">
       <div>
         <div class="card">
@@ -253,7 +253,7 @@ export async function obligationDetail(el, id) {
   const o = O.find(x => x.id === id); if (!o) { el.innerHTML = '<div class="card empty">Not found.</div>'; return; }
   const L = await api.laws(); const law = L.find(l => l.title === o.law_title);
   const mine = T.filter(t => t.obligation_id === id);
-  el.innerHTML = head(esc(o.title), `${esc(o.id)} · ${esc(o.area)}`, '<a class="btn" href="#/register">← Register</a>') + `
+  el.innerHTML = head(esc(o.title), `${esc(o.id)} · ${esc(o.area)}`, '<a class="btn back-btn" href="#/register">← Back</a>') + `
     <div class="card"><div class="cite"><b>${esc(o.law_title)}</b>, ${esc(o.reference)}${o.pdf_page && o.pdf_page !== '-' ? ', PDF page ' + esc(o.pdf_page) : ''} ${citeBadge(o.citation_status)}</div>
       <dl class="dl mt"><dt>Authority</dt><dd>${esc(o.authority)}</dd><dt>Deadline rule</dt><dd>${esc(o.deadline_rule)}</dd><dt>Frequency</dt><dd>${esc(o.frequency)}</dd>
       <dt>If not done</dt><dd>${esc(o.consequence)}</dd><dt>Department</dt><dd>${esc(deptName(o.department_id))}</dd><dt>Evidence</dt><dd>${esc(o.evidence_required)}</dd>

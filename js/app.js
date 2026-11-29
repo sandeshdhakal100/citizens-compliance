@@ -1,9 +1,9 @@
-import * as api from './api.js?v=20261128234036';
-import { esc, toast, icon, $, modal } from './ui.js?v=20261128234036';
-import { adToBSText, todayAD } from './bs.js?v=20261128234036';
-import * as P from './pages.js?v=20261128234036';
-import * as A from './admin.js?v=20261128234036';
-import { evidenceRegister } from './evidence.js?v=20261128234036';
+import * as api from './api.js?v=20261129163737';
+import { esc, toast, icon, $, modal } from './ui.js?v=20261129163737';
+import { adToBSText, todayAD } from './bs.js?v=20261129163737';
+import * as P from './pages.js?v=20261129163737';
+import * as A from './admin.js?v=20261129163737';
+import { evidenceRegister } from './evidence.js?v=20261129163737';
 
 const root = document.getElementById('root');
 const ROUTES = [
@@ -21,8 +21,23 @@ const ADMIN_NAV = ['Administration', [['#/admin/users', 'Users & roles', 'users'
 async function start() {
   try { await api.init(); } catch (e) { root.innerHTML = `<div class="boot">Could not start: ${esc(e.message)}</div>`; return; }
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
-  window.addEventListener('hashchange', route);
+  // remember the scroll position of each page, so "Back" returns to the same place
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  window.addEventListener('hashchange', e => { try { SCROLL.set(new URL(e.oldURL).hash || '#/', window.scrollY); } catch { } route(); });
   await route();
+}
+const SCROLL = new Map();
+function restorePosition(h) {
+  const m = h.match(/^#\/task\/(\d+)/);
+  if (m) { window.__lastTask = m[1]; window.scrollTo(0, 0); return; }
+  const y = SCROLL.get(h);
+  const row = window.__lastTask && document.querySelector(`#content [data-href="#/task/${window.__lastTask}"], #content a[href="#/task/${window.__lastTask}"]`);
+  requestAnimationFrame(() => {
+    if (y) window.scrollTo(0, y);
+    else if (row) row.scrollIntoView({ block: 'center' });
+    else window.scrollTo(0, 0);
+    if (row) { const r = row.closest('tr') || row; r.classList.add('flash'); setTimeout(() => r.classList.remove('flash'), 2200); }
+  });
 }
 
 async function route() {
@@ -46,7 +61,11 @@ async function route() {
     if (m) {
       content.innerHTML = '<div class="empty">Loading…</div>';
       try { await fn(content, ...m.slice(1)); } catch (e) { content.innerHTML = `<div class="card"><h2>Something went wrong</h2><p>${esc(e.message)}</p></div>`; }
-      markNav(h); window.scrollTo(0, 0); return;
+      markNav(h); restorePosition(h);
+      // "Back" buttons return to the previous page (keeping its filters and scroll) when there is one
+      content.querySelectorAll('.back-btn').forEach(bb => bb.addEventListener('click', ev => { if (window.__navCount > 1) { ev.preventDefault(); history.back(); } }));
+      window.__navCount = (window.__navCount || 0) + 1;
+      return;
     }
   }
   content.innerHTML = '<div class="empty">Page not found.</div>';

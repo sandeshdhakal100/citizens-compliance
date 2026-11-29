@@ -1,7 +1,7 @@
 // Evidence register: every attachment and evidence reference in one place (RLS limits rows to what the user may see).
-import * as api from './api.js?v=20261128234036';
-import { esc, toast, badge, STATUS, downloadFile, toCSV, makeZip, icon, $, $$ } from './ui.js?v=20261128234036';
-import { adToBSText, todayAD } from './bs.js?v=20261128234036';
+import * as api from './api.js?v=20261129163737';
+import { esc, toast, badge, STATUS, downloadFile, toCSV, makeZip, icon, $, $$ } from './ui.js?v=20261129163737';
+import { adToBSText, todayAD } from './bs.js?v=20261129163737';
 
 const qs = () => Object.fromEntries(new URLSearchParams((location.hash.split('?')[1]) || ''));
 const setQS = o => { const base = location.hash.split('?')[0]; const p = new URLSearchParams(Object.entries(o).filter(([, v]) => v)); history.replaceState(null, '', base + (p.toString() ? '?' + p : '')); };
