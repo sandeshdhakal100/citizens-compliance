@@ -1,10 +1,10 @@
-import * as api from './api.js?v=20261129203131';
-import { esc, toast, icon, $, modal } from './ui.js?v=20261129203131';
-import { adToBSText, todayAD } from './bs.js?v=20261129203131';
-import * as P from './pages.js?v=20261129203131';
-import * as A from './admin.js?v=20261129203131';
-import { evidenceRegister } from './evidence.js?v=20261129203131';
-import { dailyChecklist, dailyOpenCount } from './daily.js?v=20261129203131';
+import * as api from './api.js?v=20261129203933';
+import { esc, toast, icon, $, modal } from './ui.js?v=20261129203933';
+import { adToBSText, todayAD } from './bs.js?v=20261129203933';
+import * as P from './pages.js?v=20261129203933';
+import * as A from './admin.js?v=20261129203933';
+import { evidenceRegister } from './evidence.js?v=20261129203933';
+import { dailyChecklist, dailyOpenCount } from './daily.js?v=20261129203933';
 
 const root = document.getElementById('root');
 const ROUTES = [
@@ -48,7 +48,7 @@ async function route() {
   if (!s) return loginView();
   if (api.LIVE && ['invite', 'recovery'].includes(api.AUTH_LINK_TYPE) && !window.__pwSet) return setPasswordView(api.AUTH_LINK_TYPE);
   if (!s.profile) {
-    root.innerHTML = `<div class="login"><div class="card"><h2>Account not activated</h2><p class="muted">Your login works, but the Admin has not activated your profile or assigned a department yet. Please contact the Compliance Officer.</p><button class="btn" id="lo">Sign out</button></div></div>`;
+    root.innerHTML = `<div class="login simple"><div class="card"><h2>Account not activated</h2><p class="muted">Your login works, but the Admin has not activated your profile or assigned a department yet. Please contact the Compliance Officer.</p><button class="btn" id="lo">Sign out</button></div></div>`;
     $('#lo').onclick = async () => { await api.signOut(); route(); }; return;
   }
   if (api.LIVE && api.isAdmin() && !location.hash.startsWith('#/security') && (await api.security()).require_admin_mfa) {
@@ -78,23 +78,24 @@ function shell() {
   const u = api.me(); const groups = NAV.map(([g, items]) => [g, items.filter(([h]) => h !== '#/ask' || api.isAdmin())]); if (api.isAdmin()) groups.push(ADMIN_NAV);
   if (['admin', 'dept_head'].includes(u.role)) groups[0][1].splice(2, 0, ['#/tasks?state=submitted', 'Approvals', 'shield']);
   const roleTxt = { admin: 'Admin', dept_head: 'Department Head', staff: 'Staff', viewer: 'Viewer / Auditor' }[u.role];
+  const initials = (u.full_name || u.email || '?').split(/[\s@.]+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
   root.innerHTML = `
   <div class="shell">
     <aside class="side" id="side">
       <div class="logo"><img src="icons/icon.svg" alt=""><div>Citizens Compliance<small>Citizens Share Broker Ltd</small></div></div>
       <nav>${groups.map(([g, items]) => `<div class="sect">${g}</div>` + items.map(([href, label, ic]) => `<a href="${href}" data-nav="${href}">${icon(ic)}${label}${label === 'Approvals' ? '<span class="navbadge" id="apprBadge" hidden></span>' : label === 'Daily checklist' ? '<span class="navbadge" id="dailyBadge" hidden></span>' : ''}</a>`).join('')).join('')}</nav>
-      <div class="me"><b>${esc(u.full_name || u.email)}</b>${esc(roleTxt)}${(u.deptList || []).length ? ' · ' + esc(u.deptList.map(d => d.name).join(', ')) : (u.dept ? ' · ' + esc(u.dept.name) : '')}
-        <div class="row mt8"><a href="#/security" class="small">Security</a><span class="muted">·</span><a href="#" id="signout" class="small">Sign out</a></div></div>
+      <div class="me"><span class="av">${esc(initials)}</span><b>${esc(u.full_name || u.email)}</b><span>${esc(roleTxt)}${(u.deptList || []).length ? ' · ' + esc(u.deptList.map(d => d.name).join(', ')) : (u.dept ? ' · ' + esc(u.dept.name) : '')}</span>
+        <div class="row"><a href="#/security" class="small">Security</a><span style="opacity:.4">·</span><a href="#" id="signout" class="small">Sign out</a></div></div>
     </aside>
     <div class="main">
       ${api.LIVE ? '' : `<div class="banner">DEMO MODE – no database connected. Statutory register only; changes stay in this browser. <a href="#" id="reset">Reset demo</a></div>`}
       <header class="top">
-        <button class="btn sm menu-btn" id="menu" aria-label="Menu">${icon('menu')}</button>
-        <div class="today">Today: <b>${adToBSText(todayAD())}</b> · ${todayAD()}</div>
-        <div class="who">Signed in as <b>${esc(u.full_name || u.email)}</b> <span class="b ${u.role === 'admin' ? 'red' : u.role === 'dept_head' ? 'blue' : ''}">${esc(roleTxt)}</span></div>
+        <button class="icon-btn btn menu-btn" id="menu" aria-label="Menu">${icon('menu')}</button>
+        <div class="today">${icon('cal')}<span><b>${adToBSText(todayAD())}</b><span class="ad"> · ${todayAD()}</span></span></div>
         <div class="grow"></div>
-        <button class="btn sm bell" id="bell" aria-label="Notifications">${icon('bell')}<span class="dot" hidden></span></button>
-        <button class="btn sm" id="theme" aria-label="Toggle theme">◐</button>
+        <button class="icon-btn bell" id="bell" aria-label="Notifications" title="Notifications">${icon('bell')}<span class="dot" hidden></span></button>
+        <button class="icon-btn" id="theme" aria-label="Switch light / dark" title="Switch light / dark">${icon(isDark() ? 'sun' : 'moon')}</button>
+        <div class="who" title="Signed in as ${esc(u.full_name || u.email)}"><span class="av sm">${esc(initials)}</span><span class="nm"><b>${esc(u.full_name || u.email)}</b><span>${esc(roleTxt)}</span></span></div>
       </header>
       <main class="content" id="content"></main>
     </div>
@@ -105,6 +106,7 @@ function shell() {
   $('#theme').onclick = () => {
     const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
     const next = cur === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = next; try { localStorage.setItem('cc-theme', next); } catch { }
+    $('#theme').innerHTML = icon(next === 'dark' ? 'sun' : 'moon');
   };
   const r = $('#reset'); if (r) r.onclick = e => { e.preventDefault(); api.resetDemo(); };
   $('#bell').onclick = showNotifications;
@@ -128,11 +130,25 @@ function markNav(h) {
   refreshBell();
 }
 
+const isDark = () => (document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark';
 function loginView() {
   const demo = !api.LIVE;
   root.innerHTML = `
-  <div class="login"><div class="card">
-    <div class="logo"><img src="icons/icon.svg" alt=""><div><h1>Citizens Compliance</h1><div class="muted small">Citizens Share Broker Ltd</div></div></div>
+  <div class="login">
+    <section class="hero">
+      <div class="brand"><img src="icons/icon.svg" alt=""><div>Citizens Compliance<small>Citizens Share Broker Ltd</small></div></div>
+      <div class="pitch"><span class="eyebrow">Compliance workspace</span>
+        <h2>Every regulatory duty, tracked, evidenced and signed off.</h2>
+        <p>One place for SEBON, NEPSE, CDSC, FIU, OCR, tax and labour obligations, built around the Nepali fiscal calendar.</p>
+        <ul class="feats">
+          <li>${icon('cal')}Bikram Sambat deadlines with automatic reminders</li>
+          <li>${icon('shield')}Maker-checker approval with a tamper-evident audit trail</li>
+          <li>${icon('book')}Every obligation cited to Act, section and page</li>
+        </ul></div>
+      <div class="foot-note">Private system · access is issued by the Compliance Officer</div>
+    </section>
+    <section class="panel"><div class="card">
+    <h1>Sign in</h1><p class="lead">Welcome back. Use the email and password issued to you.</p>
     ${demo ? `<p class="small muted">Demo mode (no database connected). Choose a role to preview the app.</p>
       <div class="field"><label>Demo user</label><select id="u">${api.demoUsers().map(u => `<option value="${u.id}">${esc(u.full_name)}</option>`).join('')}</select></div>
       <button class="btn primary" id="go" style="width:100%">Enter demo</button>`
@@ -140,8 +156,8 @@ function loginView() {
       <div class="field"><label>Password</label><input id="p" type="password" autocomplete="current-password" required></div>
       <button class="btn primary" style="width:100%">Sign in</button></form>
       <p class="small mt"><a href="#" id="fp">Forgot password?</a></p>
-      <p class="small muted">Accounts are issued by the Admin. There is no self sign-up.</p>`}
-  </div></div>`;
+      <p class="small muted">${icon('lock')} Accounts are issued by the Admin. There is no self sign-up.</p>`}
+  </div></section></div>`;
   if (demo) $('#go').onclick = async () => { await api.signIn($('#u').value); root.innerHTML = ''; route(); };
   else {
     $('#f').onsubmit = async e => {
@@ -154,7 +170,7 @@ function loginView() {
   }
 }
 function setPasswordView(type) {
-  root.innerHTML = `<div class="login"><div class="card">
+  root.innerHTML = `<div class="login simple"><div class="card">
     <div class="logo"><img src="icons/icon.svg" alt=""><div><h1>${type === 'invite' ? 'Welcome' : 'Reset password'}</h1><div class="muted small">Citizens Compliance</div></div></div>
     <p class="small">${type === 'invite' ? 'Choose a password for your new account.' : 'Choose a new password.'} Use at least 8 characters.</p>
     <form id="f"><div class="field"><label>New password</label><input id="p1" type="password" autocomplete="new-password" required></div>

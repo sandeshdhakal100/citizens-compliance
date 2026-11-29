@@ -1,7 +1,7 @@
-import * as api from './api.js?v=20261129203131';
-import { esc, toast, modal, badge, STATUS, downloadFile, toCSV, icon, $, $$ } from './ui.js?v=20261129203131';
-import { MONTHS, CAL, toAD, toBS, fmtBS, adToBSText, todayAD, daysBetween, addDaysAD, addMonthsBS, monthEnd } from './bs.js?v=20261129203131';
-import { dailyOpenCount } from './daily.js?v=20261129203131';
+import * as api from './api.js?v=20261129203933';
+import { esc, toast, modal, badge, STATUS, downloadFile, toCSV, icon, $, $$ } from './ui.js?v=20261129203933';
+import { MONTHS, CAL, toAD, toBS, fmtBS, adToBSText, todayAD, daysBetween, addDaysAD, addMonthsBS, monthEnd } from './bs.js?v=20261129203933';
+import { dailyOpenCount } from './daily.js?v=20261129203933';
 
 // ------------------------------------------------------------ helpers
 const isDone = t => ['approved', 'not_applicable'].includes(t.status);
@@ -27,8 +27,9 @@ const citeBadge = s => s === 'Verified in text' ? badge('Citation verified', 'gr
 // ------------------------------------------------------------ dashboard
 export async function dashboard(el) {
   const [T, dailyOpen] = await Promise.all([api.tasks(), dailyOpenCount().catch(() => null), depts()]);
-  const dailyCard = dailyOpen === null ? '' : `<div class="card row" style="margin-bottom:16px;border-color:${dailyOpen ? 'var(--amber)' : 'var(--green)'}">
-    <div><b>Daily checklist:</b> ${dailyOpen ? `<span style="color:var(--amber)">${dailyOpen} daily dut${dailyOpen > 1 ? 'ies' : 'y'} still open today</span> – tick them Done before the end of the day.` : `<span style="color:var(--green)">all of today's daily duties are done.</span>`}</div>
+  const dailyCard = dailyOpen === null ? '' : `<div class="notice ${dailyOpen ? 'amber' : 'green'}">
+    <span class="nic">${icon(dailyOpen ? 'clock' : 'check')}</span>
+    <div><b>Daily checklist</b><div class="small">${dailyOpen ? `${dailyOpen} daily dut${dailyOpen > 1 ? 'ies' : 'y'} still open today – tick them Done before the end of the day.` : `All of today's daily duties are done.`}</div></div>
     <div class="spacer"></div><a class="btn ${dailyOpen ? 'primary' : ''}" href="#/daily">Open daily checklist</a></div>`;
   const today = todayAD(), u = api.me();
   const st = T.map(t => [t, stateOf(t, today)]);
@@ -44,10 +45,10 @@ export async function dashboard(el) {
       `FY 2083/84 compliance position${['admin', 'viewer'].includes(u.role) ? ' — all departments' : ' — ' + esc((u.deptList || []).map(d => d.name).join(', ') || u.dept?.name || '')}`,
       `<a class="btn" href="#/tasks">${icon('list')}All tasks</a>${api.isAdmin() ? `<a class="btn primary" href="#/ask">${icon('ask')}Ask Compliance</a>` : ''}`) + dailyCard + `
     <div class="grid g4">
-      <div class="card kpi red" data-href="#/tasks?state=overdue"><div class="lab">Date passed – not confirmed</div><div class="val">${count('overdue')}</div><div class="sub">record completion or escalate</div></div>
-      <div class="card kpi amber" data-href="#/tasks?state=due30"><div class="lab">Due in next 30 days</div><div class="val">${count('due30')}</div><div class="sub">plan now</div></div>
-      <div class="card kpi blue" data-href="#/tasks?state=submitted"><div class="lab">Awaiting approval</div><div class="val">${count('submitted')}</div><div class="sub">maker-checker queue</div></div>
-      <div class="card kpi green" data-href="#/tasks?state=done"><div class="lab">Compliance to date</div><div class="val">${pct}%</div><div class="sub">${dueToDate.filter(isDone).length} of ${dueToDate.length} due items completed</div></div>
+      <div class="card kpi red" data-href="#/tasks?state=overdue"><div class="kic">${icon('alert')}</div><div class="lab">Date passed – not confirmed</div><div class="val">${count('overdue')}</div><div class="sub">record completion or escalate</div></div>
+      <div class="card kpi amber" data-href="#/tasks?state=due30"><div class="kic">${icon('clock')}</div><div class="lab">Due in next 30 days</div><div class="val">${count('due30')}</div><div class="sub">plan now</div></div>
+      <div class="card kpi blue" data-href="#/tasks?state=submitted"><div class="kic">${icon('inbox')}</div><div class="lab">Awaiting approval</div><div class="val">${count('submitted')}</div><div class="sub">maker-checker queue</div></div>
+      <div class="card kpi green" data-href="#/tasks?state=done"><div class="kic">${icon('check')}</div><div class="lab">Compliance to date</div><div class="val">${pct}%</div><div class="sub">${dueToDate.filter(isDone).length} of ${dueToDate.length} due items completed</div></div>
     </div>
     <div class="grid g2 mt">
       <div class="card"><h2>Date passed – confirm or file now</h2>${list(st.filter(([, s]) => s === 'overdue').slice(0, 8), 'Nothing overdue.')}${count('overdue') > 8 ? `<p class="small mt8"><a href="#/tasks?state=overdue">See all ${count('overdue')} →</a></p>` : ''}</div>

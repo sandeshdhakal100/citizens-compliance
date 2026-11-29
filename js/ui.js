@@ -97,6 +97,10 @@ export function icon(name) {
     tool: 'M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z', shield: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',
     bell: 'M6 8a6 6 0 1112 0c0 7 3 8 3 8H3s3-1 3-8zm4 12a2 2 0 004 0', menu: 'M4 6h16M4 12h16M4 18h16', law: 'M12 3v18M5 7h14M5 7l-3 7a4 4 0 006 0zm14 0l-3 7a4 4 0 006 0z',
     out: 'M15 12H3m12 0l-4-4m4 4l-4 4M21 3v18', doc: 'M7 3h7l5 5v13H7zM14 3v5h5',
+    sun: 'M12 4V2m0 20v-2m8-8h2M2 12h2m13.7-5.7l1.4-1.4M4.9 19.1l1.4-1.4m0-11.4L4.9 4.9m14.2 14.2l-1.4-1.4M12 17a5 5 0 100-10 5 5 0 000 10z', moon: 'M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z',
+    alert: 'M12 9v4m0 4h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z', clock: 'M12 7v5l3 2M12 22a10 10 0 110-20 10 10 0 010 20z',
+    inbox: 'M22 12h-6l-2 3h-4l-2-3H2M5.5 5h13L22 12v6a2 2 0 01-2 2H4a2 2 0 01-2-2v-6z', check: 'M20 6L9 17l-5-5', lock: 'M6 11h12v10H6zM8 11V7a4 4 0 018 0v4',
+    spark: 'M12 3v4m0 10v4M3 12h4m10 0h4M6 6l2.5 2.5m7 7L18 18M6 18l2.5-2.5m7-7L18 6',
   };
   return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P[name] || ''}"/></svg>`;
 }
