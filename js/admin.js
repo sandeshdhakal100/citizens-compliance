@@ -1,6 +1,6 @@
-import * as api from './api.js?v=20261129172626';
-import { esc, toast, modal, badge, downloadFile, toCSV, parseCSV, $, $$ } from './ui.js?v=20261129172626';
-import { MONTHS, CAL, toAD, toBS, todayAD } from './bs.js?v=20261129172626';
+import * as api from './api.js?v=20261129180526';
+import { esc, toast, modal, badge, downloadFile, toCSV, parseCSV, $, $$ } from './ui.js?v=20261129180526';
+import { MONTHS, CAL, toAD, toBS, todayAD } from './bs.js?v=20261129180526';
 
 const head = (t, s, a = '') => `<div class="pagehead"><div><h1>${t}</h1>${s ? `<p>${s}</p>` : ''}</div><div class="actions">${a}</div></div>`;
 const ROLE = { admin: 'Admin', dept_head: 'Department Head', staff: 'Staff', viewer: 'Viewer / Auditor' };
@@ -17,29 +17,36 @@ export async function users(el) {
   const [P, D] = await Promise.all([api.profiles(), api.departments()]);
   const dn = id => D.find(d => d.id === id)?.name || '—';
   const appUrl = location.origin + location.pathname;
-  el.innerHTML = head('Users & roles', 'Access is enforced in the database. Department Heads and Staff see only their department; Viewers see everything read-only.',
+  el.innerHTML = head('Users & roles', 'Access is enforced in the database. Department Heads and Staff see only their own department(s) – a person can belong to several; Viewers see everything read-only.',
       '<button class="btn primary" id="adduser">+ Add user</button>') + `
     <div class="card small"><b>Roles:</b> <b>Department Head</b> approves own department's tasks · <b>Staff</b> does and submits tasks · <b>Viewer / Auditor</b> reads everything, changes nothing · <b>Admin</b> full control.
       Untick <b>Active</b> to remove someone's access immediately.</div>
-    <div class="tablewrap mt"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Department</th><th>Status</th><th></th></tr></thead><tbody>
-    ${P.map(p => `<tr><td class="t">${esc(p.full_name || '—')}</td><td class="small">${esc(p.email)}</td><td>${badge(ROLE[p.role], p.role === 'admin' ? 'red' : p.role === 'dept_head' ? 'blue' : '')}</td><td class="small">${esc(dn(p.department_id))}</td>
+    <div class="tablewrap mt"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Departments</th><th>Status</th><th></th></tr></thead><tbody>
+    ${P.map(p => `<tr><td class="t">${esc(p.full_name || '—')}</td><td class="small">${esc(p.email)}</td><td>${badge(ROLE[p.role], p.role === 'admin' ? 'red' : p.role === 'dept_head' ? 'blue' : '')}</td>
+      <td class="small"><b>${esc(dn(p.department_id))}</b>${(p.extra_departments || []).length ? '<div class="muted">also: ' + p.extra_departments.map(d => esc(dn(d))).join(', ') + '</div>' : ''}</td>
       <td>${p.active ? badge('Active', 'green') : badge('Disabled')}</td><td class="nowrap"><button class="btn sm" data-id="${p.id}">Edit</button> <button class="btn sm" data-pw="${p.id}">Set password</button></td></tr>`).join('')}</tbody></table></div>`;
   const deptOpts = sel => `<option value="">— none (Viewer/Admin) —</option>${D.map(d => `<option value="${d.id}" ${d.id === sel ? 'selected' : ''}>${esc(d.name)}</option>`).join('')}`;
+  const extraBoxes = sel => `<div class="field"><label>Also works in (tick any additional departments)</label>
+      <div class="grid g2" style="gap:4px 12px">${D.map(d => `<label style="font-weight:400;color:var(--text);margin:0"><input type="checkbox" class="xd" value="${d.id}" ${(sel || []).includes(d.id) ? 'checked' : ''}> ${esc(d.name)}</label>`).join('')}</div>
+      <p class="small muted" style="margin:4px 0 0">They will see and work on tasks of all ticked departments (Department Heads also approve them).</p></div>`;
+  const readExtras = (bg, main) => [...bg.querySelectorAll('.xd:checked')].map(x => +x.value).filter(d => d !== main);
   const shareText = (name, email) => `Citizens Compliance – your account\nApp: ${appUrl}\nLogin: ${email}\nTemporary password: (sent separately)\nAfter signing in, open Security (bottom of the left menu) and change your password.`;
   $('#adduser').onclick = () => modal('Add user', `
       <div class="field"><label>Full name</label><input id="nm" autocomplete="off"></div>
       <div class="field"><label>Email (used to log in)</label><input id="em" type="email" autocomplete="off"></div>
       <div class="grid g2"><div class="field"><label>Role</label><select id="rl">${Object.entries(ROLE).map(([k, v]) => `<option value="${k}" ${k === 'staff' ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
-      <div class="field"><label>Department</label><select id="dp">${deptOpts(null)}</select></div></div>
+      <div class="field"><label>Main department</label><select id="dp">${deptOpts(null)}</select></div></div>
+      ${extraBoxes([])}
       <div class="field"><label>Temporary password (min 8 characters – give it to the person; they change it after first login)</label><input id="pw" type="text" autocomplete="new-password"></div>`,
     [{ label: 'Cancel' }, { label: 'Create user', cls: 'primary', onClick: async bg => {
+      const main = $('#dp', bg).value ? +$('#dp', bg).value : null;
       const u = { full_name: $('#nm', bg).value.trim(), email: $('#em', bg).value.trim().toLowerCase(), role: $('#rl', bg).value,
-        department_id: $('#dp', bg).value ? +$('#dp', bg).value : null, password: $('#pw', bg).value };
+        department_id: main, extra_departments: readExtras(bg, main), password: $('#pw', bg).value };
       if (!u.full_name || !u.email) throw new Error('Enter name and email');
       if (['dept_head', 'staff'].includes(u.role) && !u.department_id) throw new Error('Department Heads and Staff need a department');
       if ((u.password || '').length < 8) throw new Error('Temporary password must have at least 8 characters');
       await api.adminCreateUser(u);
-      setTimeout(() => modal('User created', `<p><b>${esc(u.full_name)}</b> can now sign in as <b>${esc(ROLE[u.role])}</b>${u.department_id ? ' in ' + esc(dn(u.department_id)) : ''}.</p>
+      setTimeout(() => modal('User created', `<p><b>${esc(u.full_name)}</b> can now sign in as <b>${esc(ROLE[u.role])}</b>${u.department_id ? ' in ' + esc([u.department_id, ...u.extra_departments].map(dn).join(', ')) : ''}.</p>
         <label>Message to send them</label><textarea readonly style="min-height:120px">${esc(shareText(u.full_name, u.email))}</textarea>
         <p class="small muted">Send the temporary password separately (e.g. by phone/SMS).</p>`, [{ label: 'Copy message', cls: 'primary', onClick: async () => { try { await navigator.clipboard.writeText(shareText(u.full_name, u.email)); toast('Copied'); } catch { } return false; } }, { label: 'Done' }]), 50);
       users(el);
@@ -57,13 +64,16 @@ export async function users(el) {
     const p = P.find(x => x.id === b.dataset.id);
     modal('Edit user', `<div class="field"><label>Full name</label><input id="nm" value="${esc(p.full_name || '')}"></div>
       <div class="field"><label>Role</label><select id="rl">${Object.entries(ROLE).map(([k, v]) => `<option value="${k}" ${k === p.role ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
-      <div class="field"><label>Department</label><select id="dp">${deptOpts(p.department_id)}</select></div>
+      <div class="field"><label>Main department</label><select id="dp">${deptOpts(p.department_id)}</select></div>
+      ${extraBoxes(p.extra_departments)}
       <div class="field"><label><input type="checkbox" id="ac" ${p.active ? 'checked' : ''}> Active (untick to disable access immediately)</label></div>
       `,
       [{ label: 'Cancel' }, { label: 'Save', cls: 'primary', onClick: async bg => {
         const role = $('#rl', bg).value, dep = $('#dp', bg).value ? +$('#dp', bg).value : null;
         if (['dept_head', 'staff'].includes(role) && !dep) throw new Error('Department Heads and Staff need a department');
-        await api.updateProfile(p.id, role, dep, $('#ac', bg).checked, $('#nm', bg).value.trim()); toast('Saved'); users(el);
+        await api.updateProfile(p.id, role, dep, $('#ac', bg).checked, $('#nm', bg).value.trim());
+        await api.setUserDepts(p.id, readExtras(bg, dep));
+        toast('Saved'); users(el);
       } }]);
   });
 }

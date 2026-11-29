@@ -1,10 +1,10 @@
-import * as api from './api.js?v=20261129172626';
-import { esc, toast, icon, $, modal } from './ui.js?v=20261129172626';
-import { adToBSText, todayAD } from './bs.js?v=20261129172626';
-import * as P from './pages.js?v=20261129172626';
-import * as A from './admin.js?v=20261129172626';
-import { evidenceRegister } from './evidence.js?v=20261129172626';
-import { dailyChecklist, dailyOpenCount } from './daily.js?v=20261129172626';
+import * as api from './api.js?v=20261129180526';
+import { esc, toast, icon, $, modal } from './ui.js?v=20261129180526';
+import { adToBSText, todayAD } from './bs.js?v=20261129180526';
+import * as P from './pages.js?v=20261129180526';
+import * as A from './admin.js?v=20261129180526';
+import { evidenceRegister } from './evidence.js?v=20261129180526';
+import { dailyChecklist, dailyOpenCount } from './daily.js?v=20261129180526';
 
 const root = document.getElementById('root');
 const ROUTES = [
@@ -83,7 +83,7 @@ function shell() {
     <aside class="side" id="side">
       <div class="logo"><img src="icons/icon.svg" alt=""><div>Citizens Compliance<small>Citizens Share Broker Ltd</small></div></div>
       <nav>${groups.map(([g, items]) => `<div class="sect">${g}</div>` + items.map(([href, label, ic]) => `<a href="${href}" data-nav="${href}">${icon(ic)}${label}${label === 'Approvals' ? '<span class="navbadge" id="apprBadge" hidden></span>' : label === 'Daily checklist' ? '<span class="navbadge" id="dailyBadge" hidden></span>' : ''}</a>`).join('')).join('')}</nav>
-      <div class="me"><b>${esc(u.full_name || u.email)}</b>${esc(roleTxt)}${u.dept ? ' · ' + esc(u.dept.name) : ''}
+      <div class="me"><b>${esc(u.full_name || u.email)}</b>${esc(roleTxt)}${(u.deptList || []).length ? ' · ' + esc(u.deptList.map(d => d.name).join(', ')) : (u.dept ? ' · ' + esc(u.dept.name) : '')}
         <div class="row mt8"><a href="#/security" class="small">Security</a><span class="muted">·</span><a href="#" id="signout" class="small">Sign out</a></div></div>
     </aside>
     <div class="main">

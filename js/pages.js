@@ -1,7 +1,7 @@
-import * as api from './api.js?v=20261129172626';
-import { esc, toast, modal, badge, STATUS, downloadFile, toCSV, icon, $, $$ } from './ui.js?v=20261129172626';
-import { MONTHS, CAL, toAD, toBS, fmtBS, adToBSText, todayAD, daysBetween, addDaysAD, addMonthsBS, monthEnd } from './bs.js?v=20261129172626';
-import { dailyOpenCount } from './daily.js?v=20261129172626';
+import * as api from './api.js?v=20261129180526';
+import { esc, toast, modal, badge, STATUS, downloadFile, toCSV, icon, $, $$ } from './ui.js?v=20261129180526';
+import { MONTHS, CAL, toAD, toBS, fmtBS, adToBSText, todayAD, daysBetween, addDaysAD, addMonthsBS, monthEnd } from './bs.js?v=20261129180526';
+import { dailyOpenCount } from './daily.js?v=20261129180526';
 
 // ------------------------------------------------------------ helpers
 const isDone = t => ['approved', 'not_applicable'].includes(t.status);
@@ -41,7 +41,7 @@ export async function dashboard(el) {
   }).filter(x => x.n);
   const list = (rows, empty) => rows.length ? `<div class="tablewrap"><table><tbody>${rows.map(([t]) => `<tr class="click" data-href="#/task/${t.id}"><td style="width:150px">${dueTxt(t)}</td><td><div class="t">${esc(t.obligation?.title)}</div><div class="s">${esc(t.obligation_id)} · ${esc(t.instance_label)} · ${esc(deptName(t.department_id))}</div></td><td class="nowrap">${daysTxt(t)}</td></tr>`).join('')}</tbody></table></div>` : `<div class="empty">${empty}</div>`;
   el.innerHTML = head(`Good ${new Date().getHours() < 12 ? 'morning' : new Date().getHours() < 17 ? 'afternoon' : 'evening'}, ${esc((u.full_name || '').split(' ')[0] || 'there')}`,
-      `FY 2083/84 compliance position${['admin', 'viewer'].includes(u.role) ? ' — all departments' : ' — ' + esc(u.dept?.name || '')}`,
+      `FY 2083/84 compliance position${['admin', 'viewer'].includes(u.role) ? ' — all departments' : ' — ' + esc((u.deptList || []).map(d => d.name).join(', ') || u.dept?.name || '')}`,
       `<a class="btn" href="#/tasks">${icon('list')}All tasks</a><a class="btn primary" href="#/ask">${icon('ask')}Ask Compliance</a>`) + dailyCard + `
     <div class="grid g4">
       <div class="card kpi red" data-href="#/tasks?state=overdue"><div class="lab">Date passed – not confirmed</div><div class="val">${count('overdue')}</div><div class="sub">record completion or escalate</div></div>
@@ -193,7 +193,7 @@ export async function taskDetail(el, id) {
   on('#reject', () => modal('Return for correction', `<div class="field"><label>Reason (required)</label><textarea id="c"></textarea></div>`,
     [{ label: 'Cancel' }, { label: 'Return', cls: 'danger', onClick: async bg => { await api.taskReview(t.id, false, $('#c', bg).value); toast('Returned'); reload(); } }]));
   on('#assign', () => {
-    const opts = (PROFILES || []).filter(p => p.active && (api.isAdmin() || p.department_id === t.department_id) && p.role !== 'viewer');
+    const opts = (PROFILES || []).filter(p => p.active && p.role !== 'viewer' && (p.depts || [p.department_id]).includes(t.department_id));
     modal('Assign task', `<div class="field"><label>Assign to</label><select id="u"><option value="">— Unassigned —</option>${opts.map(p => `<option value="${p.id}" ${p.id === t.assignee ? 'selected' : ''}>${esc(p.full_name || p.email)}</option>`).join('')}</select></div>`,
       [{ label: 'Cancel' }, { label: 'Save', cls: 'primary', onClick: async bg => { await api.taskAssign(t.id, $('#u', bg).value); toast('Assigned'); reload(); } }]);
   });

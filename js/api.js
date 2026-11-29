@@ -1,6 +1,6 @@
 // Data layer: Supabase (live) or Demo (in-browser). Pages only call these functions.
-import { SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_JS } from './config.js?v=20261129172626';
-import { todayAD } from './bs.js?v=20261129172626';
+import { SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_JS } from './config.js?v=20261129180526';
+import { todayAD } from './bs.js?v=20261129180526';
 
 // ?demo=1 on the address opens a practice copy (sample data kept only in this browser)
 export const LIVE = !!(SUPABASE_URL && SUPABASE_ANON_KEY) && !new URLSearchParams(location.search).has('demo');
@@ -35,7 +35,7 @@ export async function init() {
       if (uid !== ME.id) location.reload();
     });
   } else {
-    const { DEMO } = await import('./demo-data.js?v=20261129172626');
+    const { DEMO } = await import('./demo-data.js?v=20261129180526');
     let saved = null; try { saved = JSON.parse(localStorage.getItem('cc-demo') || 'null'); } catch { }
     D = saved && saved.v === 3 ? saved : demoState(DEMO);
   }
@@ -59,27 +59,35 @@ export async function session() {
     const { data } = await sb.auth.getSession(); if (!data.session) return null;
     const { data: p, error } = await sb.from('profiles').select('*, dept:departments(id, code, name)').eq('id', data.session.user.id).maybeSingle();
     err(error); if (!p || !p.active) return { user: data.session.user, profile: null };
+    // all departments of this user (main + extra), and their codes
+    const [{ data: ds }, { data: allD }] = await Promise.all([sb.rpc('my_depts'), sb.from('departments').select('id, code, name')]);
+    p.depts = (ds && ds.length) ? ds : (p.department_id ? [p.department_id] : []);
+    p.deptList = (allD || []).filter(d => p.depts.includes(d.id));
     ME = p; return { user: data.session.user, profile: p };
   }
   if (!D.me) return null;
   ME = { ...D.users.find(u => u.id === D.me) }; ME.dept = D.departments.find(d => d.id === ME.department_id) || null;
+  ME.depts = [...new Set([ME.department_id, ...(ME.extra_departments || [])].filter(Boolean))];
+  ME.deptList = D.departments.filter(d => ME.depts.includes(d.id));
   return { user: { email: ME.email }, profile: ME };
 }
 export const me = () => ME;
+const inMyDepts = d => !!ME && (ME.depts || []).includes(d);
+export { inMyDepts };
 export async function approvalCount() {   // tasks this user may approve now
   if (!ME || !['admin', 'dept_head'].includes(ME.role)) return 0;
   if (LIVE) {
     let q = sb.from('tasks').select('id', { count: 'exact', head: true }).eq('status', 'submitted').neq('maker', ME.id);
-    if (ME.role === 'dept_head') q = q.eq('department_id', ME.department_id);
+    if (ME.role === 'dept_head') q = q.in('department_id', ME.depts.length ? ME.depts : [-1]);
     const { count } = await q; return count || 0;
   }
-  return D.tasks.filter(t => t.status === 'submitted' && t.maker !== ME.id && (ME.role === 'admin' || t.department_id === ME.department_id)).length;
+  return D.tasks.filter(t => t.status === 'submitted' && t.maker !== ME.id && (ME.role === 'admin' || inMyDepts(t.department_id))).length;
 }
 export const isAdmin = () => ME?.role === 'admin';
 export const isViewer = () => ME?.role === 'viewer';
-export const canCheck = deptId => ME && (ME.role === 'admin' || (ME.role === 'dept_head' && ME.department_id === deptId));
+export const canCheck = deptId => ME && (ME.role === 'admin' || (ME.role === 'dept_head' && inMyDepts(deptId)));
 export const canWork = t => ME && ['not_started', 'in_progress', 'rejected'].includes(t.status) &&
-  (ME.role === 'admin' || (['dept_head', 'staff'].includes(ME.role) && (t.department_id === ME.department_id || t.assignee === ME.id)));
+  (ME.role === 'admin' || (['dept_head', 'staff'].includes(ME.role) && (inMyDepts(t.department_id) || t.assignee === ME.id)));
 
 export async function signIn(email, password) {
   if (LIVE) { const { error } = await sb.auth.signInWithPassword({ email, password }); err(error); return; }
@@ -136,13 +144,23 @@ export async function fiscalYears() {
   if (LIVE) { const { data, error } = await sb.from('fiscal_years').select('*').order('id'); err(error); return data; }
   return [{ ...D.fy, is_current: true }];
 }
-export async function profiles() {
-  if (LIVE) { const { data, error } = await sb.from('profiles').select('*').order('full_name'); err(error); return data; }
-  return D.users;
+export async function profiles() {   // each profile gets extra_departments (ids) and depts (main + extra)
+  let P;
+  if (LIVE) {
+    const [{ data, error }, { data: ud }] = await Promise.all([sb.from('profiles').select('*').order('full_name'), sb.from('user_departments').select('user_id, department_id')]);
+    err(error); P = data.map(p => ({ ...p, extra_departments: (ud || []).filter(x => x.user_id === p.id).map(x => x.department_id) }));
+  } else P = D.users.map(u => ({ ...u, extra_departments: u.extra_departments || [] }));
+  return P.map(p => ({ ...p, depts: [...new Set([p.department_id, ...p.extra_departments].filter(Boolean))] }));
+}
+export async function setUserDepts(userId, extraDepts) {   // Admin: set a user's additional departments
+  if (!isAdmin()) throw new Error('Admin only');
+  if (LIVE) { const { error } = await sb.rpc('admin_set_user_depts', { p_user: userId, p_depts: extraDepts }); return err(error); }
+  const u = D.users.find(x => x.id === userId); const old = { ...u };
+  u.extra_departments = extraDepts.filter(d => d !== u.department_id); demoAudit('UPDATE', 'user_departments', userId, old, { ...u }); save();
 }
 
 // ---------------------------------------------------------------- tasks
-function demoVisible(t) { return ME.role === 'admin' || ME.role === 'viewer' || t.department_id === ME.department_id || t.assignee === ME.id; }
+function demoVisible(t) { return ME.role === 'admin' || ME.role === 'viewer' || inMyDepts(t.department_id) || t.assignee === ME.id; }
 function demoTask(t) { return { ...t, due_bs_year: t.y, due_bs_month: t.m, due_bs_day: t.d, obligation: D.obligations.find(o => o.id === t.obligation_id) }; }
 export async function tasks() {
   if (LIVE) {
@@ -282,7 +300,7 @@ export async function decisions() {
   if (LIVE) { const { data, error } = await sb.from('decisions').select('*').order('action_deadline_ad', { nullsFirst: false }); err(error); return data; }
   return D.decisions;
 }
-export const canEditDecisions = () => ME && (ME.role === 'admin' || (['dept_head', 'staff'].includes(ME.role) && ['BOARD', 'MGT'].includes(ME.dept?.code)));
+export const canEditDecisions = () => ME && (ME.role === 'admin' || (['dept_head', 'staff'].includes(ME.role) && (ME.deptList || []).some(d => ['BOARD', 'MGT'].includes(d.code))));
 export async function saveDecision(row) {
   if (LIVE) {
     const r = { ...row }; delete r.id;
@@ -354,7 +372,7 @@ export async function updateProfile(id, role, dept, active, name) {
 export async function dailyItems() {   // daily obligations this user should see
   const O = await obligations();
   return O.filter(o => o.active !== false && o.frequency === 'Daily' &&
-    (ME.role === 'admin' || ME.role === 'viewer' || o.department_id === ME.department_id))
+    (ME.role === 'admin' || ME.role === 'viewer' || inMyDepts(o.department_id)))
     .sort((a, b) => (a.department_id - b.department_id) || a.id.localeCompare(b.id));
 }
 export async function dailyChecks(fromAD, toAD) {
@@ -364,7 +382,7 @@ export async function dailyChecks(fromAD, toAD) {
   D.daily = D.daily || [];
   return D.daily.filter(c => c.check_date >= fromAD && c.check_date <= toAD);
 }
-export const canTickDaily = o => ME && (ME.role === 'admin' || (['dept_head', 'staff'].includes(ME.role) && o.department_id === ME.department_id));
+export const canTickDaily = o => ME && (ME.role === 'admin' || (['dept_head', 'staff'].includes(ME.role) && inMyDepts(o.department_id)));
 export async function markDaily(obligationId, checkDate, note) {
   if (LIVE) { const { error } = await sb.from('daily_checks').insert({ obligation_id: obligationId, check_date: checkDate, note: note || null }); return err(error); }
   const o = D.obligations.find(x => x.id === obligationId); if (!canTickDaily(o)) throw new Error('Not allowed');
@@ -396,10 +414,13 @@ export async function adminCreateUser(u) {
   if (!isAdmin()) throw new Error('Admin only');
   if (!LIVE) {
     if (D.users.some(x => x.email === u.email)) throw new Error('A user with this email already exists');
-    const n = { id: 'u-' + (++D.seq), full_name: u.full_name, email: u.email, role: u.role, department_id: u.department_id || null, active: true };
+    const n = { id: 'u-' + (++D.seq), full_name: u.full_name, email: u.email, role: u.role, department_id: u.department_id || null, active: true, extra_departments: (u.extra_departments || []).filter(d => d !== u.department_id) };
     D.users.push(n); demoAudit('INSERT', 'profiles', n.id, null, n); save(); return { ok: true, id: n.id };
   }
-  return adminUsersFn({ action: 'create', ...u });
+  const { extra_departments, ...rest } = u;
+  const r = await adminUsersFn({ action: 'create', ...rest });
+  if (r?.id && (extra_departments || []).length) await setUserDepts(r.id, extra_departments);
+  return r;
 }
 export async function adminSetPassword(userId, password) {
   if (!isAdmin()) throw new Error('Admin only');
@@ -419,7 +440,7 @@ export async function upsertObligations(rows) {
 }
 export async function addTask(obligationId, fyId, label, y, m, d) {
   if (LIVE) { const { data, error } = await sb.rpc('admin_add_task', { p_obligation: obligationId, p_fy: fyId, p_label: label, y, m, d }); err(error); return data; }
-  const { toAD } = await import('./bs.js?v=20261129172626');
+  const { toAD } = await import('./bs.js?v=20261129180526');
   const o = D.obligations.find(x => x.id === obligationId); if (!o) throw new Error('Unknown obligation ' + obligationId);
   const t = { id: ++D.seq, obligation_id: obligationId, fy_id: fyId, instance_label: label, y, m, d, due_ad: toAD(y, m, d), department_id: o.department_id, status: 'not_started' };
   D.tasks.push(t); demoAudit('INSERT', 'tasks', t.id, null, t); save(); return t.id;
