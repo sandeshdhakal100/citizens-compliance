@@ -1,6 +1,6 @@
 // Data layer: Supabase (live) or Demo (in-browser). Pages only call these functions.
-import { SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_JS } from './config.js?v=20261129205407';
-import { todayAD } from './bs.js?v=20261129205407';
+import { SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_JS } from './config.js?v=20261129210149';
+import { todayAD } from './bs.js?v=20261129210149';
 
 // ?demo=1 on the address opens a practice copy (sample data kept only in this browser)
 export const LIVE = !!(SUPABASE_URL && SUPABASE_ANON_KEY) && !new URLSearchParams(location.search).has('demo');
@@ -35,7 +35,7 @@ export async function init() {
       if (uid !== ME.id) location.reload();
     });
   } else {
-    const { DEMO } = await import('./demo-data.js?v=20261129205407');
+    const { DEMO } = await import('./demo-data.js?v=20261129210149');
     let saved = null; try { saved = JSON.parse(localStorage.getItem('cc-demo') || 'null'); } catch { }
     D = saved && saved.v === 3 ? saved : demoState(DEMO);
   }
@@ -513,6 +513,19 @@ export async function adminCreateUser(u) {
   if (r?.id && (extra_departments || []).length) await setUserDepts(r.id, extra_departments);
   return r;
 }
+// Admin: delete a user (reason required). No history -> deleted completely; with history -> access closed, record kept.
+export async function adminDeleteUser(userId, reason) {
+  if (!isAdmin()) throw new Error('Admin only');
+  if (userId === ME.id) throw new Error('You cannot delete your own account');
+  if (!String(reason || '').trim()) throw new Error('Give a reason for deleting this user');
+  if (LIVE) return adminUsersFn({ action: 'delete', user_id: userId, reason: reason.trim() });
+  const u = D.users.find(x => x.id === userId); if (!u) throw new Error('User not found');
+  const n = D.tasks.filter(t => t.maker === userId || t.checker === userId).length + D.evidence.filter(e => e.uploaded_by === userId).length + D.comments.filter(c => c.author === userId).length;
+  D.tasks.forEach(t => { if (t.assignee === userId) t.assignee = null; });
+  if (!n) { D.users = D.users.filter(x => x.id !== userId); demoAudit('DELETE', 'profiles', userId, u, null); save(); return { ok: true, mode: 'deleted' }; }
+  const old = { ...u }; u.active = false; u.removed_at = new Date().toISOString(); u.extra_departments = [];
+  demoAudit('UPDATE', 'profiles', userId, old, u); save(); return { ok: true, mode: 'removed', history: n };
+}
 export async function adminSetPassword(userId, password) {
   if (!isAdmin()) throw new Error('Admin only');
   if (!LIVE) return { ok: true };
@@ -531,7 +544,7 @@ export async function upsertObligations(rows) {
 }
 export async function addTask(obligationId, fyId, label, y, m, d) {
   if (LIVE) { const { data, error } = await sb.rpc('admin_add_task', { p_obligation: obligationId, p_fy: fyId, p_label: label, y, m, d }); err(error); return data; }
-  const { toAD } = await import('./bs.js?v=20261129205407');
+  const { toAD } = await import('./bs.js?v=20261129210149');
   const o = D.obligations.find(x => x.id === obligationId); if (!o) throw new Error('Unknown obligation ' + obligationId);
   const t = { id: ++D.seq, obligation_id: obligationId, fy_id: fyId, instance_label: label, y, m, d, due_ad: toAD(y, m, d), department_id: o.department_id, status: 'not_started' };
   D.tasks.push(t); demoAudit('INSERT', 'tasks', t.id, null, t); save(); return t.id;

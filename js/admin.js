@@ -1,6 +1,6 @@
-import * as api from './api.js?v=20261129205407';
-import { esc, toast, modal, badge, downloadFile, toCSV, parseCSV, $, $$ } from './ui.js?v=20261129205407';
-import { MONTHS, CAL, toAD, toBS, todayAD } from './bs.js?v=20261129205407';
+import * as api from './api.js?v=20261129210149';
+import { esc, toast, modal, badge, downloadFile, toCSV, parseCSV, $, $$ } from './ui.js?v=20261129210149';
+import { MONTHS, CAL, toAD, toBS, todayAD } from './bs.js?v=20261129210149';
 
 const head = (t, s, a = '') => `<div class="pagehead"><div><h1>${t}</h1>${s ? `<p>${s}</p>` : ''}</div><div class="actions">${a}</div></div>`;
 const ROLE = { admin: 'Admin', dept_head: 'Department Head', staff: 'Staff', viewer: 'Viewer / Auditor' };
@@ -14,17 +14,22 @@ const guard = el => {
 // ------------------------------------------------------------ users
 export async function users(el) {
   if (!guard(el)) return;
-  const [P, D] = await Promise.all([api.profiles(), api.departments()]);
+  const [ALL, D] = await Promise.all([api.profiles(), api.departments()]);
+  const showRemoved = new URLSearchParams(location.hash.split('?')[1] || '').has('removed');
+  const removedN = ALL.filter(p => p.removed_at).length;
+  const P = ALL.filter(p => showRemoved || !p.removed_at);
   const dn = id => D.find(d => d.id === id)?.name || '—';
   const appUrl = location.origin + location.pathname;
   el.innerHTML = head('Users & roles', 'Access is enforced in the database. Department Heads and Staff see only their own department(s) – a person can belong to several; Viewers see everything read-only.',
       '<button class="btn primary" id="adduser">+ Add user</button>') + `
     <div class="card small"><b>Roles:</b> <b>Department Head</b> approves own department's tasks · <b>Staff</b> does and submits tasks · <b>Viewer / Auditor</b> reads everything, changes nothing · <b>Admin</b> full control.
-      Untick <b>Active</b> to remove someone's access immediately.</div>
+      Untick <b>Active</b> to pause someone's access; <b>Delete</b> removes a person for good.
+      ${removedN ? `<div class="mt8"><a href="${showRemoved ? '#/admin/users' : '#/admin/users?removed=1'}">${showRemoved ? 'Hide' : 'Show'} ${removedN} removed user${removedN > 1 ? 's' : ''}</a></div>` : ''}</div>
     <div class="tablewrap mt"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Departments</th><th>Status</th><th></th></tr></thead><tbody>
     ${P.map(p => `<tr><td class="t">${esc(p.full_name || '—')}</td><td class="small">${esc(p.email)}</td><td>${badge(ROLE[p.role], p.role === 'admin' ? 'red' : p.role === 'dept_head' ? 'blue' : '')}</td>
       <td class="small"><b>${esc(dn(p.department_id))}</b>${(p.extra_departments || []).length ? '<div class="muted">also: ' + p.extra_departments.map(d => esc(dn(d))).join(', ') + '</div>' : ''}</td>
-      <td>${p.active ? badge('Active', 'green') : badge('Disabled')}</td><td class="nowrap"><button class="btn sm" data-id="${p.id}">Edit</button> <button class="btn sm" data-pw="${p.id}">Set password</button></td></tr>`).join('')}</tbody></table></div>`;
+      <td>${p.removed_at ? badge('Removed', 'red') : p.active ? badge('Active', 'green') : badge('Disabled')}</td>
+      <td class="nowrap">${p.removed_at ? `<span class="small muted">Removed ${esc(String(p.removed_at).slice(0, 10))} – kept on past records</span>` : `<button class="btn sm" data-id="${p.id}">Edit</button> <button class="btn sm" data-pw="${p.id}">Set password</button>${p.id === api.me().id ? '' : ` <button class="btn sm danger" data-del="${p.id}">Delete</button>`}`}</td></tr>`).join('')}</tbody></table></div>`;
   const deptOpts = sel => `<option value="">— none (Viewer/Admin) —</option>${D.map(d => `<option value="${d.id}" ${d.id === sel ? 'selected' : ''}>${esc(d.name)}</option>`).join('')}`;
   const extraBoxes = sel => `<div class="field"><label>Also works in (tick any additional departments)</label>
       <div class="grid g2" style="gap:4px 12px">${D.map(d => `<label style="font-weight:400;color:var(--text);margin:0"><input type="checkbox" class="xd" value="${d.id}" ${(sel || []).includes(d.id) ? 'checked' : ''}> ${esc(d.name)}</label>`).join('')}</div>
@@ -51,6 +56,20 @@ export async function users(el) {
         <p class="small muted">Send the temporary password separately (e.g. by phone/SMS).</p>`, [{ label: 'Copy message', cls: 'primary', onClick: async () => { try { await navigator.clipboard.writeText(shareText(u.full_name, u.email)); toast('Copied'); } catch { } return false; } }, { label: 'Done' }]), 50);
       users(el);
     } }]);
+  $$('[data-del]', el).forEach(b => b.onclick = () => {
+    const p = P.find(x => x.id === b.dataset.del);
+    modal('Delete user', `<p>Delete <b>${esc(p.full_name || p.email)}</b> (${esc(p.email)})?</p>
+      <ul class="small" style="margin:0 0 12px 18px;padding:0;color:var(--muted)">
+        <li>If this person has <b>no history</b>, the account is deleted completely.</li>
+        <li>If they have <b>worked on tasks, uploaded files or commented</b>, their login is closed for good and they disappear from lists, but their name stays on past records for the audit trail.</li>
+        <li>Tasks assigned to them become unassigned.</li></ul>
+      <div class="field"><label>Reason (required)</label><textarea id="why" placeholder="e.g. Left the company on 30 Mangsir 2083"></textarea></div>`,
+      [{ label: 'Cancel' }, { label: 'Delete user', cls: 'danger-solid', onClick: async bg => {
+        const r = await api.adminDeleteUser(p.id, $('#why', bg).value);
+        toast(r?.mode === 'deleted' ? `${p.full_name || p.email} deleted` : `${p.full_name || p.email} removed – login closed; name kept on ${r?.history || 'past'} record(s)`);
+        users(el);
+      } }]);
+  });
   $$('[data-pw]', el).forEach(b => b.onclick = () => {
     const p = P.find(x => x.id === b.dataset.pw);
     modal('Set a new password', `<p>For <b>${esc(p.full_name || p.email)}</b> (${esc(p.email)}). Use this when someone forgets their password.</p>

@@ -1,8 +1,8 @@
-import * as api from './api.js?v=20261129205407';
-import { esc, toast, modal, badge, STATUS, downloadFile, toCSV, icon, $, $$ } from './ui.js?v=20261129205407';
-import { MONTHS, CAL, toAD, toBS, fmtBS, adToBSText, todayAD, daysBetween, addDaysAD, addMonthsBS, monthEnd } from './bs.js?v=20261129205407';
-import { dailyOpenCount } from './daily.js?v=20261129205407';
-import { deleteEvidenceDialog } from './evidence.js?v=20261129205407';
+import * as api from './api.js?v=20261129210149';
+import { esc, toast, modal, badge, STATUS, downloadFile, toCSV, icon, $, $$ } from './ui.js?v=20261129210149';
+import { MONTHS, CAL, toAD, toBS, fmtBS, adToBSText, todayAD, daysBetween, addDaysAD, addMonthsBS, monthEnd } from './bs.js?v=20261129210149';
+import { dailyOpenCount } from './daily.js?v=20261129210149';
+import { deleteEvidenceDialog } from './evidence.js?v=20261129210149';
 
 // ------------------------------------------------------------ helpers
 const isDone = t => ['approved', 'not_applicable'].includes(t.status);
@@ -195,7 +195,7 @@ export async function taskDetail(el, id) {
   on('#reject', () => modal('Return for correction', `<div class="field"><label>Reason (required)</label><textarea id="c"></textarea></div>`,
     [{ label: 'Cancel' }, { label: 'Return', cls: 'danger', onClick: async bg => { await api.taskReview(t.id, false, $('#c', bg).value); toast('Returned'); reload(); } }]));
   on('#assign', () => {
-    const opts = (PROFILES || []).filter(p => p.active && p.role !== 'viewer' && (p.depts || [p.department_id]).includes(t.department_id));
+    const opts = (PROFILES || []).filter(p => p.active && !p.removed_at && p.role !== 'viewer' && (p.depts || [p.department_id]).includes(t.department_id));
     modal('Assign task', `<div class="field"><label>Assign to</label><select id="u"><option value="">— Unassigned —</option>${opts.map(p => `<option value="${p.id}" ${p.id === t.assignee ? 'selected' : ''}>${esc(p.full_name || p.email)}</option>`).join('')}</select></div>`,
       [{ label: 'Cancel' }, { label: 'Save', cls: 'primary', onClick: async bg => { await api.taskAssign(t.id, $('#u', bg).value); toast('Assigned'); reload(); } }]);
   });
