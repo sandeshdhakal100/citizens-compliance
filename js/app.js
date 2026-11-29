@@ -1,19 +1,20 @@
-import * as api from './api.js?v=20261129165557';
-import { esc, toast, icon, $, modal } from './ui.js?v=20261129165557';
-import { adToBSText, todayAD } from './bs.js?v=20261129165557';
-import * as P from './pages.js?v=20261129165557';
-import * as A from './admin.js?v=20261129165557';
-import { evidenceRegister } from './evidence.js?v=20261129165557';
+import * as api from './api.js?v=20261129172626';
+import { esc, toast, icon, $, modal } from './ui.js?v=20261129172626';
+import { adToBSText, todayAD } from './bs.js?v=20261129172626';
+import * as P from './pages.js?v=20261129172626';
+import * as A from './admin.js?v=20261129172626';
+import { evidenceRegister } from './evidence.js?v=20261129172626';
+import { dailyChecklist, dailyOpenCount } from './daily.js?v=20261129172626';
 
 const root = document.getElementById('root');
 const ROUTES = [
   [/^#?\/?$/, P.dashboard], [/^#\/tasks/, P.tasks], [/^#\/task\/(\d+)/, P.taskDetail], [/^#\/calendar(?:\/(\d+)\/(\d+))?/, P.calendar],
-  [/^#\/register/, P.register], [/^#\/obligation\/([\w-]+)/, P.obligationDetail], [/^#\/decisions/, P.decisions], [/^#\/evidence/, evidenceRegister],
+  [/^#\/register/, P.register], [/^#\/obligation\/([\w-]+)/, P.obligationDetail], [/^#\/decisions/, P.decisions], [/^#\/evidence/, evidenceRegister], [/^#\/daily(?:\/(\d{4}-\d{2}-\d{2}))?/, dailyChecklist],
   [/^#\/calculator/, P.calculator], [/^#\/ask/, P.ask], [/^#\/laws/, P.lawsPage],
   [/^#\/admin\/users/, A.users], [/^#\/admin\/tools/, A.tools], [/^#\/admin\/audit/, A.audit], [/^#\/security/, A.security],
 ];
 const NAV = [
-  ['Work', [['#/', 'Dashboard', 'dash'], ['#/tasks', 'Compliance tasks', 'list'], ['#/calendar', 'BS calendar', 'cal'], ['#/decisions', 'Decision tracker', 'gavel'], ['#/evidence', 'Evidence register', 'doc']]],
+  ['Work', [['#/', 'Dashboard', 'dash'], ['#/daily', 'Daily checklist', 'shield'], ['#/tasks', 'Compliance tasks', 'list'], ['#/calendar', 'BS calendar', 'cal'], ['#/decisions', 'Decision tracker', 'gavel'], ['#/evidence', 'Evidence register', 'doc']]],
   ['Knowledge', [['#/ask', 'Ask Compliance', 'ask'], ['#/register', 'Obligation register', 'book'], ['#/laws', 'Law library', 'law'], ['#/calculator', 'Deadline calculator', 'calc']]],
 ];
 const ADMIN_NAV = ['Administration', [['#/admin/users', 'Users & roles', 'users'], ['#/admin/tools', 'Import, roll-forward, backup', 'tool'], ['#/admin/audit', 'Audit trail', 'shield']]];
@@ -23,6 +24,7 @@ async function start() {
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
   // remember the scroll position of each page, so "Back" returns to the same place
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  window.addEventListener('cc-refresh-badges', () => refreshBell());
   window.addEventListener('hashchange', e => { try { SCROLL.set(new URL(e.oldURL).hash || '#/', window.scrollY); } catch { } route(); });
   await route();
 }
@@ -80,7 +82,7 @@ function shell() {
   <div class="shell">
     <aside class="side" id="side">
       <div class="logo"><img src="icons/icon.svg" alt=""><div>Citizens Compliance<small>Citizens Share Broker Ltd</small></div></div>
-      <nav>${groups.map(([g, items]) => `<div class="sect">${g}</div>` + items.map(([href, label, ic]) => `<a href="${href}" data-nav="${href}">${icon(ic)}${label}${label === 'Approvals' ? '<span class="navbadge" id="apprBadge" hidden></span>' : ''}</a>`).join('')).join('')}</nav>
+      <nav>${groups.map(([g, items]) => `<div class="sect">${g}</div>` + items.map(([href, label, ic]) => `<a href="${href}" data-nav="${href}">${icon(ic)}${label}${label === 'Approvals' ? '<span class="navbadge" id="apprBadge" hidden></span>' : label === 'Daily checklist' ? '<span class="navbadge" id="dailyBadge" hidden></span>' : ''}</a>`).join('')).join('')}</nav>
       <div class="me"><b>${esc(u.full_name || u.email)}</b>${esc(roleTxt)}${u.dept ? ' · ' + esc(u.dept.name) : ''}
         <div class="row mt8"><a href="#/security" class="small">Security</a><span class="muted">·</span><a href="#" id="signout" class="small">Sign out</a></div></div>
     </aside>
@@ -111,6 +113,7 @@ function shell() {
 async function refreshBell() {
   try { const n = await api.notifications(); const dot = $('#bell .dot'); if (dot) dot.hidden = !n.some(x => !x.read_at); } catch { }
   try { const c = await api.approvalCount(); const b = $('#apprBadge'); if (b) { b.textContent = c; b.hidden = !c; } } catch { }
+  try { const c = await dailyOpenCount(); const b = $('#dailyBadge'); if (b) { b.textContent = c; b.hidden = !c; } } catch { }
 }
 async function showNotifications() {
   const n = await api.notifications();

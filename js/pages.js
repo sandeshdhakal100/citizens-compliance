@@ -1,6 +1,7 @@
-import * as api from './api.js?v=20261129165557';
-import { esc, toast, modal, badge, STATUS, downloadFile, toCSV, icon, $, $$ } from './ui.js?v=20261129165557';
-import { MONTHS, CAL, toAD, toBS, fmtBS, adToBSText, todayAD, daysBetween, addDaysAD, addMonthsBS, monthEnd } from './bs.js?v=20261129165557';
+import * as api from './api.js?v=20261129172626';
+import { esc, toast, modal, badge, STATUS, downloadFile, toCSV, icon, $, $$ } from './ui.js?v=20261129172626';
+import { MONTHS, CAL, toAD, toBS, fmtBS, adToBSText, todayAD, daysBetween, addDaysAD, addMonthsBS, monthEnd } from './bs.js?v=20261129172626';
+import { dailyOpenCount } from './daily.js?v=20261129172626';
 
 // ------------------------------------------------------------ helpers
 const isDone = t => ['approved', 'not_applicable'].includes(t.status);
@@ -25,7 +26,10 @@ const citeBadge = s => s === 'Verified in text' ? badge('Citation verified', 'gr
 
 // ------------------------------------------------------------ dashboard
 export async function dashboard(el) {
-  const [T] = await Promise.all([api.tasks(), depts()]);
+  const [T, dailyOpen] = await Promise.all([api.tasks(), dailyOpenCount().catch(() => null), depts()]);
+  const dailyCard = dailyOpen === null ? '' : `<div class="card row" style="margin-bottom:16px;border-color:${dailyOpen ? 'var(--amber)' : 'var(--green)'}">
+    <div><b>Daily checklist:</b> ${dailyOpen ? `<span style="color:var(--amber)">${dailyOpen} daily dut${dailyOpen > 1 ? 'ies' : 'y'} still open today</span> – tick them Done before the end of the day.` : `<span style="color:var(--green)">all of today's daily duties are done.</span>`}</div>
+    <div class="spacer"></div><a class="btn ${dailyOpen ? 'primary' : ''}" href="#/daily">Open daily checklist</a></div>`;
   const today = todayAD(), u = api.me();
   const st = T.map(t => [t, stateOf(t, today)]);
   const count = k => st.filter(([, s]) => s === k).length;
@@ -38,7 +42,7 @@ export async function dashboard(el) {
   const list = (rows, empty) => rows.length ? `<div class="tablewrap"><table><tbody>${rows.map(([t]) => `<tr class="click" data-href="#/task/${t.id}"><td style="width:150px">${dueTxt(t)}</td><td><div class="t">${esc(t.obligation?.title)}</div><div class="s">${esc(t.obligation_id)} · ${esc(t.instance_label)} · ${esc(deptName(t.department_id))}</div></td><td class="nowrap">${daysTxt(t)}</td></tr>`).join('')}</tbody></table></div>` : `<div class="empty">${empty}</div>`;
   el.innerHTML = head(`Good ${new Date().getHours() < 12 ? 'morning' : new Date().getHours() < 17 ? 'afternoon' : 'evening'}, ${esc((u.full_name || '').split(' ')[0] || 'there')}`,
       `FY 2083/84 compliance position${['admin', 'viewer'].includes(u.role) ? ' — all departments' : ' — ' + esc(u.dept?.name || '')}`,
-      `<a class="btn" href="#/tasks">${icon('list')}All tasks</a><a class="btn primary" href="#/ask">${icon('ask')}Ask Compliance</a>`) + `
+      `<a class="btn" href="#/tasks">${icon('list')}All tasks</a><a class="btn primary" href="#/ask">${icon('ask')}Ask Compliance</a>`) + dailyCard + `
     <div class="grid g4">
       <div class="card kpi red" data-href="#/tasks?state=overdue"><div class="lab">Date passed – not confirmed</div><div class="val">${count('overdue')}</div><div class="sub">record completion or escalate</div></div>
       <div class="card kpi amber" data-href="#/tasks?state=due30"><div class="lab">Due in next 30 days</div><div class="val">${count('due30')}</div><div class="sub">plan now</div></div>

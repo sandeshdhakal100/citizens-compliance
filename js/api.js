@@ -1,6 +1,6 @@
 // Data layer: Supabase (live) or Demo (in-browser). Pages only call these functions.
-import { SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_JS } from './config.js?v=20261129165557';
-import { todayAD } from './bs.js?v=20261129165557';
+import { SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_JS } from './config.js?v=20261129172626';
+import { todayAD } from './bs.js?v=20261129172626';
 
 // ?demo=1 on the address opens a practice copy (sample data kept only in this browser)
 export const LIVE = !!(SUPABASE_URL && SUPABASE_ANON_KEY) && !new URLSearchParams(location.search).has('demo');
@@ -35,7 +35,7 @@ export async function init() {
       if (uid !== ME.id) location.reload();
     });
   } else {
-    const { DEMO } = await import('./demo-data.js?v=20261129165557');
+    const { DEMO } = await import('./demo-data.js?v=20261129172626');
     let saved = null; try { saved = JSON.parse(localStorage.getItem('cc-demo') || 'null'); } catch { }
     D = saved && saved.v === 3 ? saved : demoState(DEMO);
   }
@@ -350,6 +350,36 @@ export async function updateProfile(id, role, dept, active, name) {
   if (!isAdmin()) throw new Error('Admin only');
   const u = D.users.find(x => x.id === id); const old = { ...u }; Object.assign(u, { role, department_id: dept || null, active, full_name: name || u.full_name }); demoAudit('UPDATE', 'profiles', id, old, { ...u }); save();
 }
+// ---------------------------------------------------------------- daily checklist
+export async function dailyItems() {   // daily obligations this user should see
+  const O = await obligations();
+  return O.filter(o => o.active !== false && o.frequency === 'Daily' &&
+    (ME.role === 'admin' || ME.role === 'viewer' || o.department_id === ME.department_id))
+    .sort((a, b) => (a.department_id - b.department_id) || a.id.localeCompare(b.id));
+}
+export async function dailyChecks(fromAD, toAD) {
+  if (LIVE) {
+    const { data, error } = await sb.from('daily_checks').select('*').gte('check_date', fromAD).lte('check_date', toAD); err(error); return data;
+  }
+  D.daily = D.daily || [];
+  return D.daily.filter(c => c.check_date >= fromAD && c.check_date <= toAD);
+}
+export const canTickDaily = o => ME && (ME.role === 'admin' || (['dept_head', 'staff'].includes(ME.role) && o.department_id === ME.department_id));
+export async function markDaily(obligationId, checkDate, note) {
+  if (LIVE) { const { error } = await sb.from('daily_checks').insert({ obligation_id: obligationId, check_date: checkDate, note: note || null }); return err(error); }
+  const o = D.obligations.find(x => x.id === obligationId); if (!canTickDaily(o)) throw new Error('Not allowed');
+  D.daily = D.daily || [];
+  if (D.daily.some(c => c.obligation_id === obligationId && c.check_date === checkDate)) throw new Error('Already marked done');
+  const c = { id: ++D.seq, obligation_id: obligationId, check_date: checkDate, department_id: o.department_id, done_by: ME.id, done_at: new Date().toISOString(), note: note || null };
+  D.daily.push(c); demoAudit('INSERT', 'daily_checks', c.id, null, c); save();
+}
+export async function undoDaily(id) {
+  if (LIVE) { const { error, count } = await sb.from('daily_checks').delete({ count: 'exact' }).eq('id', id); err(error); if (!count) throw new Error('You can only undo your own tick on the same day'); return; }
+  const c = (D.daily || []).find(x => x.id === id);
+  if (!c || c.done_by !== ME.id || c.done_at.slice(0, 10) !== new Date().toISOString().slice(0, 10)) throw new Error('You can only undo your own tick on the same day');
+  D.daily = D.daily.filter(x => x.id !== id); demoAudit('DELETE', 'daily_checks', id, c, null); save();
+}
+
 // Admin user management through the "admin-users" Edge Function (service key stays on the server)
 async function adminUsersFn(body) {
   const { data, error } = await sb.functions.invoke('admin-users', { body });
@@ -389,7 +419,7 @@ export async function upsertObligations(rows) {
 }
 export async function addTask(obligationId, fyId, label, y, m, d) {
   if (LIVE) { const { data, error } = await sb.rpc('admin_add_task', { p_obligation: obligationId, p_fy: fyId, p_label: label, y, m, d }); err(error); return data; }
-  const { toAD } = await import('./bs.js?v=20261129165557');
+  const { toAD } = await import('./bs.js?v=20261129172626');
   const o = D.obligations.find(x => x.id === obligationId); if (!o) throw new Error('Unknown obligation ' + obligationId);
   const t = { id: ++D.seq, obligation_id: obligationId, fy_id: fyId, instance_label: label, y, m, d, due_ad: toAD(y, m, d), department_id: o.department_id, status: 'not_started' };
   D.tasks.push(t); demoAudit('INSERT', 'tasks', t.id, null, t); save(); return t.id;
