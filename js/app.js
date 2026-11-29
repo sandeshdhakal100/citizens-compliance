@@ -1,10 +1,10 @@
-import * as api from './api.js?v=20261129180526';
-import { esc, toast, icon, $, modal } from './ui.js?v=20261129180526';
-import { adToBSText, todayAD } from './bs.js?v=20261129180526';
-import * as P from './pages.js?v=20261129180526';
-import * as A from './admin.js?v=20261129180526';
-import { evidenceRegister } from './evidence.js?v=20261129180526';
-import { dailyChecklist, dailyOpenCount } from './daily.js?v=20261129180526';
+import * as api from './api.js?v=20261129184038';
+import { esc, toast, icon, $, modal } from './ui.js?v=20261129184038';
+import { adToBSText, todayAD } from './bs.js?v=20261129184038';
+import * as P from './pages.js?v=20261129184038';
+import * as A from './admin.js?v=20261129184038';
+import { evidenceRegister } from './evidence.js?v=20261129184038';
+import { dailyChecklist, dailyOpenCount } from './daily.js?v=20261129184038';
 
 const root = document.getElementById('root');
 const ROUTES = [
@@ -75,7 +75,7 @@ async function route() {
 
 function shell() {
   if ($('#content')) return;          // already rendered
-  const u = api.me(); const groups = NAV.map(([g, items]) => [g, [...items]]); if (api.isAdmin()) groups.push(ADMIN_NAV);
+  const u = api.me(); const groups = NAV.map(([g, items]) => [g, items.filter(([h]) => h !== '#/ask' || api.isAdmin())]); if (api.isAdmin()) groups.push(ADMIN_NAV);
   if (['admin', 'dept_head'].includes(u.role)) groups[0][1].splice(2, 0, ['#/tasks?state=submitted', 'Approvals', 'shield']);
   const roleTxt = { admin: 'Admin', dept_head: 'Department Head', staff: 'Staff', viewer: 'Viewer / Auditor' }[u.role];
   root.innerHTML = `

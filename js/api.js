@@ -1,6 +1,6 @@
 // Data layer: Supabase (live) or Demo (in-browser). Pages only call these functions.
-import { SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_JS } from './config.js?v=20261129180526';
-import { todayAD } from './bs.js?v=20261129180526';
+import { SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_JS } from './config.js?v=20261129184038';
+import { todayAD } from './bs.js?v=20261129184038';
 
 // ?demo=1 on the address opens a practice copy (sample data kept only in this browser)
 export const LIVE = !!(SUPABASE_URL && SUPABASE_ANON_KEY) && !new URLSearchParams(location.search).has('demo');
@@ -35,7 +35,7 @@ export async function init() {
       if (uid !== ME.id) location.reload();
     });
   } else {
-    const { DEMO } = await import('./demo-data.js?v=20261129180526');
+    const { DEMO } = await import('./demo-data.js?v=20261129184038');
     let saved = null; try { saved = JSON.parse(localStorage.getItem('cc-demo') || 'null'); } catch { }
     D = saved && saved.v === 3 ? saved : demoState(DEMO);
   }
@@ -324,34 +324,109 @@ export async function markRead(ids) {
   D.notifications.forEach(n => { if (ids.includes(n.id)) n.read_at = new Date().toISOString(); }); save();
 }
 
-// ---------------------------------------------------------------- Ask Compliance (law search)
+// ---------------------------------------------------------------- Ask Compliance (law search) – Admin only
+// Question words (English / romanised Nepali) are dropped; common terms get the Nepali legal words the laws use.
+const STOP = new Set(('a an the is are was be of to in on for and or with by at from as it this that what when where which who how why do does did ' +
+  'can shall should must will would about under within days day filing file filed submit submission required requirement rule rules law laws ' +
+  'ke ko ka ki le lai ma ho hun hunchha chha cha garne garnu garna gareko kaile kahile kati kun kasari kina bhitra vitra din dinma ra pani ta ni ' +
+  'kun kunai sambandhi bare barema chahi chaiyo chahincha parne parcha parchha huncha k').split(' '));
+const GLOSSARY = [
+  [/\bttr\b|threshold/i, ['सीमा कारोबार', 'threshold transaction', 'TTR']],
+  [/\bstr\b|\bsar\b|suspicious/i, ['शंकास्पद कारोबार', 'suspicious transaction', 'STR']],
+  [/\bkyc\b|\bcdd\b|customer identification|due diligence/i, ['ग्राहक पहिचान', 'KYC']],
+  [/\baml\b|money laundering|sampatti shuddhikaran/i, ['सम्पत्ति शुद्धीकरण']],
+  [/\bagm\b|annual general meeting|sadharan sabha/i, ['वार्षिक साधारण सभा']],
+  [/board meeting|sanchalak samiti|\bboard\b/i, ['सञ्चालक समिति', 'बैठक']],
+  [/margin/i, ['मार्जिन']],
+  [/renew|nabikaran|nawikaran/i, ['नवीकरण']],
+  [/licen[cs]e|anumati/i, ['अनुमतिपत्र']],
+  [/audit|lekhapariksh/i, ['लेखापरीक्षण']],
+  [/gratuity|upadan/i, ['उपदान']],
+  [/provident|sanchay/i, ['सञ्चय कोष']],
+  [/\bssf\b|social security/i, ['सामाजिक सुरक्षा कोष']],
+  [/\btds\b|withholding|kar katti/i, ['अग्रिम कर कट्टी']],
+  [/\bvat\b|value added/i, ['मूल्य अभिवृद्धि कर']],
+  [/income tax|aayakar|aykar/i, ['आयकर']],
+  [/penalt|fine\b|jariwana|jarivana/i, ['जरिवाना']],
+  [/report|pratibedan|prativedan/i, ['प्रतिवेदन']],
+  [/complain|ujuri/i, ['उजुरी']],
+  [/settle|rafsaf|clearing/i, ['राफसाफ']],
+  [/\bdp\b|depository participant|nikshep/i, ['निक्षेप सदस्य']],
+  [/demat|beneficiary|hitgrahi/i, ['हितग्राही खाता']],
+  [/insider/i, ['भित्री कारोबार']],
+  [/commission|kamishan/i, ['कमिशन']],
+  [/broker|dalal/i, ['धितोपत्र दलाल']],
+  [/leave|bida/i, ['बिदा']],
+  [/\brent\b|bahal/i, ['घर बहाल']],
+  [/financial statement/i, ['वित्तीय विवरण']],
+  [/investor|laganikarta/i, ['लगानीकर्ता']],
+  [/capital|punji/i, ['पूँजी']],
+  [/net ?worth/i, ['नेटवर्थ', 'खुद सम्पत्ति']],
+];
+export function expandQuery(q) {
+  const words = (q || '').replace(/[?!.,;:()"'।]/g, ' ').split(/\s+/).filter(Boolean);
+  const keep = words.filter(w => /[\u0900-\u097F]/.test(w) || (!STOP.has(w.toLowerCase()) && w.length > 1));
+  const terms = [...keep];
+  for (const [re, add] of GLOSSARY) if (re.test(q)) add.forEach(a => { if (!terms.some(t => t.toLowerCase() === a.toLowerCase())) terms.push(a); });
+  return terms.length ? terms : words;
+}
+
 export async function searchLaws(q, lim = 25) {
-  if (LIVE) { const { data, error } = await sb.rpc('search_laws', { q, lim }); err(error); return data; }
+  if (!isAdmin()) throw new Error('Ask Compliance is available to the Admin only.');
+  const terms = expandQuery(q);
+  if (LIVE) { const { data, error } = await sb.rpc('search_laws', { q: terms.join(' '), lim, terms }); err(error); return { terms, hits: data || [] }; }
   // Demo/office-PC mode: load the local corpus file served next to the app (03 App/data/law_corpus.jsonl)
   if (!CORPUS) {
     const r = await fetch('../data/law_corpus.jsonl'); if (!r.ok) throw new Error('Law database not available in this mode. Connect Supabase and load it from Admin → Tools.');
     const txt = await r.text(); CORPUS = txt.split('\n').filter(Boolean).map(l => JSON.parse(l));
   }
   const L = await laws(); const pri = Object.fromEntries(L.map(l => [l.title, l.priority]));
-  const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const T = terms.map(t => t.toLowerCase());
   const hits = [];
   for (const s of CORPUS) {
     const body = s.text.toLowerCase(), head = (s.heading || '').toLowerCase();
-    if (!terms.every(t => body.includes(t) || head.includes(t))) continue;
-    let score = terms.reduce((a, t) => a + body.split(t).length - 1 + (head.includes(t) ? 5 : 0), 0);
-    const phrase = q.toLowerCase().trim();
-    if (terms.length > 1 && (body.includes(phrase) || head.includes(phrase))) score = score * 4 + 20 * (body.split(phrase).length - 1);
+    const m = T.filter(t => body.includes(t) || head.includes(t));
+    if (!m.length) continue;
+    let score = m.reduce((a, t) => a + Math.min(body.split(t).length - 1, 10) + (head.includes(t) ? 5 : 0), 0) * Math.pow(1 + m.length, 2);
+    if (m.length === T.length) score *= 3;
     if (['Critical', 'High'].includes(pri[s.doc])) score *= 2;
-    if (/superseded|reference|DRAFT|historic|compilation|special publication|concept paper|policy paper/i.test(s.doc)) score *= 0.5;
-    hits.push({ s, score });
+    if (/superseded|reference|DRAFT|historic|compilation|special publication|concept paper|policy paper|booklet/i.test(s.doc)) score *= 0.5;
+    hits.push({ s, score, m });
   }
   hits.sort((a, b) => b.score - a.score);
-  return hits.slice(0, lim).map(({ s, score }) => {
-    const i = Math.max(0, s.text.toLowerCase().indexOf(terms[0]) - 160);
+  return { terms, hits: hits.slice(0, lim).map(({ s, score, m }) => {
+    const first = m[0]; const i = Math.max(0, s.text.toLowerCase().indexOf(first) - 160);
     let snip = s.text.slice(i, i + 420);
-    terms.forEach(t => { snip = snip.replace(new RegExp(t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), m => '<<' + m + '>>'); });
-    return { citation: s.citation, law_title: s.doc, source_url: s.url, file_path: s.file, page: s.page, snippet: (i > 0 ? '…' : '') + snip + '…', rank: score };
+    m.forEach(t => { snip = snip.replace(new RegExp(t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), x => '<<' + x + '>>'); });
+    return { citation: s.citation, law_title: s.doc, source_url: s.url, file_path: s.file, page: s.page, snippet: (i > 0 ? '…' : '') + snip + '…', rank: score, matched: m.length };
+  }) };
+}
+
+// AI answer from Claude (Edge Function "ask-compliance"): law database first, then official websites. Streams status lines.
+export async function askClaude(question, onEvent) {
+  if (!isAdmin()) throw new Error('Ask Compliance is available to the Admin only.');
+  if (!LIVE) throw new Error('AI answers need the live system (not practice mode).');
+  const { data: { session: s } } = await sb.auth.getSession();
+  const r = await fetch(`${BASE_URL}/functions/v1/ask-compliance`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + s?.access_token },
+    body: JSON.stringify({ question }),
   });
+  if (r.status === 404) throw new Error('The AI answer service is not installed yet (ask Claude to deploy ask-compliance).');
+  if (!r.body) throw new Error('No response from the AI answer service.');
+  const reader = r.body.getReader(); const dec = new TextDecoder(); let buf = '', last = null;
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (value) buf += dec.decode(value, { stream: true });
+    let i;
+    while ((i = buf.indexOf('\n')) >= 0) {
+      const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+      if (!line) continue;
+      try { last = JSON.parse(line); onEvent(last); } catch { }
+    }
+    if (done) break;
+  }
+  if (!last || (last.type !== 'answer' && last.type !== 'error')) onEvent({ type: 'error', text: r.ok ? 'The answer was interrupted. Please try again.' : `Service error ${r.status}` });
 }
 
 // ---------------------------------------------------------------- admin
@@ -440,7 +515,7 @@ export async function upsertObligations(rows) {
 }
 export async function addTask(obligationId, fyId, label, y, m, d) {
   if (LIVE) { const { data, error } = await sb.rpc('admin_add_task', { p_obligation: obligationId, p_fy: fyId, p_label: label, y, m, d }); err(error); return data; }
-  const { toAD } = await import('./bs.js?v=20261129180526');
+  const { toAD } = await import('./bs.js?v=20261129184038');
   const o = D.obligations.find(x => x.id === obligationId); if (!o) throw new Error('Unknown obligation ' + obligationId);
   const t = { id: ++D.seq, obligation_id: obligationId, fy_id: fyId, instance_label: label, y, m, d, due_ad: toAD(y, m, d), department_id: o.department_id, status: 'not_started' };
   D.tasks.push(t); demoAudit('INSERT', 'tasks', t.id, null, t); save(); return t.id;

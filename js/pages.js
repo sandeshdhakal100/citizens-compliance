@@ -1,7 +1,7 @@
-import * as api from './api.js?v=20261129180526';
-import { esc, toast, modal, badge, STATUS, downloadFile, toCSV, icon, $, $$ } from './ui.js?v=20261129180526';
-import { MONTHS, CAL, toAD, toBS, fmtBS, adToBSText, todayAD, daysBetween, addDaysAD, addMonthsBS, monthEnd } from './bs.js?v=20261129180526';
-import { dailyOpenCount } from './daily.js?v=20261129180526';
+import * as api from './api.js?v=20261129184038';
+import { esc, toast, modal, badge, STATUS, downloadFile, toCSV, icon, $, $$ } from './ui.js?v=20261129184038';
+import { MONTHS, CAL, toAD, toBS, fmtBS, adToBSText, todayAD, daysBetween, addDaysAD, addMonthsBS, monthEnd } from './bs.js?v=20261129184038';
+import { dailyOpenCount } from './daily.js?v=20261129184038';
 
 // ------------------------------------------------------------ helpers
 const isDone = t => ['approved', 'not_applicable'].includes(t.status);
@@ -42,7 +42,7 @@ export async function dashboard(el) {
   const list = (rows, empty) => rows.length ? `<div class="tablewrap"><table><tbody>${rows.map(([t]) => `<tr class="click" data-href="#/task/${t.id}"><td style="width:150px">${dueTxt(t)}</td><td><div class="t">${esc(t.obligation?.title)}</div><div class="s">${esc(t.obligation_id)} · ${esc(t.instance_label)} · ${esc(deptName(t.department_id))}</div></td><td class="nowrap">${daysTxt(t)}</td></tr>`).join('')}</tbody></table></div>` : `<div class="empty">${empty}</div>`;
   el.innerHTML = head(`Good ${new Date().getHours() < 12 ? 'morning' : new Date().getHours() < 17 ? 'afternoon' : 'evening'}, ${esc((u.full_name || '').split(' ')[0] || 'there')}`,
       `FY 2083/84 compliance position${['admin', 'viewer'].includes(u.role) ? ' — all departments' : ' — ' + esc((u.deptList || []).map(d => d.name).join(', ') || u.dept?.name || '')}`,
-      `<a class="btn" href="#/tasks">${icon('list')}All tasks</a><a class="btn primary" href="#/ask">${icon('ask')}Ask Compliance</a>`) + dailyCard + `
+      `<a class="btn" href="#/tasks">${icon('list')}All tasks</a>${api.isAdmin() ? `<a class="btn primary" href="#/ask">${icon('ask')}Ask Compliance</a>` : ''}`) + dailyCard + `
     <div class="grid g4">
       <div class="card kpi red" data-href="#/tasks?state=overdue"><div class="lab">Date passed – not confirmed</div><div class="val">${count('overdue')}</div><div class="sub">record completion or escalate</div></div>
       <div class="card kpi amber" data-href="#/tasks?state=due30"><div class="lab">Due in next 30 days</div><div class="val">${count('due30')}</div><div class="sub">plan now</div></div>
@@ -351,35 +351,81 @@ export async function calculator(el) {
 
 // ------------------------------------------------------------ Ask Compliance
 const PORTALS = 'sebon.gov.np, nepalstock.com, cdsc.com.np, nrb.org.np/fiu, ird.gov.np, lawcommission.gov.np, ocr.gov.np, dol.gov.np, ssf.gov.np';
+// small, safe Markdown → HTML for Claude's answers (escape first, then add formatting)
+function mdToHtml(md) {
+  const inline = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+    .replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g, '$1<a href="$2" target="_blank" rel="noopener">$2</a>');
+  const out = []; let list = null;
+  const close = () => { if (list) { out.push(`</${list}>`); list = null; } };
+  for (const raw of (md || '').split('\n')) {
+    const line = raw.trimEnd(); let m;
+    if ((m = line.match(/^#{1,4}\s+(.*)/))) { close(); out.push(`<h3>${inline(m[1])}</h3>`); }
+    else if ((m = line.match(/^\s*[-*•]\s+(.*)/))) { if (list !== 'ul') { close(); out.push('<ul>'); list = 'ul'; } out.push(`<li>${inline(m[1])}</li>`); }
+    else if ((m = line.match(/^\s*\d+[.)]\s+(.*)/))) { if (list !== 'ol') { close(); out.push('<ol>'); list = 'ol'; } out.push(`<li>${inline(m[1])}</li>`); }
+    else if (/^\s*\|/.test(line)) { close(); if (!/^\s*\|[\s:|-]+\|\s*$/.test(line)) out.push(`<div class="mdrow">${line.split('|').slice(1, -1).map(c => `<span>${inline(c.trim())}</span>`).join('')}</div>`); }
+    else if (!line.trim()) { close(); }
+    else { close(); out.push(`<p>${inline(line)}</p>`); }
+  }
+  close(); return out.join('');
+}
+
 export async function ask(el) {
-  el.innerHTML = head('Ask Compliance', 'Searches the official law database first and shows the exact Act, section/rule/clause and page.') + `
-    <div class="card"><div class="ask-box"><input id="q" placeholder="e.g.  TTR 14 days   ·   मार्जिन कल   ·   वार्षिक साधारण सभा   ·   licence renewal" value="${esc(qs().q || '')}"><button class="btn primary" id="go">Search</button></div>
-    <p class="small muted mt8">Tip: Nepali laws are best searched with Nepali words (e.g. नवीकरण, सीमा कारोबार, उपदान). All words must appear in the provision.</p></div>
-    <div class="grid g3 mt" style="grid-template-columns:2fr 1fr"><div class="card" id="res"><div class="empty">Results with exact citations appear here.</div></div>
-    <div><div class="card"><h2>Ask Claude with these citations</h2><p class="small">Sends your question plus the matching provisions to Claude, asking for an answer that cites only these documents, and official portals if they are not enough.</p>
-      <button class="btn primary" id="claude" disabled>Copy question pack & open Claude</button>
-      <p class="small muted mt8">On the office PC, the <b>Citizens Compliance connector</b> in the Claude desktop app searches this folder directly. See 04 Setup Guides.</p></div>
-      <div class="card mt"><h2>Matching obligations</h2><div id="obl" class="small muted">—</div></div></div></div>`;
+  if (!api.isAdmin()) {
+    el.innerHTML = head('Ask Compliance', '') + '<div class="card empty">Ask Compliance is available to the Admin only. For a compliance question, please ask the Compliance Officer.</div>';
+    return;
+  }
+  el.innerHTML = head('Ask Compliance', 'Admin only. Claude answers from the company law database first, then from official regulator websites only – with exact Act, section/rule/clause and page.') + `
+    <div class="card"><div class="ask-box"><input id="q" placeholder="Ask in English or Nepali, e.g.  TTR filing kaile garne?  ·  margin call notice period  ·  वार्षिक साधारण सभा कहिले" value="${esc(qs().q || '')}"><button class="btn primary" id="go">${icon('ask')}Ask</button></div>
+    <p class="small muted mt8">Ask a full question. You get (1) the checked answer from the compliance register, (2) Claude's answer with citations, and (3) the matching law provisions to verify.</p></div>
+    <div class="grid g3 mt" style="grid-template-columns:2fr 1fr">
+      <div><div class="card" id="ai"><h2>Claude's answer</h2><div class="empty">Type a question and press Ask.</div></div>
+        <div class="card mt" id="res"><h2>Law provisions</h2><div class="empty">Matching provisions with exact citations appear here.</div></div></div>
+      <div><div class="card"><h2>From the compliance register</h2><div id="obl" class="small muted">—</div></div>
+        <div class="card mt"><h2>Other ways</h2><p class="small">Copy the question and the matching provisions, and paste them into the Claude desktop app (the <b>Citizens Compliance connector</b> on the office PC searches the law folder directly).</p>
+        <button class="btn" id="claude" disabled>Copy question pack & open Claude</button></div></div></div>`;
   let last = [];
+  const showAI = async q => {
+    const box = $('#ai'); const steps = [];
+    box.innerHTML = `<h2>Claude's answer</h2><div class="ai-wait"><span class="spin"></span> <span id="aiStatus">Starting…</span></div><ol class="ai-steps small muted" id="aiSteps"></ol>`;
+    try {
+      await api.askClaude(q, ev => {
+        if (ev.type === 'status') { steps.push(ev.text); const st = $('#aiStatus'); if (st) st.textContent = ev.text; const ol = $('#aiSteps'); if (ol) ol.innerHTML = steps.slice(0, -1).map(t => `<li>${esc(t)}</li>`).join(''); }
+        else if (ev.type === 'answer') {
+          box.innerHTML = `<h2>Claude's answer</h2><div class="md">${mdToHtml(ev.text)}</div>
+            ${ev.web?.length ? `<div class="small mt8"><b>Official websites used:</b><ul>${ev.web.slice(0, 10).map(w => `<li><a href="${esc(w.url)}" target="_blank" rel="noopener">${esc(w.title)}</a></li>`).join('')}</ul></div>` : ''}
+            <p class="small muted mt8">AI answer (${esc(ev.model || '')}, ${ev.seconds}s). Check each citation on the PDF page before relying on it; "verify clause" means the number could not be confirmed.</p>
+            <details class="small muted"><summary>How Claude researched this (${steps.length} steps)</summary><ol>${steps.map(t => `<li>${esc(t)}</li>`).join('')}</ol></details>`;
+        } else if (ev.type === 'error') {
+          box.innerHTML = `<h2>Claude's answer</h2><div class="empty" style="text-align:left">${esc(ev.text)}${ev.code === 'no_key' ? '<br><br>Until then, use the register answer and law provisions on this page, or “Copy question pack & open Claude”.' : ''}</div>`;
+        }
+      });
+    } catch (e) { box.innerHTML = `<h2>Claude's answer</h2><div class="empty">${esc(e.message)}</div>`; }
+  };
   const go = async () => {
     const q = $('#q').value.trim(); if (!q) return; setQS({ q });
-    $('#res').innerHTML = '<div class="empty">Searching…</div>';
-    try { last = await api.searchLaws(q, 25); } catch (e) { $('#res').innerHTML = `<div class="empty">${esc(e.message)}</div>`; return; }
+    $('#res').innerHTML = '<h2>Law provisions</h2><div class="empty">Searching…</div>';
+    if (api.LIVE) showAI(q); else $('#ai').innerHTML = `<h2>Claude's answer</h2><div class="empty">AI answers work in the live system only (this is practice mode).</div>`;
+    let terms = [];
+    try { const r = await api.searchLaws(q, 25); last = r.hits; terms = r.terms; } catch (e) { $('#res').innerHTML = `<h2>Law provisions</h2><div class="empty">${esc(e.message)}</div>`; return; }
     $('#claude').disabled = false;
-    $('#res').innerHTML = last.length ? `<h2>${last.length} provisions</h2><p class="small" style="color:var(--amber)">Section/clause labels are generated automatically from the law text (some laws are OCR'd). Confirm the number on the PDF page before quoting it.</p>` + last.map(h => `<div class="hit"><div class="c">${esc(h.citation)}</div>
-      <div class="small muted">${h.source_url ? `<a href="${esc(h.source_url)}" target="_blank" rel="noopener">Official source</a> · ` : ''}Office copy: 01 Applicable Laws\\${esc(h.file_path || '')}${h.page ? ', page ' + h.page : ''}</div>
+    $('#res').innerHTML = `<h2>Law provisions</h2><p class="small muted">Searched for: ${terms.map(t => `<span class="b">${esc(t)}</span>`).join(' ')}</p>` + (last.length ? `<p class="small" style="color:var(--amber)">Section/clause labels are generated automatically from the law text (some laws are OCR'd). Confirm the number on the PDF page before quoting it.</p>` + last.map(h => `<div class="hit"><div class="c">${esc(h.citation)}</div>
+      <div class="small muted">${h.source_url ? `<a href="${esc(h.source_url)}" target="_blank" rel="noopener">Official source</a> · ` : ''}Office copy: 01 Applicable Laws\\${esc(h.file_path || '')}${h.page ? ', page ' + h.page : ''}${h.matched ? ` · matches ${h.matched}/${terms.length} terms` : ''}</div>
       <div class="snip">${esc(h.snippet).replace(/&lt;&lt;/g, '<mark>').replace(/&gt;&gt;/g, '</mark>')}</div></div>`).join('')
-      : `<div class="empty">No provision in the local database matches all these words. Try fewer or Nepali words, or ask Claude to search the official portals (${PORTALS}).</div>`;
-    const O = await api.obligations(); const terms = q.toLowerCase().split(/\s+/);
-    const m = O.filter(o => terms.some(t => `${o.title} ${o.law_title} ${o.reference} ${o.area}`.toLowerCase().includes(t))).slice(0, 8);
-    $('#obl').innerHTML = m.length ? m.map(o => `<div style="margin-bottom:8px"><a href="#/obligation/${o.id}">${esc(o.id)}</a> ${esc(o.title)}</div>`).join('') : 'None.';
+      : `<div class="empty">No provision in the local database matches. Claude's answer above also searches the official portals (${PORTALS}).</div>`);
+    const O = await api.obligations(); const T = terms.filter(t => !/[\u0900-\u097F]/.test(t)).map(t => t.toLowerCase());
+    const scored = O.map(o => { const hay = `${o.id} ${o.title} ${o.law_title} ${o.reference} ${o.area} ${o.notes || ''}`.toLowerCase(); return { o, n: T.filter(t => hay.includes(t)).length }; })
+      .filter(x => x.n).sort((a, b) => b.n - a.n).slice(0, 6);
+    $('#obl').innerHTML = scored.length ? scored.map(({ o }) => `<div class="regans"><a href="#/obligation/${o.id}"><b>${esc(o.id)}</b></a> ${esc(o.title)}
+      <div class="mt8"><b>Deadline:</b> ${esc(o.deadline_rule || '—')}${o.frequency ? ` · ${esc(o.frequency)}` : ''}</div>
+      <div><b>Legal basis:</b> ${esc(o.law_title || '')}${o.reference ? ', ' + esc(o.reference) : ''}${o.pdf_page ? ', p.' + esc(o.pdf_page) : ''} ${o.citation_status && /verify/i.test(o.citation_status) ? badge('verify clause', 'amber') : ''}</div></div>`).join('') : 'No matching obligation in the register.';
   };
   $('#go').onclick = go; $('#q').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
   $('#claude').onclick = async () => {
     const q = $('#q').value.trim();
     const pack = `I am the Compliance Officer of Citizens Share Broker Ltd (Nepal). Question: ${q}
 
-Answer ONLY from the provisions below, citing the exact Act/Regulation/Directive, section/rule/clause number and page for every statement. If a number is marked or looks uncertain (OCR text), say "verify clause". If these provisions are not enough, search only official sources (${PORTALS}) and give the circular/notice number and date. Do not guess section numbers.
+Search the Citizens Compliance connector (law folder) first. Use the provisions below, citing the exact Act/Regulation/Directive, section/rule/clause number and page for every statement. If a number is uncertain (OCR text), say "verify clause". If these provisions are not enough, search only official sources (${PORTALS}) and give the circular/notice number and date. Do not guess section numbers.
 
 ${last.slice(0, 10).map((h, i) => `[${i + 1}] ${h.citation}\nSource: ${h.source_url || h.file_path}\n${h.snippet.replace(/<<|>>/g, '')}`).join('\n\n')}`;
     try { await navigator.clipboard.writeText(pack); toast('Question pack copied – paste it into Claude'); } catch { await modal('Copy this into Claude', `<textarea style="min-height:300px">${esc(pack)}</textarea>`); }

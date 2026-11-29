@@ -159,3 +159,13 @@ label { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 4
   .filters input[type=search] { min-width: 0; width: 100%; }
 }
 @media print { .side, .top, .banner, .actions, .filters, .btn { display: none !important; } .shell { display: block; } .content { padding: 0; } }
+/* Ask Compliance – AI answer */
+.ai-wait{display:flex;align-items:center;gap:10px;padding:12px 0;color:var(--muted)}
+.spin{width:16px;height:16px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;display:inline-block;animation:spin .8s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ai-steps{margin:4px 0 0 18px}
+.md{line-height:1.6}.md h3{font-size:15px;margin:14px 0 6px}.md p{margin:6px 0}.md ul,.md ol{margin:6px 0 6px 20px}.md li{margin:3px 0}
+.md code{background:rgba(127,127,127,.15);padding:1px 4px;border-radius:4px}
+.md .mdrow{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;border-bottom:1px solid var(--border);padding:4px 0;font-size:13px}
+.regans{margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border);color:var(--text)}
+.regans:last-child{border-bottom:0}
