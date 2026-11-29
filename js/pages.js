@@ -1,7 +1,7 @@
-import * as api from './api.js?v=20261129184038';
-import { esc, toast, modal, badge, STATUS, downloadFile, toCSV, icon, $, $$ } from './ui.js?v=20261129184038';
-import { MONTHS, CAL, toAD, toBS, fmtBS, adToBSText, todayAD, daysBetween, addDaysAD, addMonthsBS, monthEnd } from './bs.js?v=20261129184038';
-import { dailyOpenCount } from './daily.js?v=20261129184038';
+import * as api from './api.js?v=20261129203131';
+import { esc, toast, modal, badge, STATUS, downloadFile, toCSV, icon, $, $$ } from './ui.js?v=20261129203131';
+import { MONTHS, CAL, toAD, toBS, fmtBS, adToBSText, todayAD, daysBetween, addDaysAD, addMonthsBS, monthEnd } from './bs.js?v=20261129203131';
+import { dailyOpenCount } from './daily.js?v=20261129203131';
 
 // ------------------------------------------------------------ helpers
 const isDone = t => ['approved', 'not_applicable'].includes(t.status);
@@ -350,6 +350,8 @@ export async function calculator(el) {
 }
 
 // ------------------------------------------------------------ Ask Compliance
+// In-app AI answers need an Anthropic API key in Supabase. Off for now: Claude desktop (with the law folder) is used instead.
+const AI_ANSWERS = false;
 const PORTALS = 'sebon.gov.np, nepalstock.com, cdsc.com.np, nrb.org.np/fiu, ird.gov.np, lawcommission.gov.np, ocr.gov.np, dol.gov.np, ssf.gov.np';
 // small, safe Markdown → HTML for Claude's answers (escape first, then add formatting)
 function mdToHtml(md) {
@@ -375,15 +377,17 @@ export async function ask(el) {
     el.innerHTML = head('Ask Compliance', '') + '<div class="card empty">Ask Compliance is available to the Admin only. For a compliance question, please ask the Compliance Officer.</div>';
     return;
   }
-  el.innerHTML = head('Ask Compliance', 'Admin only. Claude answers from the company law database first, then from official regulator websites only – with exact Act, section/rule/clause and page.') + `
-    <div class="card"><div class="ask-box"><input id="q" placeholder="Ask in English or Nepali, e.g.  TTR filing kaile garne?  ·  margin call notice period  ·  वार्षिक साधारण सभा कहिले" value="${esc(qs().q || '')}"><button class="btn primary" id="go">${icon('ask')}Ask</button></div>
-    <p class="small muted mt8">Ask a full question. You get (1) the checked answer from the compliance register, (2) Claude's answer with citations, and (3) the matching law provisions to verify.</p></div>
+  el.innerHTML = head('Ask Compliance', AI_ANSWERS ? 'Admin only. Claude answers from the company law database first, then from official regulator websites only – with exact Act, section/rule/clause and page.' : 'Admin only. Searches the company law database and compliance register, with exact Act, section/rule/clause and page. For a written answer, send the question to Claude.') + `
+    <div class="card"><div class="ask-box"><input id="q" placeholder="Search in English or Nepali, e.g.  TTR filing kaile garne?  ·  margin call notice period  ·  वार्षिक साधारण सभा कहिले" value="${esc(qs().q || '')}"><button class="btn primary" id="go">${icon('ask')}Ask</button></div>
+    <p class="small muted mt8">${AI_ANSWERS ? "Ask a full question. You get (1) the checked answer from the compliance register, (2) Claude's answer with citations, and (3) the matching law provisions to verify." : 'Type a question or key words (English, Roman Nepali or Nepali). You get the checked answer from the compliance register and the matching law provisions with page numbers.'}</p></div>
     <div class="grid g3 mt" style="grid-template-columns:2fr 1fr">
-      <div><div class="card" id="ai"><h2>Claude's answer</h2><div class="empty">Type a question and press Ask.</div></div>
+      <div>${AI_ANSWERS ? `<div class="card" id="ai"><h2>Claude's answer</h2><div class="empty">Type a question and press Ask.</div></div>` : `<div class="card" id="ai"><h2>Ask Claude</h2><p class="small">For a written answer, open the <b>Claude desktop app</b> on the office PC. It can read the law folder (01 Applicable Laws) directly through the <b>Citizens Compliance connector</b>: ask your question there and ask for citations.</p>
+        <p class="small">Or press the button after searching: it copies your question plus the matching provisions below, opens Claude, and you paste (Ctrl+V).</p>
+        <button class="btn primary" id="claude" disabled>Copy question pack & open Claude</button></div>`}
         <div class="card mt" id="res"><h2>Law provisions</h2><div class="empty">Matching provisions with exact citations appear here.</div></div></div>
       <div><div class="card"><h2>From the compliance register</h2><div id="obl" class="small muted">—</div></div>
-        <div class="card mt"><h2>Other ways</h2><p class="small">Copy the question and the matching provisions, and paste them into the Claude desktop app (the <b>Citizens Compliance connector</b> on the office PC searches the law folder directly).</p>
-        <button class="btn" id="claude" disabled>Copy question pack & open Claude</button></div></div></div>`;
+        ${AI_ANSWERS ? `<div class="card mt"><h2>Other ways</h2><p class="small">Copy the question and the matching provisions, and paste them into the Claude desktop app (the <b>Citizens Compliance connector</b> on the office PC searches the law folder directly).</p>
+        <button class="btn" id="claude" disabled>Copy question pack & open Claude</button></div>` : ''}</div></div>`;
   let last = [];
   const showAI = async q => {
     const box = $('#ai'); const steps = [];
@@ -405,7 +409,7 @@ export async function ask(el) {
   const go = async () => {
     const q = $('#q').value.trim(); if (!q) return; setQS({ q });
     $('#res').innerHTML = '<h2>Law provisions</h2><div class="empty">Searching…</div>';
-    if (api.LIVE) showAI(q); else $('#ai').innerHTML = `<h2>Claude's answer</h2><div class="empty">AI answers work in the live system only (this is practice mode).</div>`;
+    if (!AI_ANSWERS) { /* Claude desktop route: card stays as is */ } else if (api.LIVE) showAI(q); else $('#ai').innerHTML = `<h2>Claude's answer</h2><div class="empty">AI answers work in the live system only (this is practice mode).</div>`;
     let terms = [];
     try { const r = await api.searchLaws(q, 25); last = r.hits; terms = r.terms; } catch (e) { $('#res').innerHTML = `<h2>Law provisions</h2><div class="empty">${esc(e.message)}</div>`; return; }
     $('#claude').disabled = false;
