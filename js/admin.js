@@ -1,6 +1,6 @@
-import * as api from './api.js?v=20261129163737';
-import { esc, toast, modal, badge, downloadFile, toCSV, parseCSV, $, $$ } from './ui.js?v=20261129163737';
-import { MONTHS, CAL, toAD, toBS, todayAD } from './bs.js?v=20261129163737';
+import * as api from './api.js?v=20261129165155';
+import { esc, toast, modal, badge, downloadFile, toCSV, parseCSV, $, $$ } from './ui.js?v=20261129165155';
+import { MONTHS, CAL, toAD, toBS, todayAD } from './bs.js?v=20261129165155';
 
 const head = (t, s, a = '') => `<div class="pagehead"><div><h1>${t}</h1>${s ? `<p>${s}</p>` : ''}</div><div class="actions">${a}</div></div>`;
 const ROLE = { admin: 'Admin', dept_head: 'Department Head', staff: 'Staff', viewer: 'Viewer / Auditor' };
@@ -75,11 +75,14 @@ export async function tools(el) {
   const [O, FY] = await Promise.all([api.obligations(), api.fiscalYears()]);
   const cur = FY.find(f => f.is_current) || FY[FY.length - 1];
   const tb = toBS(todayAD());
-  let local = false; try { local = (await fetch('../supabase/seed.json', { method: 'HEAD', cache: 'no-store' })).ok; } catch { }
+  // register update file: published next to the app, or in the D:\ folder when running on this PC
+  let seedUrl = null;
+  for (const u of ['seed.json', '../supabase/seed.json']) { try { if ((await fetch(u, { method: 'HEAD', cache: 'no-store' })).ok) { seedUrl = u; break; } } catch { } }
+  const local = !!seedUrl, onPC = !!seedUrl && seedUrl.startsWith('..');
   el.innerHTML = head('Import, roll-forward & backup', 'Admin tools. Every change is written to the audit trail.') + `
-    ${local && api.LIVE ? `<div class="card" style="border-color:var(--accent)"><h2>0. Initial data load from this PC</h2>
-      <p class="small">Loads the statutory register, FY 2083/84 tasks, expected decisions, the law list and the full law database (about 13,700 provisions) from the D:\\ folder on this computer. Safe to run again: existing items are updated, not duplicated, and completed work is kept.</p>
-      <button class="btn primary" id="seedload">Load everything</button><div id="sprog" class="small muted mt8"></div></div>` : ''}
+    ${local && api.LIVE ? `<div class="card" style="border-color:var(--accent)"><h2>0. Load register update</h2>
+      <p class="small">Loads the latest statutory register: new and corrected obligations, new FY 2083/84 tasks, expected decisions and the law list${onPC ? ', plus the full law database from this PC' : ''}. Safe to run again: existing items are updated, not duplicated, and completed work is kept.</p>
+      <button class="btn primary" id="seedload">Load register update</button><div id="sprog" class="small muted mt8"></div></div>` : ''}
     <div class="grid g2${local && api.LIVE ? ' mt' : ''}">
       <div class="card"><h2>1. Bulk import / update obligations</h2>
         <p class="small">Upload a CSV with columns: <code>${OBL_COLS.join(', ')}</code>. Existing IDs are updated, new IDs added. Use this when new laws, circulars or company documents add obligations.</p>
@@ -105,11 +108,14 @@ export async function tools(el) {
   const sl = $('#seedload'); if (sl) sl.onclick = async () => {
     sl.disabled = true; const p = m => $('#sprog').textContent = m;
     try {
-      const seed = await (await fetch('../supabase/seed.json', { cache: 'no-store' })).json();
+      const seed = await (await fetch(seedUrl, { cache: 'no-store' })).json();
       const r = await api.loadSeed(seed, p);
-      p('Law database: downloading from this PC…');
-      const txt = await (await fetch('../data/law_corpus.jsonl', { cache: 'no-store' })).text();
-      const n = await api.loadCorpus(txt, (i, tot) => p(`Law database: ${i} / ${tot} provisions…`));
+      let n = 'unchanged';
+      if (onPC) {
+        p('Law database: downloading from this PC…');
+        const txt = await (await fetch('../data/law_corpus.jsonl', { cache: 'no-store' })).text();
+        n = await api.loadCorpus(txt, (i, tot) => p(`Law database: ${i} / ${tot} provisions…`));
+      }
       p(`Done: ${r.laws} laws, ${r.obligations} obligations, ${r.tasks} tasks, ${r.decisions} decisions, ${n} law provisions.`); toast('All data loaded');
     } catch (x) { toast(x.message, true); p('Stopped: ' + x.message); }
     sl.disabled = false;
