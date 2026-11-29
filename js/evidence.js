@@ -1,7 +1,16 @@
 // Evidence register: every attachment and evidence reference in one place (RLS limits rows to what the user may see).
-import * as api from './api.js?v=20261129203933';
-import { esc, toast, badge, STATUS, downloadFile, toCSV, makeZip, icon, $, $$ } from './ui.js?v=20261129203933';
-import { adToBSText, todayAD } from './bs.js?v=20261129203933';
+import * as api from './api.js?v=20261129205407';
+import { esc, toast, badge, STATUS, downloadFile, toCSV, makeZip, icon, modal, $, $$ } from './ui.js?v=20261129205407';
+import { adToBSText, todayAD } from './bs.js?v=20261129205407';
+
+// Admin: ask for a reason, then delete the file. Returns true when deleted.
+export async function deleteEvidenceDialog(e) {
+  const ok = await modal('Delete evidence file', `<p>Delete <b>${esc(e.file_name)}</b>? The file is removed permanently. The deletion, with your reason, is kept in the task history and the audit trail.</p>
+    <div class="field"><label>Reason (required)</label><textarea id="why" placeholder="e.g. Wrong file attached – correct file uploaded separately"></textarea></div>`,
+    [{ label: 'Cancel', value: false }, { label: 'Delete file', cls: 'danger-solid', value: true, onClick: async bg => { await api.deleteEvidence(e, bg.querySelector('#why').value); } }]);
+  if (ok) toast('Evidence file deleted');
+  return !!ok;
+}
 
 const qs = () => Object.fromEntries(new URLSearchParams((location.hash.split('?')[1]) || ''));
 const setQS = o => { const base = location.hash.split('?')[0]; const p = new URLSearchParams(Object.entries(o).filter(([, v]) => v)); history.replaceState(null, '', base + (p.toString() ? '?' + p : '')); };
@@ -40,12 +49,12 @@ export async function evidenceRegister(el) {
     setQS({ tab: f.tab, q: $('#q').value, dept: $('#dept').value, month: $('#month')?.value || '' });
     if (f.tab === 'files') {
       const R = fileRows();
-      $('#tbl').innerHTML = R.length ? `<div class="tablewrap"><table><thead><tr><th>File</th><th>Task</th><th>Department</th><th>Uploaded</th><th>Task status</th></tr></thead><tbody>${R.map(e => `
+      $('#tbl').innerHTML = R.length ? `<div class="tablewrap"><table><thead><tr><th>File</th><th>Task</th><th>Department</th><th>Uploaded</th><th>Task status</th>${api.isAdmin() ? '<th></th>' : ''}</tr></thead><tbody>${R.map(e => `
         <tr><td>${icon('doc')} <a href="#" data-path="${esc(e.storage_path)}">${esc(e.file_name)}</a><div class="s" title="SHA-256 fingerprint">#${esc((e.sha256 || '').slice(0, 16))}</div></td>
         <td><a href="#/task/${e.task_id}">${esc(e.task?.obligation_id || '')} · ${esc(e.task?.instance_label || '')}</a><div class="s">${esc(e.task?.obligation?.title || '')}</div></td>
         <td class="small">${esc(deptName(e.task?.department_id))}</td>
         <td class="small nowrap">${new Date(e.uploaded_at).toLocaleString()}<div class="s">${esc(personName(e.uploaded_by))}</div></td>
-        <td>${e.task ? badge(...STATUS[e.task.status]) : ''}</td></tr>`).join('')}</tbody></table></div>`
+        <td>${e.task ? badge(...STATUS[e.task.status]) : ''}</td>${api.isAdmin() ? `<td class="nowrap"><button class="btn sm danger" data-del="${e.id}" title="Delete this file (Admin)">Delete</button></td>` : ''}</tr>`).join('')}</tbody></table></div>`
         : '<div class="card empty">No evidence files yet. Files are attached on each task page (Upload evidence / Complete &amp; sign off).</div>';
     } else {
       const R = refRows();
@@ -58,6 +67,7 @@ export async function evidenceRegister(el) {
     }
     $$('[data-href]', el).forEach(r => r.onclick = () => location.hash = r.dataset.href);
     $$('[data-path]', el).forEach(a => a.onclick = async ev => { ev.preventDefault(); try { window.open(await api.evidenceUrl(a.dataset.path), '_blank', 'noopener'); } catch (x) { toast(x.message, true); } });
+    $$('[data-del]', el).forEach(b => b.onclick = async ev => { ev.stopPropagation(); const e = E.find(x => x.id === +b.dataset.del); if (e && await deleteEvidenceDialog(e)) evidenceRegister(el); });
   };
 
   $$('[data-tab]', el).forEach(b => b.onclick = () => { f.tab = b.dataset.tab; setQS({ tab: f.tab }); evidenceRegister(el); });

@@ -1,7 +1,8 @@
-import * as api from './api.js?v=20261129203933';
-import { esc, toast, modal, badge, STATUS, downloadFile, toCSV, icon, $, $$ } from './ui.js?v=20261129203933';
-import { MONTHS, CAL, toAD, toBS, fmtBS, adToBSText, todayAD, daysBetween, addDaysAD, addMonthsBS, monthEnd } from './bs.js?v=20261129203933';
-import { dailyOpenCount } from './daily.js?v=20261129203933';
+import * as api from './api.js?v=20261129205407';
+import { esc, toast, modal, badge, STATUS, downloadFile, toCSV, icon, $, $$ } from './ui.js?v=20261129205407';
+import { MONTHS, CAL, toAD, toBS, fmtBS, adToBSText, todayAD, daysBetween, addDaysAD, addMonthsBS, monthEnd } from './bs.js?v=20261129205407';
+import { dailyOpenCount } from './daily.js?v=20261129205407';
+import { deleteEvidenceDialog } from './evidence.js?v=20261129205407';
 
 // ------------------------------------------------------------ helpers
 const isDone = t => ['approved', 'not_applicable'].includes(t.status);
@@ -158,7 +159,7 @@ export async function taskDetail(el, id) {
           <dt>Assignee</dt><dd>${esc(personName(t.assignee))}</dd><dt>Completed on</dt><dd>${t.completed_on ? esc(t.completed_on) + '<div class="small muted">' + adToBSText(t.completed_on) + '</div>' : '—'}</dd>
           <dt>Evidence ref</dt><dd>${esc(t.evidence_ref || '—')}</dd><dt>Maker</dt><dd>${esc(t.maker ? personName(t.maker) : '—')}</dd>
           <dt>Checker</dt><dd>${esc(t.checker ? personName(t.checker) : '—')}</dd>${t.review_comment && t.status === 'approved' ? `<dt>Checker note</dt><dd>${esc(t.review_comment)}</dd>` : ''}</dl></div>
-        <div class="card mt"><h2>Evidence files</h2>${E.length ? '<ul class="timeline">' + E.map(e => `<li>${icon('doc')} <a href="#" data-path="${esc(e.storage_path)}">${esc(e.file_name)}</a><div class="small muted">${new Date(e.uploaded_at).toLocaleString()} · ${esc(personName(e.uploaded_by))}</div><div class="small muted" title="SHA-256">#${esc((e.sha256 || '').slice(0, 16))}</div></li>`).join('') + '</ul>' : '<div class="muted small">No files yet.</div>'}</div>
+        <div class="card mt"><h2>Evidence files</h2>${E.length ? '<ul class="timeline">' + E.map(e => `<li>${icon('doc')} <a href="#" data-path="${esc(e.storage_path)}">${esc(e.file_name)}</a><div class="small muted">${new Date(e.uploaded_at).toLocaleString()} · ${esc(personName(e.uploaded_by))}</div><div class="small muted" title="SHA-256">#${esc((e.sha256 || '').slice(0, 16))}</div>${api.isAdmin() ? `<button class="btn sm danger mt8" data-del="${e.id}">Delete</button>` : ''}</li>`).join('') + '</ul>' : '<div class="muted small">No files yet.</div>'}</div>
         ${H ? `<div class="card mt"><h2>History</h2><ul class="timeline">${H.map(h => `<li><b>${esc(h.action)}</b> by ${esc(h.actor_email || '')}<div class="small muted">${new Date(h.at).toLocaleString()}</div>${h.new_data?.status && h.old_data?.status !== h.new_data?.status ? `<div class="small">${esc(h.old_data?.status || '')} → ${esc(h.new_data.status)}</div>` : ''}</li>`).join('')}</ul></div>` : ''}
       </div>
     </div>`;
@@ -203,6 +204,7 @@ export async function taskDetail(el, id) {
   const fi = $('#file', el); if (fi) fi.onchange = () => fi.files[0] && act(() => api.uploadEvidence(t.id, fi.files[0]));
   on('#addc', () => { const v = $('#cm', el).value.trim(); if (v) act(() => api.addComment(t.id, v)); });
   $$('[data-path]', el).forEach(a => a.onclick = async e => { e.preventDefault(); try { window.open(await api.evidenceUrl(a.dataset.path), '_blank', 'noopener'); } catch (x) { toast(x.message, true); } });
+  $$('[data-del]', el).forEach(b => b.onclick = async () => { const ev = E.find(x => x.id === +b.dataset.del); if (ev && await deleteEvidenceDialog(ev)) taskDetail(el, t.id); });
 }
 
 // ------------------------------------------------------------ BS calendar

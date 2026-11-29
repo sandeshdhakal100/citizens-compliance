@@ -1,6 +1,6 @@
 // Data layer: Supabase (live) or Demo (in-browser). Pages only call these functions.
-import { SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_JS } from './config.js?v=20261129203933';
-import { todayAD } from './bs.js?v=20261129203933';
+import { SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_JS } from './config.js?v=20261129205407';
+import { todayAD } from './bs.js?v=20261129205407';
 
 // ?demo=1 on the address opens a practice copy (sample data kept only in this browser)
 export const LIVE = !!(SUPABASE_URL && SUPABASE_ANON_KEY) && !new URLSearchParams(location.search).has('demo');
@@ -35,7 +35,7 @@ export async function init() {
       if (uid !== ME.id) location.reload();
     });
   } else {
-    const { DEMO } = await import('./demo-data.js?v=20261129203933');
+    const { DEMO } = await import('./demo-data.js?v=20261129205407');
     let saved = null; try { saved = JSON.parse(localStorage.getItem('cc-demo') || 'null'); } catch { }
     D = saved && saved.v === 3 ? saved : demoState(DEMO);
   }
@@ -282,6 +282,22 @@ export async function evidenceBlob(path) {   // file contents, for ZIP download
   if (!LIVE) throw new Error('Demo mode does not store files');
   const { data, error } = await sb.storage.from('evidence').download(path); err(error); return data;
 }
+// Admin only: delete an evidence file (reason required). The database records the deletion in the audit trail
+// and adds the reason as a task comment; then the stored file is removed.
+export async function deleteEvidence(e, reason) {
+  if (!isAdmin()) throw new Error('Only the Admin can delete evidence');
+  if (!String(reason || '').trim()) throw new Error('Give a reason for deleting this file');
+  if (LIVE) {
+    const { data: path, error } = await sb.rpc('admin_delete_evidence', { p_id: e.id, p_reason: reason.trim() }); err(error);
+    const rm = await sb.storage.from('evidence').remove([path]);
+    if (rm.error) throw new Error('The file was removed from the list, but the stored copy could not be deleted: ' + rm.error.message);
+    return;
+  }
+  const i = D.evidence.findIndex(x => x.id === e.id); if (i < 0) throw new Error('Evidence file not found');
+  const [old] = D.evidence.splice(i, 1);
+  D.comments.push({ id: ++D.seq, task_id: old.task_id, author: ME.id, body: `Evidence file deleted by Admin: "${old.file_name}". Reason: ${reason.trim()}`, created_at: new Date().toISOString() });
+  demoAudit('DELETE', 'evidence', old.id, old, null); save();
+}
 export async function evidenceUrl(path) {
   if (!LIVE) throw new Error('Demo mode does not store files');
   const { data, error } = await sb.storage.from('evidence').createSignedUrl(path, 120); err(error); return data.signedUrl;
@@ -515,7 +531,7 @@ export async function upsertObligations(rows) {
 }
 export async function addTask(obligationId, fyId, label, y, m, d) {
   if (LIVE) { const { data, error } = await sb.rpc('admin_add_task', { p_obligation: obligationId, p_fy: fyId, p_label: label, y, m, d }); err(error); return data; }
-  const { toAD } = await import('./bs.js?v=20261129203933');
+  const { toAD } = await import('./bs.js?v=20261129205407');
   const o = D.obligations.find(x => x.id === obligationId); if (!o) throw new Error('Unknown obligation ' + obligationId);
   const t = { id: ++D.seq, obligation_id: obligationId, fy_id: fyId, instance_label: label, y, m, d, due_ad: toAD(y, m, d), department_id: o.department_id, status: 'not_started' };
   D.tasks.push(t); demoAudit('INSERT', 'tasks', t.id, null, t); save(); return t.id;

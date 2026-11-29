@@ -275,3 +275,5 @@ label { display: block; font-size: 12.5px; color: var(--text-2); margin-bottom: 
 .notice .nic { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; background: color-mix(in srgb, var(--nc, var(--accent)) 13%, transparent); color: var(--nc, var(--accent)); flex: none; }
 .notice b { color: var(--text); } .notice .small { color: var(--muted); }
 .notice.amber { --nc: var(--amber); } .notice.green { --nc: var(--green); } .notice.red { --nc: var(--red); } .notice.blue { --nc: var(--blue); }
+.btn.danger-solid { background: linear-gradient(180deg, #d9463e, #b9312a); border-color: #b9312a; color: #fff; }
+.btn.danger-solid:hover { filter: brightness(1.05); }
