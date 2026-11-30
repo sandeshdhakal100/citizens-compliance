@@ -1,8 +1,8 @@
-import * as api from './api.js?v=20261129210149';
-import { esc, toast, modal, badge, STATUS, downloadFile, toCSV, icon, $, $$ } from './ui.js?v=20261129210149';
-import { MONTHS, CAL, toAD, toBS, fmtBS, adToBSText, todayAD, daysBetween, addDaysAD, addMonthsBS, monthEnd } from './bs.js?v=20261129210149';
-import { dailyOpenCount } from './daily.js?v=20261129210149';
-import { deleteEvidenceDialog } from './evidence.js?v=20261129210149';
+import * as api from './api.js?v=20261130110659';
+import { esc, toast, modal, badge, STATUS, downloadFile, toCSV, icon, $, $$ } from './ui.js?v=20261130110659';
+import { MONTHS, CAL, toAD, toBS, fmtBS, adToBSText, todayAD, daysBetween, addDaysAD, addMonthsBS, monthEnd } from './bs.js?v=20261130110659';
+import { dailyOpenCount } from './daily.js?v=20261130110659';
+import { deleteEvidenceDialog } from './evidence.js?v=20261130110659';
 
 // ------------------------------------------------------------ helpers
 const isDone = t => ['approved', 'not_applicable'].includes(t.status);
@@ -24,6 +24,11 @@ let PROFILES = null; async function people() { if (!PROFILES) { try { PROFILES =
 const personName = id => (PROFILES || []).find(p => p.id === id)?.full_name || (id ? 'User' : '—');
 const head = (title, sub, actions = '') => `<div class="pagehead"><div><h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}</div><div class="actions">${actions}</div></div>`;
 const citeBadge = s => s === 'Verified in text' ? badge('Citation verified', 'green') : badge('Verify clause', 'amber');
+const isCompany = o => o?.source === 'company_doc' || /^Company:/.test(o?.law_title || '');
+const srcBadge = o => isCompany(o) ? badge('Company document', 'blue') : '';
+const sourceLine = (o, law) => isCompany(o)
+  ? `<span class="small">Office copy in <b>02 Company Documents</b> (${esc(String(o.law_title || '').replace(/^Company:\s*/, ''))})</span>`
+  : `${law?.source_url ? `<a href="${esc(law.source_url)}" target="_blank" rel="noopener">Official source</a>` : '—'}${law?.file_path ? ` <span class="small muted">· Office copy: 01 Applicable Laws\\${esc(law.file_path)}</span>` : ''}`;
 
 // ------------------------------------------------------------ dashboard
 export async function dashboard(el) {
@@ -141,13 +146,13 @@ export async function taskDetail(el, id) {
           </div>
         </div>
         <div class="card mt"><h2>Legal basis</h2>
-          <div class="cite"><b>${esc(o.law_title)}</b>, ${esc(o.reference)}${o.pdf_page && o.pdf_page !== '-' ? ', PDF page ' + esc(o.pdf_page) : ''}
+          <div class="cite"><b>${esc(o.law_title)}</b>, ${esc(o.reference)}${o.pdf_page && o.pdf_page !== '-' ? ', PDF page ' + esc(o.pdf_page) : ''} ${srcBadge(o)}
             ${o.citation_status !== 'Verified in text' ? '<div class="small" style="margin-top:4px">⚠ Section/clause number not confirmed in the text. Check the PDF page before quoting.</div>' : ''}</div>
           <dl class="dl mt">
             <dt>Authority</dt><dd>${esc(o.authority)}</dd><dt>Deadline rule</dt><dd>${esc(o.deadline_rule)}</dd><dt>Frequency</dt><dd>${esc(o.frequency)}</dd>
             <dt>If not done</dt><dd>${esc(o.consequence)}</dd><dt>Evidence required</dt><dd>${esc(o.evidence_required)}</dd>
             ${o.notes ? `<dt>Notes</dt><dd>${esc(o.notes)}</dd>` : ''}
-            <dt>Source</dt><dd>${law?.source_url ? `<a href="${esc(law.source_url)}" target="_blank" rel="noopener">Official source</a>` : '—'}${law?.file_path ? ` <span class="small muted">· Office copy: 01 Applicable Laws\\${esc(law.file_path)}</span>` : ''}</dd>
+            <dt>Source</dt><dd>${sourceLine(o, law)}</dd>
           </dl></div>
         <div class="card mt"><h2>Comments</h2>
           ${C.length ? '<ul class="timeline">' + C.map(c => `<li><b>${esc(personName(c.author))}</b> <span class="small muted">${new Date(c.created_at).toLocaleString()}</span><div>${esc(c.body)}</div></li>`).join('') + '</ul>' : '<div class="muted small">No comments yet.</div>'}
@@ -232,24 +237,25 @@ export async function calendar(el, y, m) {
 // ------------------------------------------------------------ obligation register
 export async function register(el) {
   const [O] = await Promise.all([api.obligations(), depts()]);
-  const f = { q: '', area: '', cite: '', ...qs() };
+  const f = { q: '', area: '', cite: '', src: '', ...qs() };
   const areas = [...new Set(O.map(o => o.area))].sort();
-  el.innerHTML = head('Obligation register', `${O.length} obligations · ${O.filter(o => o.citation_status === 'Verified in text').length} citations verified in the law text`, `<button class="btn" id="csv">Export CSV</button>`) + `
+  el.innerHTML = head('Obligation register', `${O.length} obligations (${O.filter(o => !isCompany(o)).length} from laws, ${O.filter(isCompany).length} from company documents) · ${O.filter(o => o.citation_status === 'Verified in text').length} citations verified in the text`, `<button class="btn" id="csv">Export CSV</button>`) + `
     <div class="filters"><input type="search" id="q" placeholder="Search…" value="${esc(f.q)}">
       <select id="area"><option value="">All areas</option>${areas.map(a => `<option ${a === f.area ? 'selected' : ''}>${esc(a)}</option>`).join('')}</select>
-      <select id="cite"><option value="">All citations</option><option value="v" ${f.cite === 'v' ? 'selected' : ''}>Verified in text</option><option value="x" ${f.cite === 'x' ? 'selected' : ''}>Verify clause</option></select></div><div id="tbl"></div>`;
+      <select id="cite"><option value="">All citations</option><option value="v" ${f.cite === 'v' ? 'selected' : ''}>Verified in text</option><option value="x" ${f.cite === 'x' ? 'selected' : ''}>Verify clause</option></select>
+      <select id="src"><option value="">All sources</option><option value="law" ${f.src === 'law' ? 'selected' : ''}>Laws & regulations</option><option value="co" ${f.src === 'co' ? 'selected' : ''}>Company documents</option></select></div><div id="tbl"></div>`;
   const filtered = () => {
-    const q = $('#q').value.toLowerCase(), a = $('#area').value, c = $('#cite').value; setQS({ q: $('#q').value, area: a, cite: c });
-    return O.filter(o => (!a || o.area === a) && (!c || (c === 'v') === (o.citation_status === 'Verified in text')) && (!q || `${o.id} ${o.title} ${o.law_title} ${o.reference} ${o.authority}`.toLowerCase().includes(q)));
+    const q = $('#q').value.toLowerCase(), a = $('#area').value, c = $('#cite').value, sr = $('#src').value; setQS({ q: $('#q').value, area: a, cite: c, src: sr });
+    return O.filter(o => (!a || o.area === a) && (!sr || (sr === 'co') === isCompany(o)) && (!c || (c === 'v') === (o.citation_status === 'Verified in text')) && (!q || `${o.id} ${o.title} ${o.law_title} ${o.reference} ${o.authority}`.toLowerCase().includes(q)));
   };
   const draw = () => {
     const R = filtered();
-    $('#tbl').innerHTML = `<div class="tablewrap"><table><thead><tr><th>ID</th><th>Obligation</th><th>Law & reference</th><th>Deadline rule</th><th>Department</th></tr></thead><tbody>${R.map(o => `<tr class="click" data-href="#/obligation/${o.id}"><td class="nowrap">${esc(o.id)}</td><td><div class="t">${esc(o.title)}</div><div class="s">${esc(o.area)}</div></td><td class="small"><div>${esc(o.law_title)}</div><div class="muted">${esc(o.reference)}${o.pdf_page && o.pdf_page !== '-' ? ' · p.' + esc(o.pdf_page) : ''}</div>${citeBadge(o.citation_status)}</td><td class="small">${esc(o.deadline_rule)}</td><td class="small">${esc(deptName(o.department_id))}</td></tr>`).join('')}</tbody></table></div>`;
+    $('#tbl').innerHTML = `<div class="tablewrap"><table><thead><tr><th>ID</th><th>Obligation</th><th>Law & reference</th><th>Deadline rule</th><th>Department</th></tr></thead><tbody>${R.map(o => `<tr class="click" data-href="#/obligation/${o.id}"><td class="nowrap">${esc(o.id)}</td><td><div class="t">${esc(o.title)}</div><div class="s">${esc(o.area)}</div></td><td class="small"><div>${esc(o.law_title)}</div><div class="muted">${esc(o.reference)}${o.pdf_page && o.pdf_page !== '-' ? ' · p.' + esc(o.pdf_page) : ''}</div>${citeBadge(o.citation_status)} ${srcBadge(o)}</td><td class="small">${esc(o.deadline_rule)}</td><td class="small">${esc(deptName(o.department_id))}</td></tr>`).join('')}</tbody></table></div>`;
     $$('[data-href]', el).forEach(r => r.onclick = () => location.hash = r.dataset.href);
   };
-  ['q', 'area', 'cite'].forEach(i => $('#' + i).addEventListener('input', draw));
+  ['q', 'area', 'cite', 'src'].forEach(i => $('#' + i).addEventListener('input', draw));
   $('#csv').onclick = () => downloadFile(`obligation-register-${todayAD()}.csv`, toCSV(filtered(), [
-    { label: 'id', key: 'id' }, { label: 'area', key: 'area' }, { label: 'title', key: 'title' }, { label: 'law_title', key: 'law_title' }, { label: 'reference', key: 'reference' },
+    { label: 'id', key: 'id' }, { label: 'source', get: o => isCompany(o) ? 'Company document' : 'Law / regulation' }, { label: 'area', key: 'area' }, { label: 'title', key: 'title' }, { label: 'law_title', key: 'law_title' }, { label: 'reference', key: 'reference' },
     { label: 'pdf_page', key: 'pdf_page' }, { label: 'citation_status', key: 'citation_status' }, { label: 'authority', key: 'authority' }, { label: 'deadline_rule', key: 'deadline_rule' },
     { label: 'frequency', key: 'frequency' }, { label: 'consequence', key: 'consequence' }, { label: 'department', get: o => deptName(o.department_id) },
     { label: 'evidence_required', key: 'evidence_required' }, { label: 'notes', key: 'notes' }]));
@@ -261,11 +267,11 @@ export async function obligationDetail(el, id) {
   const L = await api.laws(); const law = L.find(l => l.title === o.law_title);
   const mine = T.filter(t => t.obligation_id === id);
   el.innerHTML = head(esc(o.title), `${esc(o.id)} · ${esc(o.area)}`, '<a class="btn back-btn" href="#/register">← Back</a>') + `
-    <div class="card"><div class="cite"><b>${esc(o.law_title)}</b>, ${esc(o.reference)}${o.pdf_page && o.pdf_page !== '-' ? ', PDF page ' + esc(o.pdf_page) : ''} ${citeBadge(o.citation_status)}</div>
+    <div class="card"><div class="cite"><b>${esc(o.law_title)}</b>, ${esc(o.reference)}${o.pdf_page && o.pdf_page !== '-' ? ', PDF page ' + esc(o.pdf_page) : ''} ${citeBadge(o.citation_status)} ${srcBadge(o)}</div>
       <dl class="dl mt"><dt>Authority</dt><dd>${esc(o.authority)}</dd><dt>Deadline rule</dt><dd>${esc(o.deadline_rule)}</dd><dt>Frequency</dt><dd>${esc(o.frequency)}</dd>
       <dt>If not done</dt><dd>${esc(o.consequence)}</dd><dt>Department</dt><dd>${esc(deptName(o.department_id))}</dd><dt>Evidence</dt><dd>${esc(o.evidence_required)}</dd>
       ${o.notes ? `<dt>Notes</dt><dd>${esc(o.notes)}</dd>` : ''}${o.event_rule ? `<dt>Event rule</dt><dd>${esc(o.event_rule.event)} ${o.event_rule.offset > 0 ? '+' : ''}${o.event_rule.offset} ${esc(o.event_rule.unit)} · <a href="#/calculator?o=${o.id}">open calculator</a></dd>` : ''}
-      <dt>Source</dt><dd>${law?.source_url ? `<a href="${esc(law.source_url)}" target="_blank" rel="noopener">Official source</a>` : '—'}</dd></dl></div>
+      <dt>Source</dt><dd>${sourceLine(o, law)}</dd></dl></div>
     <div class="card mt"><h2>Dated tasks</h2>${mine.length ? `<div class="tablewrap"><table><tbody>${mine.map(t => `<tr class="click" data-href="#/task/${t.id}"><td style="width:150px">${dueTxt(t)}</td><td>${esc(t.instance_label)}</td><td>${badge(...STATUS[t.status])}</td></tr>`).join('')}</tbody></table></div>` : '<div class="muted small">Event-based or ongoing – no fixed date. Use the deadline calculator when the event happens.</div>'}</div>`;
   $$('[data-href]', el).forEach(r => r.onclick = () => location.hash = r.dataset.href);
 }

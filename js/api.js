@@ -1,6 +1,6 @@
 // Data layer: Supabase (live) or Demo (in-browser). Pages only call these functions.
-import { SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_JS } from './config.js?v=20261129210149';
-import { todayAD } from './bs.js?v=20261129210149';
+import { SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_JS } from './config.js?v=20261130110659';
+import { todayAD } from './bs.js?v=20261130110659';
 
 // ?demo=1 on the address opens a practice copy (sample data kept only in this browser)
 export const LIVE = !!(SUPABASE_URL && SUPABASE_ANON_KEY) && !new URLSearchParams(location.search).has('demo');
@@ -16,7 +16,7 @@ let ME = null;            // current profile {id, full_name, email, role, depart
 let LAWS = null, CORPUS = null;
 
 const err = e => { if (e) throw new Error(e.message || String(e)); };
-const TASK_SELECT = '*, obligation:obligations(id, title, area, law_title, reference, pdf_page, citation_status, authority, deadline_rule, frequency, consequence, evidence_required, notes, event_rule)';
+const TASK_SELECT = '*, obligation:obligations(id, source, title, area, law_title, reference, pdf_page, citation_status, authority, deadline_rule, frequency, consequence, evidence_required, notes, event_rule)';
 
 // ---------------------------------------------------------------- init / auth
 export async function init() {
@@ -35,9 +35,9 @@ export async function init() {
       if (uid !== ME.id) location.reload();
     });
   } else {
-    const { DEMO } = await import('./demo-data.js?v=20261129210149');
+    const { DEMO } = await import('./demo-data.js?v=20261130110659');
     let saved = null; try { saved = JSON.parse(localStorage.getItem('cc-demo') || 'null'); } catch { }
-    D = saved && saved.v === 3 ? saved : demoState(DEMO);
+    D = saved && saved.v === 4 ? saved : demoState(DEMO);
   }
 }
 function demoState(DEMO) {
@@ -49,7 +49,7 @@ function demoState(DEMO) {
     { id: 'u-staff-caml', full_name: 'Demo Staff - Compliance', email: 'caml.staff@demo', role: 'staff', department_id: 1, active: true },
     { id: 'u-viewer', full_name: 'Demo Auditor (Viewer)', email: 'auditor@demo', role: 'viewer', department_id: null, active: true },
   ];
-  return { v: 3, ...DEMO, users, comments: [], evidence: [], audit: [], notifications: [], me: null, seq: 1000 };
+  return { v: 4, ...DEMO, users, comments: [], evidence: [], audit: [], notifications: [], me: null, seq: 1000 };
 }
 function save() { if (!LIVE) try { localStorage.setItem('cc-demo', JSON.stringify(D)); } catch { } }
 export function resetDemo() { try { localStorage.removeItem('cc-demo'); } catch { } location.reload(); }
@@ -544,7 +544,7 @@ export async function upsertObligations(rows) {
 }
 export async function addTask(obligationId, fyId, label, y, m, d) {
   if (LIVE) { const { data, error } = await sb.rpc('admin_add_task', { p_obligation: obligationId, p_fy: fyId, p_label: label, y, m, d }); err(error); return data; }
-  const { toAD } = await import('./bs.js?v=20261129210149');
+  const { toAD } = await import('./bs.js?v=20261130110659');
   const o = D.obligations.find(x => x.id === obligationId); if (!o) throw new Error('Unknown obligation ' + obligationId);
   const t = { id: ++D.seq, obligation_id: obligationId, fy_id: fyId, instance_label: label, y, m, d, due_ad: toAD(y, m, d), department_id: o.department_id, status: 'not_started' };
   D.tasks.push(t); demoAudit('INSERT', 'tasks', t.id, null, t); save(); return t.id;
@@ -583,7 +583,13 @@ export async function loadSeed(seed, onProgress = () => { }) {
   }
   LAWS = null; const L = await laws(); const lid = Object.fromEntries(L.map(l => [l.title, l.id]));
   onProgress('Obligation register…');
-  const ob = seed.obligations.map(o => ({ ...o, law_id: lid[o.law_title] || null, updated_at: new Date().toISOString() }));
+  // The public seed is the statutory register only. Obligations refined from company documents (listed in
+  // settings.register_overrides, loaded privately by SQL) and company-document rows are never overwritten from it.
+  const { data: ov } = await sb.from('settings').select('value').eq('key', 'register_overrides').maybeSingle();
+  const keep = new Set(Array.isArray(ov?.value) ? ov.value : []);
+  const { data: co } = await sb.from('obligations').select('id').eq('source', 'company_doc');
+  (co || []).forEach(r => keep.add(r.id));
+  const ob = seed.obligations.filter(o => !keep.has(o.id)).map(o => ({ ...o, law_id: lid[o.law_title] || null, updated_at: new Date().toISOString() }));
   { const { error } = await sb.from('obligations').upsert(ob, { onConflict: 'id' }); err(error); }
   let n = 0;
   for (const t of seed.tasks) {

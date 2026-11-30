@@ -1,7 +1,7 @@
 // Evidence register: every attachment and evidence reference in one place (RLS limits rows to what the user may see).
-import * as api from './api.js?v=20261129210149';
-import { esc, toast, badge, STATUS, downloadFile, toCSV, makeZip, icon, modal, $, $$ } from './ui.js?v=20261129210149';
-import { adToBSText, todayAD } from './bs.js?v=20261129210149';
+import * as api from './api.js?v=20261130110659';
+import { esc, toast, badge, STATUS, downloadFile, toCSV, makeZip, icon, modal, $, $$ } from './ui.js?v=20261130110659';
+import { adToBSText, todayAD } from './bs.js?v=20261130110659';
 
 // Admin: ask for a reason, then delete the file. Returns true when deleted.
 export async function deleteEvidenceDialog(e) {
