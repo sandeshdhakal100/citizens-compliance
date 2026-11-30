@@ -1,7 +1,7 @@
 // Daily checklist: daily obligations to be ticked "Done" before the end of each working day.
-import * as api from './api.js?v=20261130113856';
-import { esc, toast, modal, badge, $, $$ } from './ui.js?v=20261130113856';
-import { adToBSText, todayAD, addDaysAD } from './bs.js?v=20261130113856';
+import * as api from './api.js?v=20261130114103';
+import { esc, toast, modal, badge, $, $$ } from './ui.js?v=20261130114103';
+import { adToBSText, todayAD, addDaysAD } from './bs.js?v=20261130114103';
 
 const head = (t, s, a = '') => `<div class="pagehead"><div><h1>${t}</h1>${s ? `<p>${s}</p>` : ''}</div><div class="actions">${a}</div></div>`;
 const isSaturday = ad => new Date(ad + 'T00:00:00Z').getUTCDay() === 6;   // public holiday in Nepal
