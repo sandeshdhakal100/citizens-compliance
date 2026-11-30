@@ -1,21 +1,21 @@
-import * as api from './api.js?v=20261130110659';
-import { esc, toast, icon, $, modal } from './ui.js?v=20261130110659';
-import { adToBSText, todayAD } from './bs.js?v=20261130110659';
-import * as P from './pages.js?v=20261130110659';
-import * as A from './admin.js?v=20261130110659';
-import { evidenceRegister } from './evidence.js?v=20261130110659';
-import { dailyChecklist, dailyOpenCount } from './daily.js?v=20261130110659';
+import * as api from './api.js?v=20261130113856';
+import { esc, toast, icon, $, modal } from './ui.js?v=20261130113856';
+import { adToBSText, todayAD } from './bs.js?v=20261130113856';
+import * as P from './pages.js?v=20261130113856';
+import * as A from './admin.js?v=20261130113856';
+import { evidenceRegister } from './evidence.js?v=20261130113856';
+import { dailyChecklist, dailyOpenCount } from './daily.js?v=20261130113856';
 
 const root = document.getElementById('root');
 const ROUTES = [
   [/^#?\/?$/, P.dashboard], [/^#\/tasks/, P.tasks], [/^#\/task\/(\d+)/, P.taskDetail], [/^#\/calendar(?:\/(\d+)\/(\d+))?/, P.calendar],
   [/^#\/register/, P.register], [/^#\/obligation\/([\w-]+)/, P.obligationDetail], [/^#\/decisions/, P.decisions], [/^#\/evidence/, evidenceRegister], [/^#\/daily(?:\/(\d{4}-\d{2}-\d{2}))?/, dailyChecklist],
-  [/^#\/calculator/, P.calculator], [/^#\/ask/, P.ask], [/^#\/laws/, P.lawsPage],
+  [/^#\/calculator/, P.calculator], [/^#\/ask/, P.ask], [/^#\/laws/, P.lawsPage], [/^#\/coverage/, P.coverage],
   [/^#\/admin\/users/, A.users], [/^#\/admin\/tools/, A.tools], [/^#\/admin\/audit/, A.audit], [/^#\/security/, A.security],
 ];
 const NAV = [
   ['Work', [['#/', 'Dashboard', 'dash'], ['#/daily', 'Daily checklist', 'shield'], ['#/tasks', 'Compliance tasks', 'list'], ['#/calendar', 'BS calendar', 'cal'], ['#/decisions', 'Decision tracker', 'gavel'], ['#/evidence', 'Evidence register', 'doc']]],
-  ['Knowledge', [['#/ask', 'Ask Compliance', 'ask'], ['#/register', 'Obligation register', 'book'], ['#/laws', 'Law library', 'law'], ['#/calculator', 'Deadline calculator', 'calc']]],
+  ['Knowledge', [['#/ask', 'Ask Compliance', 'ask'], ['#/register', 'Obligation register', 'book'], ['#/coverage', 'Policy coverage', 'shield'], ['#/laws', 'Law library', 'law'], ['#/calculator', 'Deadline calculator', 'calc']]],
 ];
 const ADMIN_NAV = ['Administration', [['#/admin/users', 'Users & roles', 'users'], ['#/admin/tools', 'Import, roll-forward, backup', 'tool'], ['#/admin/audit', 'Audit trail', 'shield']]];
 
@@ -75,7 +75,7 @@ async function route() {
 
 function shell() {
   if ($('#content')) return;          // already rendered
-  const u = api.me(); const groups = NAV.map(([g, items]) => [g, items.filter(([h]) => h !== '#/ask' || api.isAdmin())]); if (api.isAdmin()) groups.push(ADMIN_NAV);
+  const u = api.me(); const groups = NAV.map(([g, items]) => [g, items.filter(([h]) => (h !== '#/ask' || api.isAdmin()) && (h !== '#/coverage' || u.role !== 'staff'))]); if (api.isAdmin()) groups.push(ADMIN_NAV);
   if (['admin', 'dept_head'].includes(u.role)) groups[0][1].splice(2, 0, ['#/tasks?state=submitted', 'Approvals', 'shield']);
   const roleTxt = { admin: 'Admin', dept_head: 'Department Head', staff: 'Staff', viewer: 'Viewer / Auditor' }[u.role];
   const initials = (u.full_name || u.email || '?').split(/[\s@.]+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');

@@ -1,8 +1,8 @@
-import * as api from './api.js?v=20261130110659';
-import { esc, toast, modal, badge, STATUS, downloadFile, toCSV, icon, $, $$ } from './ui.js?v=20261130110659';
-import { MONTHS, CAL, toAD, toBS, fmtBS, adToBSText, todayAD, daysBetween, addDaysAD, addMonthsBS, monthEnd } from './bs.js?v=20261130110659';
-import { dailyOpenCount } from './daily.js?v=20261130110659';
-import { deleteEvidenceDialog } from './evidence.js?v=20261130110659';
+import * as api from './api.js?v=20261130113856';
+import { esc, toast, modal, badge, STATUS, downloadFile, toCSV, icon, $, $$ } from './ui.js?v=20261130113856';
+import { MONTHS, CAL, toAD, toBS, fmtBS, adToBSText, todayAD, daysBetween, addDaysAD, addMonthsBS, monthEnd } from './bs.js?v=20261130113856';
+import { dailyOpenCount } from './daily.js?v=20261130113856';
+import { deleteEvidenceDialog } from './evidence.js?v=20261130113856';
 
 // ------------------------------------------------------------ helpers
 const isDone = t => ['approved', 'not_applicable'].includes(t.status);
@@ -274,6 +274,83 @@ export async function obligationDetail(el, id) {
       <dt>Source</dt><dd>${sourceLine(o, law)}</dd></dl></div>
     <div class="card mt"><h2>Dated tasks</h2>${mine.length ? `<div class="tablewrap"><table><tbody>${mine.map(t => `<tr class="click" data-href="#/task/${t.id}"><td style="width:150px">${dueTxt(t)}</td><td>${esc(t.instance_label)}</td><td>${badge(...STATUS[t.status])}</td></tr>`).join('')}</tbody></table></div>` : '<div class="muted small">Event-based or ongoing – no fixed date. Use the deadline calculator when the event happens.</div>'}</div>`;
   $$('[data-href]', el).forEach(r => r.onclick = () => location.hash = r.dataset.href);
+}
+
+// ------------------------------------------------------------ policy coverage
+// Every clause of every company policy, bylaw and agreement, and what makes sure it is followed:
+// a dated obligation in the register, or the owning department head's quarterly certification (ATT-*).
+const KIND = { obligation: ['Dated obligation', 'blue'], standing: ['Quarterly certification', 'green'], not_duty: ['Not a duty', ''] };
+export async function coverage(el) {
+  const u = api.me();
+  const [C, O, T] = await Promise.all([api.policyClauses(), api.obligations(), api.tasks(), depts()]);
+  if (!C.length) {
+    el.innerHTML = head('Policy coverage', 'Clause-by-clause coverage of company policies, bylaws and agreements') + `<div class="card empty">${api.LIVE ? 'No clause data is loaded yet. Ask the Admin.' : 'The demo has no company documents. Clause coverage is shown only in the live app, after sign-in.'}</div>`;
+    return;
+  }
+  const OB = Object.fromEntries(O.map(o => [o.id, o]));
+  const deptOf = c => c.all_staff ? null : c.department_id || OB[c.obligation_id]?.department_id || null;
+  const coverTxt = c => c.kind === 'not_duty' ? '<span class="muted small">Definition / description – nothing to do</span>'
+    : c.obligation_id === 'ATT-ALL' ? '<span class="small">Staff rule – in every department head\'s quarterly certification (ATT-*)</span>'
+    : OB[c.obligation_id] ? `<a href="#/obligation/${esc(c.obligation_id)}" class="small"><b>${esc(c.obligation_id)}</b> · ${esc(OB[c.obligation_id].title.slice(0, 90))}${OB[c.obligation_id].title.length > 90 ? '…' : ''}</a>`
+    : `<span class="small" style="color:var(--red)">${esc(c.obligation_id || 'Not covered')}</span>`;
+  const isCovered = c => c.kind === 'not_duty' || c.obligation_id === 'ATT-ALL' || !!OB[c.obligation_id];
+  const duties = C.filter(c => c.kind !== 'not_duty'), gaps = duties.filter(c => !isCovered(c));
+  const docs = [...new Map(C.map(c => [c.doc_key, c.doc_title])).entries()];
+  const byDoc = docs.map(([k, t]) => { const r = C.filter(c => c.doc_key === k); const d = r.filter(c => c.kind !== 'not_duty');
+    return { k, t, n: r.length, ob: r.filter(c => c.kind === 'obligation').length, st: r.filter(c => c.kind === 'standing').length, nd: r.length - d.length, cov: d.filter(isCovered).length, d: d.length }; });
+  // quarterly certifications: the latest open or most recent task per department
+  const today = todayAD();
+  const att = T.filter(t => /^ATT-/.test(t.obligation_id || '')).sort((x, y) => (x.due_ad || '').localeCompare(y.due_ad || ''));
+  const attRows = [...new Set(att.map(t => t.obligation_id))].map(id => { const tt = att.filter(t => t.obligation_id === id);
+    return { id, dept: tt[0].department_id, next: tt.find(t => !isDone(t)) || tt[tt.length - 1], done: tt.filter(isDone).length, n: tt.length }; });
+  const f = { doc: '', kind: '', dept: '', q: '', ...qs() };
+  el.innerHTML = head('Policy coverage', `${C.length} clauses in ${docs.length} company policies, bylaws and agreements · read clause by clause`, `<button class="btn" id="csv">Export CSV</button>`) + `
+    <div class="notice ${gaps.length ? 'red' : 'green'}"><span class="nic">${icon(gaps.length ? 'alert' : 'check')}</span>
+      <div><b>${gaps.length ? `${gaps.length} duty clause${gaps.length > 1 ? 's are' : ' is'} not covered` : `All ${duties.length} duty clauses are covered`}</b>
+      <div class="small">Each duty in a company document is covered by a dated obligation (with its own task and evidence) or by the owning department head's quarterly signed certification, which lists any exceptions. Clauses that only define or describe are marked "Not a duty".</div></div></div>
+    <div class="grid g4 mt">
+      <div class="card kpi blue" data-k="obligation"><div class="kic">${icon('cal')}</div><div class="lab">Dated obligations</div><div class="val">${C.filter(c => c.kind === 'obligation').length}</div><div class="sub">clauses with a deadline and evidence</div></div>
+      <div class="card kpi green" data-k="standing"><div class="kic">${icon('shield')}</div><div class="lab">Standing controls</div><div class="val">${C.filter(c => c.kind === 'standing').length}</div><div class="sub">certified each quarter by the department head</div></div>
+      <div class="card kpi" data-k="not_duty"><div class="kic">${icon('doc')}</div><div class="lab">Not a duty</div><div class="val">${C.filter(c => c.kind === 'not_duty').length}</div><div class="sub">definitions, descriptions</div></div>
+      <div class="card kpi ${gaps.length ? 'red' : 'green'}"><div class="kic">${icon(gaps.length ? 'alert' : 'check')}</div><div class="lab">Coverage</div><div class="val">${duties.length ? Math.round(100 * (duties.length - gaps.length) / duties.length) : 100}%</div><div class="sub">${duties.length - gaps.length} of ${duties.length} duty clauses</div></div>
+    </div>
+    ${attRows.length ? `<div class="card mt"><h2>Quarterly certifications</h2><p class="small muted">Within 15 days after each quarter end, each department head signs that every standing control of their department (and the staff rules) was followed, and lists any exceptions. Attach the signed certification as evidence.</p>
+      <div class="tablewrap"><table><thead><tr><th>Certification</th><th>Department</th><th>Next / latest</th><th>Status</th><th>Done this year</th></tr></thead><tbody>
+      ${attRows.map(r => `<tr class="click" data-href="#/task/${r.next.id}"><td class="nowrap"><b>${esc(r.id)}</b></td><td>${esc(deptName(r.dept))}</td><td>${dueTxt(r.next)}</td><td>${badge(...STATE[stateOf(r.next, today)])}</td><td>${r.done} of ${r.n}</td></tr>`).join('')}
+      </tbody></table></div></div>` : ''}
+    <div class="card mt"><h2>By document</h2><div class="tablewrap"><table><thead><tr><th>Document</th><th>Clauses</th><th>Dated</th><th>Certified</th><th>Not a duty</th><th style="width:22%">Coverage</th></tr></thead><tbody>
+      ${byDoc.map(x => `<tr class="click" data-doc="${esc(x.k)}"><td class="t">${esc(x.t)}</td><td>${x.n}</td><td>${x.ob}</td><td>${x.st}</td><td>${x.nd}</td>
+        <td><div class="small">${x.d ? Math.round(100 * x.cov / x.d) : 100}% · ${x.cov}/${x.d}</div><div class="bar"><i style="width:${x.d ? 100 * x.cov / x.d : 100}%;background:var(--green)"></i><i style="width:${x.d ? 100 * (x.d - x.cov) / x.d : 0}%;background:var(--red)"></i></div></td></tr>`).join('')}
+    </tbody></table></div></div>
+    <div class="card mt"><h2>Clauses</h2>
+      <div class="filters"><input type="search" id="q" placeholder="Search clause text or ID…" value="${esc(f.q)}">
+        <select id="doc"><option value="">All documents</option>${docs.map(([k, t]) => `<option value="${esc(k)}" ${k === f.doc ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>
+        <select id="kind"><option value="">All kinds</option>${Object.entries(KIND).map(([k, [l]]) => `<option value="${k}" ${k === f.kind ? 'selected' : ''}>${l}</option>`).join('')}<option value="gap" ${f.kind === 'gap' ? 'selected' : ''}>Not covered</option></select>
+        <select id="dept"><option value="">All departments</option><option value="all" ${f.dept === 'all' ? 'selected' : ''}>Staff rules (everyone)</option>${DEPTS.map(d => `<option value="${d.id}" ${String(d.id) === f.dept ? 'selected' : ''}>${esc(d.name)}</option>`).join('')}</select></div>
+      <div id="cl"></div></div>
+    <p class="small muted mt">Clause text comes from the office copies in 02 Company Documents (scanned pages were read by OCR, so check the original before relying on a quotation). The full text of each clause is in compliance-master.xlsx, sheet "Clause coverage". ${['admin', 'viewer'].includes(u.role) ? '' : 'You see the clauses of your departments, the staff rules and the dated obligations.'}</p>`;
+  let limit = 200;
+  const filtered = () => {
+    const q = $('#q').value.toLowerCase(), d = $('#doc').value, k = $('#kind').value, dp = $('#dept').value; setQS({ q: $('#q').value, doc: d, kind: k, dept: dp });
+    return C.filter(c => (!d || c.doc_key === d) && (!k || (k === 'gap' ? !isCovered(c) : c.kind === k))
+      && (!dp || (dp === 'all' ? c.all_staff : String(deptOf(c)) === dp)) && (!q || `${c.clause_id} ${c.body} ${c.obligation_id || ''}`.toLowerCase().includes(q)));
+  };
+  const draw = () => {
+    const R = filtered();
+    $('#cl').innerHTML = `<p class="small muted">${R.length} clause${R.length === 1 ? '' : 's'}</p><div class="tablewrap"><table><thead><tr><th>Clause</th><th>Text (start)</th><th>Kind</th><th>Covered by</th><th>Department</th></tr></thead><tbody>
+      ${R.slice(0, limit).map(c => `<tr><td class="nowrap"><b>${esc(c.clause_id)}</b><div class="s">p.${esc(c.page || '-')}</div></td><td class="small" style="max-width:420px">${esc(c.body)}</td><td>${badge(...KIND[c.kind])}</td><td>${coverTxt(c)}</td><td class="small">${c.all_staff ? 'All staff' : esc(deptName(deptOf(c)))}</td></tr>`).join('')}
+      </tbody></table></div>${R.length > limit ? `<p class="mt8"><button class="btn" id="more">Show ${Math.min(200, R.length - limit)} more</button></p>` : ''}`;
+    const m = $('#more'); if (m) m.onclick = () => { limit += 200; draw(); };
+  };
+  ['q', 'doc', 'kind', 'dept'].forEach(i => $('#' + i).addEventListener('input', () => { limit = 200; draw(); }));
+  $$('[data-doc]', el).forEach(r => r.onclick = () => { $('#doc').value = r.dataset.doc; limit = 200; draw(); $('#cl').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  $$('[data-k]', el).forEach(r => r.onclick = () => { $('#kind').value = r.dataset.k; limit = 200; draw(); $('#cl').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  $$('[data-href]', el).forEach(r => r.onclick = () => location.hash = r.dataset.href);
+  $('#csv').onclick = () => downloadFile(`policy-coverage-${todayAD()}.csv`, toCSV(filtered(), [
+    { label: 'document', key: 'doc_title' }, { label: 'clause', key: 'clause_id' }, { label: 'page', key: 'page' }, { label: 'kind', get: c => KIND[c.kind][0] },
+    { label: 'covered_by', get: c => c.obligation_id || '' }, { label: 'obligation_title', get: c => OB[c.obligation_id]?.title || (c.obligation_id === 'ATT-ALL' ? 'All department heads quarterly certification (staff rules)' : '') },
+    { label: 'department', get: c => c.all_staff ? 'All staff' : deptName(deptOf(c)) }, { label: 'text_start', key: 'body' }]));
+  draw();
 }
 
 // ------------------------------------------------------------ decisions
