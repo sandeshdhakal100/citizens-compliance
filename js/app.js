@@ -1,10 +1,10 @@
-import * as api from './api.js?v=20261130114103';
-import { esc, toast, icon, $, modal } from './ui.js?v=20261130114103';
-import { adToBSText, todayAD } from './bs.js?v=20261130114103';
-import * as P from './pages.js?v=20261130114103';
-import * as A from './admin.js?v=20261130114103';
-import { evidenceRegister } from './evidence.js?v=20261130114103';
-import { dailyChecklist, dailyOpenCount } from './daily.js?v=20261130114103';
+import * as api from './api.js?v=20261216103722';
+import { esc, toast, icon, $, modal } from './ui.js?v=20261216103722';
+import { adToBSText, todayAD } from './bs.js?v=20261216103722';
+import * as P from './pages.js?v=20261216103722';
+import * as A from './admin.js?v=20261216103722';
+import { evidenceRegister } from './evidence.js?v=20261216103722';
+import { dailyChecklist, dailyOpenCount } from './daily.js?v=20261216103722';
 
 const root = document.getElementById('root');
 const ROUTES = [
@@ -19,7 +19,21 @@ const NAV = [
 ];
 const ADMIN_NAV = ['Administration', [['#/admin/users', 'Users & roles', 'users'], ['#/admin/tools', 'Import, roll-forward, backup', 'tool'], ['#/admin/audit', 'Audit trail', 'shield']]];
 
+// If the server never answers (for example the Supabase project is paused), do not sit on "Loading…" forever.
+function bootWatchdog() {
+  setTimeout(() => {
+    const b = root.querySelector('.boot');
+    if (!b || !/Loading/.test(b.textContent)) return;
+    root.innerHTML = `<div class="login simple"><div class="card"><h2>Cannot reach the server</h2>
+      <p class="muted">The app could not connect to its database. This usually means the Supabase project is paused or temporarily down.</p>
+      <p class="muted">If you are the Admin: sign in at supabase.com, open the project "citizens-compliance" and click <b>Restore project</b>. It takes a few minutes. Then press Retry.</p>
+      <button class="btn" id="retry">Retry</button></div></div>`;
+    document.getElementById('retry').onclick = () => location.reload();
+  }, 20000);
+}
+
 async function start() {
+  bootWatchdog();
   try { await api.init(); } catch (e) { root.innerHTML = `<div class="boot">Could not start: ${esc(e.message)}</div>`; return; }
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
   // remember the scroll position of each page, so "Back" returns to the same place
