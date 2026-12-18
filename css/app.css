@@ -287,7 +287,8 @@ label { display: block; font-size: 12.5px; color: var(--text-2); margin-bottom: 
 .proc-card h2 { margin: 6px 0 8px; font-size: 17px; }
 .proc-no { width: 30px; height: 30px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-weight: 700; }
 .proc-notes { display: grid; gap: 8px; } .proc-notes .cite { display: flex; gap: 8px; align-items: flex-start; } .proc-notes svg { flex: none; margin-top: 1px; }
-table.facts td.t { font-weight: 600; white-space: nowrap; }
+table.facts td.t { font-weight: 600; min-width: 130px; }
+table.facts td { min-width: 110px; }
 .pref { white-space: normal; }
 .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
 .tab { border: 1px solid var(--border); background: var(--surface); color: var(--text-2); padding: 8px 14px; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }

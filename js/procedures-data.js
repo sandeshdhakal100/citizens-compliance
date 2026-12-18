@@ -335,4 +335,112 @@ export const PROCEDURES = [
       },
     ],
   },
+  // ===================================================================== 6. CONTACT OFFICE
+  {
+    id: 'contact',
+    title: 'Contact office – approval, set-up and closing',
+    short: 'Contact office',
+    summary: 'The Regulation recognises a broker’s contact office (it must be reported within 3 days if closed), but no SEBON rule sets out how to open one. Take SEBON’s written approval and conditions first; for DP services at the contact office, CDSC approval is required.',
+    facts: {
+      head: ['Item', 'What the law says'],
+      rows: [
+        ['Legal recognition', 'Broker Regulation Rule 37(1)(क) refers to a “branch office or contact office” – closing either must be reported to SEBON within 3 days'],
+        ['Opening rule for brokers', 'Not found. The Branch Office Directive 2079 covers branches only. SEBON’s guidelines list (checked 3 Poush 2083 / 18 Dec 2026) has no contact-office directive'],
+        ['DP contact office', 'CDSC may approve a DP contact office with qualifications and conditions it sets; CDSC informs SEBON'],
+        ['Register details', 'Any change in the details SEBON keeps in the licence register (incl. where business records are kept) must be reported within 7 days'],
+      ],
+      refs: [['BR', 'Rule 37(1)(क)', 11, 'v'], ['CDB', 'Bylaw 19(2)–(3)', 5, 'v'], ['SA', 's.68(2)(छ), s.70(ग)', 16, 'v']],
+    },
+    notes: [
+      'Because no rule prescribes the opening process, the steps below are the safe route: get SEBON’s written approval and its conditions before opening. Treat the scope (whether orders, KYC or cash may be handled there) as whatever SEBON’s approval letter allows – the law in our library does not say.',
+      'If SEBON tells you to treat it as a branch, the Branch Office procedure (capital Rs 1.5 crore per branch, Schedule 3 infrastructure) applies instead.',
+    ],
+    phases: [
+      {
+        name: 'A. Decide and apply', steps: [
+          { a: 'co', t: 'Board decision on the contact office', d: 'Decide the place, purpose and services (for example client information, document collection, DP services). Keep the head-office responsibility and reporting lines clear.', refs: [['BR', 'Rule 37(1)(क)', 11, 'v']] },
+          { a: 'sebon', t: 'Write to SEBON for approval and conditions', d: 'No form is prescribed. Send a letter with the board decision, address, purpose, services, staff and the head-office control arrangement, and ask SEBON to approve and state the conditions.', refs: [['BR', 'Rule 40(1) – branch approval principle; no contact-office rule', 11, 'x']] },
+          { k: 'decision', a: 'sebon', t: 'Does SEBON approve?', yes: 'Open only within the scope and conditions in SEBON’s letter', no: 'Do not open; or apply for a branch under the Branch Office Directive', refs: [['BRD', 'Clause 3', 1, 'v']] },
+          { a: 'cdsc', t: 'For DP services, take CDSC approval', d: 'CDSC may approve a DP contact office with the qualifications and conditions it sets, and informs SEBON.', refs: [['CDB', 'Bylaw 19(2)–(3)', 5, 'v']] },
+        ],
+      },
+      {
+        name: 'B. Operate and close', steps: [
+          { a: 'co', t: 'Set up and record', d: 'Apply the same KYC, AML geographic-risk rating, record-keeping and complaint handling as at head office. Inform SEBON of any change to the details in its licence register within 7 days.', refs: [['SA', 's.70(ग)', 17, 'v'], ['AML', 'Risk assessment format – geographic zone', 41, 'x']] },
+          { a: 'sebon', t: 'Closing the contact office', d: 'Inform SEBON within 3 days of closing. If CDSC approved DP services there, inform CDSC as well.', refs: [['BR', 'Rule 37(1)(क)', 11, 'v'], ['CDB', 'Bylaw 19(3)', 5, 'v']] },
+        ],
+      },
+    ],
+  },
+
+  // ===================================================================== 7. OTHER APPROVALS AND NOTICES
+  {
+    id: 'approvals',
+    title: 'Other approvals and mandatory notices for a stock broker',
+    short: 'Other approvals & notices',
+    summary: 'Every other point where a licensed broker must take approval from SEBON, NEPSE or CDSC – share transfer, merger, new services, licence copy, representative, software and settlement – and the notices that must reach SEBON immediately, within 3 days or within 7 days.',
+    facts: {
+      head: ['Action', 'Approval / notice to', 'Time limit', 'Reference'],
+      rows: [
+        ['Licence renewal', 'SEBON (approval)', 'Within 3 months of FY end', 'BR Rule 8; Act s.61'],
+        ['Duplicate licence (torn, damaged, lost)', 'SEBON (approval, Sch 2 fee Rs 25,000)', '—', 'BR Rule 8क'],
+        ['Upgrade to full service / investment management, advice, QII', 'SEBON (permission)', '—', 'BR Rule 27(1)–(2)'],
+        ['Share sale or transfer by a shareholder', 'SEBON (recording)', 'SEBON 15 days; complete within 1 month; documents 7 working days after', 'BR Rule 12'],
+        ['Merger or acquisition', 'SEBON (approval)', 'At least 6 months before the capital deadline if used to meet capital', 'BR Rules 7क, 10(1क)'],
+        ['Branch office', 'SEBON (approval)', 'Open within 3 months', 'Branch Directive 2079'],
+        ['Contact office', 'SEBON (written approval – no rule); CDSC for DP', '—', 'BR Rule 37(1)(क); CDS Bylaw 19'],
+        ['Authorised representative', 'SEBON (registration)', 'Before trading; leaving – 7 days', 'Act s.65, s.70; BR Rules 21, 37(1)(ख)'],
+        ['MoA / AoA amendment', 'SEBON (prior notice)', 'Before amending', 'BR Rule 37(1)(ग)'],
+        ['New director or CEO', 'SEBON (notice with Sch 3)', '7 days', 'BR Rule 16(2)'],
+        ['Trading software / terminal', 'NEPSE (approval)', 'Before use', 'STB Bylaw 22(1)(ज); TMS Proc.'],
+        ['Direct pay-out from CDSC clearing account to client', 'CDSC (approval)', '—', 'CDS Bylaw 29(7)'],
+        ['Margin licence renewal', 'NEPSE', 'Within 3 months of FY end', 'NEPSE Margin Proc. cl. 6'],
+        ['DP registration and CDSC membership renewal', 'SEBON / CDSC', '1 month after FY start / 3 months after FY end', 'CDS Reg. Rule 22; CDS Bylaw 15'],
+      ],
+      refs: [['BR', 'Rules 7क–8क', 3, 'v'], ['BR', 'Rule 12', 5, 'v'], ['BR', 'Rules 36–37', 11, 'v'], ['SA', 's.67, s.70', 16, 'v'], ['STB', 'Bylaw 22', 6, 'v'], ['CDB', 'Bylaw 29(7)', 12, 'v']],
+    },
+    notes: [
+      'SEBON has issued a separate “Securities Business Merger / Acquisition Directive 2081” (SEBON registration no. 74/082). It is not in our Law library – download it from sebon.gov.np (Guidelines) before any merger or acquisition work.',
+      'Broker Rule 12 (share transfer) does not apply to securities that have been publicly issued (Rule 12(9)) – a listed broker’s shares move through the market instead.',
+      'Licence, DP, margin, PMS and branch approvals have their own detailed procedures on this page.',
+    ],
+    phases: [
+      {
+        name: 'A. Licence and services – SEBON', steps: [
+          { a: 'sebon', t: 'Renew the licence every year', d: 'Schedule 8 application with the annual fee within 3 months after fiscal-year end. No trading after that date until renewed; 3 more months with 25% penalty under the Act, then revocation. SEBON may hold renewal if Rule 35 reports are missing.', refs: [['BR', 'Rule 8', 4, 'v'], ['SA', 's.61(2)–(4)', 15, 'v']] },
+          { a: 'sebon', t: 'Duplicate licence', d: 'If the licence is torn, damaged or lost, apply to SEBON with the needed documents. SEBON issues a copy on payment of the Schedule 2 fee (Rs 25,000).', refs: [['BR', 'Rule 8क', 4, 'v'], ['BR', 'Schedule 2', 13, 'v']] },
+          { a: 'sebon', t: 'Upgrade service type or add services', d: 'Moving from limited to full service, or adding investment management, investment advice or qualified-institutional-investor work, needs SEBON permission. Full service needs Rs 60 crore paid-up capital. The application process is not written in the Regulation – get SEBON’s checklist.', refs: [['BR', 'Rule 27(1)–(2)', 9, 'v'], ['BR', 'Schedule 9', 18, 'v'], ['BR', 'Process not prescribed', 9, 'x']] },
+          { a: 'sebon', t: 'Register a new authorised representative', d: 'Register before the person acts (Schedule 10, certificate in Schedule 11). If a representative leaves or is removed, inform SEBON within 7 days.', refs: [['SA', 's.65', 16, 'v'], ['BR', 'Rule 21', 8, 'v'], ['BR', 'Rule 37(1)(ख)', 11, 'v'], ['SA', 's.70(ख)', 17, 'v']] },
+        ],
+      },
+      {
+        name: 'B. Ownership and structure – SEBON', steps: [
+          { a: 'co', t: 'Share transfer: check the buyer and the lock-in', d: 'The buyer must meet the Regulation’s qualifications and have no disqualification (Rules 11, 13). Shares cannot be sold within 1 year of the licence or of the shares coming into the seller’s name.', refs: [['BR', 'Rule 12(1)–(2)', 5, 'v'], ['BR', 'Rule 13', 6, 'v']] },
+          { a: 'sebon', t: 'Share transfer: apply through the company', d: 'Apply to SEBON through the broker company, with the buyer’s Schedule 3 and Schedule 16 details and a fee of 0.25% of the sale price. The price may not be below net worth.', refs: [['BR', 'Rule 12(3)–(5)', 5, 'v']] },
+          { k: 'decision', a: 'sebon', t: 'Does SEBON record the transfer?', yes: 'SEBON informs within 15 days. Complete the sale within 1 month, settle through the banking system and file the documents within 7 working days', no: 'Provide the extra details SEBON asks for', refs: [['BR', 'Rule 12(6)–(7क)', 5, 'v']] },
+          { a: 'sebon', t: 'Dealer shares: notify 15 days before', d: 'For a dealer, submit the buyer’s qualification details (Schedule 3 for a person, Schedule 5 for a company) at least 15 days before the sale.', refs: [['BR', 'Rule 12(8)', 6, 'v']] },
+          { a: 'sebon', t: 'Merger or acquisition', d: 'A broker may acquire, or merge with, another broker only with SEBON approval. Assets and liabilities pass automatically. If parent companies merge, their brokers must merge too. Follow SEBON’s Merger/Acquisition Directive 2081 (not in our library).', refs: [['BR', 'Rule 7क', 3, 'v'], ['BR', 'Rule 10(1क)', 4, 'v']] },
+          { a: 'sebon', t: 'MoA / AoA amendment', d: 'Inform SEBON of the proposed amendment before amending.', refs: [['BR', 'Rule 37(1)(ग)', 11, 'v']] },
+          { a: 'sebon', t: 'New director or CEO', d: 'Appoint only qualified persons. Inform SEBON within 7 days with Schedule 3 details. If someone stops meeting the qualifications, replace them within 30 days.', refs: [['BR', 'Rule 16', 6, 'v'], ['BR', 'Rule 19', 7, 'v']] },
+          { a: 'co', t: 'Auditor', d: 'Appoint the auditor only from SEBON’s listed auditors.', refs: [['BR', 'Rule 36', 11, 'v']] },
+        ],
+      },
+      {
+        name: 'C. Trading and settlement – NEPSE and CDSC', steps: [
+          { a: 'nepse', t: 'Trading software and terminals', d: 'Use only software and terminals NEPSE has approved – using others is a ground for suspension. For your own or a new system, follow the TMS approval steps (application, IT inspection, audit, test connection).', refs: [['STB', 'Bylaw 22(1)(ज)', 6, 'v'], ['TMS', 'Clauses 3–10', 2, 'v']] },
+          { a: 'nepse', t: 'Branch staff and online access', d: 'You may give TMS access to staff, the authorised representative or a branch’s responsible person; and, where online trading is arranged, to investors for entering orders. You remain responsible.', refs: [['STB', 'Bylaw 6(2)–(4)', 2, 'v']] },
+          { a: 'nepse', t: 'Trade outside the system', d: 'A trade done outside the trading system with NEPSE approval is entered through a separate session for record.', refs: [['STB', 'Bylaw 11(9)', 4, 'v']] },
+          { a: 'cdsc', t: 'Direct pay-out to the client', d: 'To credit securities straight from CDSC’s clearing account to the client’s BO account, apply to CDSC and act only on its approval.', refs: [['CDB', 'Bylaw 29(7)', 12, 'v']] },
+          { a: 'nepse', t: 'Renew NEPSE margin licence, SEBON DP registration and CDSC memberships', d: 'Margin licence: within 3 months after FY end (else lapses, 1-year bar). DP: SEBON within 1 month after FY start; CDSC within 3 months after FY end. Clearing membership: 15 days before FY end.', refs: [['NMP', 'Clause 6', 3, 'v'], ['CDR', 'Rule 22', 8, 'v'], ['CDB', 'Bylaw 15', 4, 'v'], ['CNS', 'Bylaw 8', 2, 'v']] },
+        ],
+      },
+      {
+        name: 'D. Notices SEBON must get (not approvals, but mandatory)', steps: [
+          { a: 'sebon', t: 'Immediately', d: 'Change of office address, phone, fax or email; legal action started against a founder, director or CEO; the company, a founder, director or CEO placed on the CIB blacklist; a decision to leave the securities business; inability to keep the minimum capital and financial resources.', refs: [['BR', 'Rule 37(2)', 11, 'v'], ['SA', 's.67(2)', 16, 'v']] },
+          { a: 'sebon', t: 'Within 3 days', d: 'Closing a branch or contact office.', refs: [['BR', 'Rule 37(1)(क)', 11, 'v']] },
+          { a: 'sebon', t: 'Within 7 days', d: 'New director or CEO (with Schedule 3); a representative leaving; stopping the licensed business; any change in the details in SEBON’s licence register (name, address, conditions, representative, managers, place of records, directors, company secretary, shareholders).', refs: [['BR', 'Rule 16(2)', 6, 'v'], ['BR', 'Rule 37(1)(ख)', 11, 'v'], ['SA', 's.68(2), s.70', 16, 'v']] },
+        ],
+      },
+    ],
+  },
 ];
