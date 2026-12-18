@@ -1,21 +1,22 @@
-import * as api from './api.js?v=20261216103722';
-import { esc, toast, icon, $, modal } from './ui.js?v=20261216103722';
-import { adToBSText, todayAD } from './bs.js?v=20261216103722';
-import * as P from './pages.js?v=20261216103722';
-import * as A from './admin.js?v=20261216103722';
-import { evidenceRegister } from './evidence.js?v=20261216103722';
-import { dailyChecklist, dailyOpenCount } from './daily.js?v=20261216103722';
+import * as api from './api.js?v=20261218181144';
+import { esc, toast, icon, $, modal } from './ui.js?v=20261218181144';
+import { adToBSText, todayAD } from './bs.js?v=20261218181144';
+import * as P from './pages.js?v=20261218181144';
+import * as A from './admin.js?v=20261218181144';
+import { evidenceRegister } from './evidence.js?v=20261218181144';
+import { dailyChecklist, dailyOpenCount } from './daily.js?v=20261218181144';
+import { proceduresIndex, procedureDetail } from './procedures.js?v=20261218181144';
 
 const root = document.getElementById('root');
 const ROUTES = [
   [/^#?\/?$/, P.dashboard], [/^#\/tasks/, P.tasks], [/^#\/task\/(\d+)/, P.taskDetail], [/^#\/calendar(?:\/(\d+)\/(\d+))?/, P.calendar],
   [/^#\/register/, P.register], [/^#\/obligation\/([\w-]+)/, P.obligationDetail], [/^#\/decisions/, P.decisions], [/^#\/evidence/, evidenceRegister], [/^#\/daily(?:\/(\d{4}-\d{2}-\d{2}))?/, dailyChecklist],
-  [/^#\/calculator/, P.calculator], [/^#\/ask/, P.ask], [/^#\/laws/, P.lawsPage], [/^#\/coverage/, P.coverage],
+  [/^#\/calculator/, P.calculator], [/^#\/procedures\/([\w-]+)/, procedureDetail], [/^#\/procedures/, proceduresIndex], [/^#\/ask/, P.ask], [/^#\/laws/, P.lawsPage], [/^#\/coverage/, P.coverage],
   [/^#\/admin\/users/, A.users], [/^#\/admin\/tools/, A.tools], [/^#\/admin\/audit/, A.audit], [/^#\/security/, A.security],
 ];
 const NAV = [
   ['Work', [['#/', 'Dashboard', 'dash'], ['#/daily', 'Daily checklist', 'shield'], ['#/tasks', 'Compliance tasks', 'list'], ['#/calendar', 'BS calendar', 'cal'], ['#/decisions', 'Decision tracker', 'gavel'], ['#/evidence', 'Evidence register', 'doc']]],
-  ['Knowledge', [['#/ask', 'Ask Compliance', 'ask'], ['#/register', 'Obligation register', 'book'], ['#/coverage', 'Policy coverage', 'shield'], ['#/laws', 'Law library', 'law'], ['#/calculator', 'Deadline calculator', 'calc']]],
+  ['Knowledge', [['#/ask', 'Ask Compliance', 'ask'], ['#/register', 'Obligation register', 'book'], ['#/coverage', 'Policy coverage', 'shield'], ['#/procedures', 'Licensing procedures', 'flow'], ['#/laws', 'Law library', 'law'], ['#/calculator', 'Deadline calculator', 'calc']]],
 ];
 const ADMIN_NAV = ['Administration', [['#/admin/users', 'Users & roles', 'users'], ['#/admin/tools', 'Import, roll-forward, backup', 'tool'], ['#/admin/audit', 'Audit trail', 'shield']]];
 

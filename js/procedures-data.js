@@ -1,0 +1,276 @@
+// Licensing work procedures for a stock broker (Nepal), built only from laws in force and stored in the Law library.
+// Every reference = [source code, clause, PDF page of the stored copy, flag]. flag 'v' = read and confirmed in the text,
+// 'x' = verify clause (the number or the detail is not printed in our copy, or the rule is not in the library).
+// Public statutory content only: no company data here (the site is public).
+
+export const SRC = {
+  SA: ['Securities Act 2063 - latest amended (SEBON 2024) - NP', 'Securities Act 2063'],
+  BR: ['Stock Broker & Dealer Regulation 2064 - consolidated with 6th Amendment - NP', 'Broker & Dealer Regulation 2064 (to 6th amd. 2082)'],
+  SXR: ['Stock Exchange Operation Regulation 2064 - consolidated with 2nd Amendment - NP', 'Stock Exchange Operation Regulation 2064'],
+  STB: ['Securities Transaction Operation Bylaws 2075 - with 2nd Amendment - NP', 'NEPSE Securities Transaction Operation Bylaws 2075'],
+  ST3: ['Securities Transaction Operation 3rd Amendment Bylaws 2079 - NP', 'NEPSE Transaction Bylaws, 3rd Amendment 2079'],
+  TMS: ['Securities Trading Management System (TMS) Operation Procedure 2079 - NP', 'NEPSE TMS Operation Procedure 2079'],
+  CNS: ['Securities Clearing and Settlement Bylaws 2069 - with 5th Amendment - NP', 'CDSC Clearing & Settlement Bylaws 2069'],
+  CDR: ['Central Depository Service Regulation 2067 - with 1st Amendment [Nepali]', 'Central Depository Service Regulation 2067'],
+  CDB: ['CDS Bylaws 2068 - with 7th Amendment - NP', 'CDS Bylaws 2068 (to 7th amd.)'],
+  MTD: ['Margin Trading Facility Directive 2082 - NP', 'SEBON Margin Trading Facility Directive 2082'],
+  NMP: ['NEPSE Margin Trading Facility Work Procedure (2082-83) - NP', 'NEPSE Margin Trading Work Procedure 2082'],
+  PMS: ['SEBON Compilation - Bylaws Directives and Directions 2080 - NP', 'Investment Management (Portfolio Management) Directive 2067 – in SEBON Compilation 2080'],
+  CA: ['Companies Act 2063 - Law Commission consolidated - NP', 'Companies Act 2063'],
+  ITA: ['Income Tax Act 2058 - Law Commission consolidated - NP', 'Income Tax Act 2058'],
+  ALPA: ['ALPA 2064 - Law Commission consolidated - NP', 'Asset (Money) Laundering Prevention Act 2064'],
+  AML: ['SEBON AML-CFT Directive 2083 - NP', 'SEBON AML/CFT Directive 2083'],
+  BRD: ['Stock Broker Branch Office Directive 2079 - NP', 'Stock Broker Branch Office Directive 2079'],
+  ITP: ['Circular 2083-08 - SEBON IT Policy 2083 implemented', 'SEBON circular 2083-08-03 (IT Policy 2083)'],
+};
+
+// Who acts in a step (drives the colour in the flowchart)
+export const ACTORS = {
+  co: ['Company', 'teal'], ocr: ['OCR', ''], ird: ['IRD', ''], sebon: ['SEBON', 'blue'], nepse: ['NEPSE', 'amber'],
+  cdsc: ['CDSC', 'green'], nrb: ['NRB', 'red'], fiu: ['FIU', 'red'], client: ['Client', ''],
+};
+
+export const PROCEDURES = [
+  // ===================================================================== 1. BROKER LICENCE
+  {
+    id: 'broker',
+    title: 'Stock broker / dealer licence – from forming the company to first trade',
+    short: 'Broker & dealer licence',
+    summary: 'Form the company, apply to SEBON when SEBON invites applications, build the minimum infrastructure, get the licence, then NEPSE membership, TMS, CDSC clearing membership and the AML set-up.',
+    facts: {
+      head: ['', 'Limited service broker', 'Full service broker', 'Dealer'],
+      rows: [
+        ['What it may do', 'Buy/sell for clients, act as DP, margin trading, clearing member – Rule 27(1)(ग)', 'All of limited service + (with SEBON approval) investment management (PMS), investment advice, qualified institutional investor – Rule 27(2)', 'Trade in its own name, act as broker, act as QII and underwriter – Rule 27(3)'],
+        ['Minimum paid-up capital', 'Rs 20 crore', 'Rs 60 crore', 'Rs 150 crore'],
+        ['Application fee', 'Rs 50,000', 'Rs 1,00,000', 'Rs 2,00,000'],
+        ['Licence fee', 'Rs 25,00,000', 'Rs 50,00,000', 'Rs 1,00,00,000'],
+        ['Annual renewal fee', 'Rs 1,50,000', 'Rs 3,00,000', 'Rs 5,00,000'],
+        ['Minimum office', '1,000 sq ft head office', '1,000 sq ft head office', '500 sq ft'],
+        ['Minimum staff', '5 incl. graduate compliance officer and IT', '5 incl. graduate compliance officer and IT', '7 incl. 2 graduates'],
+      ],
+      refs: [['BR', 'Rule 27(1)–(3)', 9, 'v'], ['BR', 'Schedule 9 (capital)', 18, 'v'], ['BR', 'Schedule 2 (fees)', 13, 'v'], ['BR', 'Schedule 7 (infrastructure)', 17, 'v']],
+    },
+    notes: [
+      'New licences are issued only when SEBON invites applications by public notice (Rule 3(1) and 3(5)). You cannot apply at any time.',
+      'A dealer licence (and any licence other than brokerage and investment advice) can be issued only to a public limited company or a body corporate (Securities Act s.58(3)). Companies Act s.12 also lists “securities market business” among businesses that must be run by a public company. Confirm the required company type with SEBON/OCR before registering.',
+      'A subsidiary of a class “A” bank (at least 51% owned) may hold the licence, but it may never buy or sell the securities of its parent or the parent’s other subsidiaries (Rule 7(1) and proviso). The parent’s promoters, directors, CEO, staff and their families may not own the subsidiary’s shares (Rule 7(3)).',
+    ],
+    phases: [
+      {
+        name: 'A. Plan and form the company', steps: [
+          { a: 'co', t: 'Choose the licence type and fix the capital', d: 'Decide limited service, full service or dealer. The paid-up capital must meet Schedule 9 (Rs 20 / 60 / 150 crore).', refs: [['BR', 'Rule 10(1), Schedule 9', 4, 'v'], ['BR', 'Rule 27', 9, 'v']] },
+          { a: 'co', t: 'Check the shareholders are eligible', d: 'At least two shareholders, all natural persons (not required for a bank subsidiary). One person may not own shares in more than one broker. A broker and a dealer may not own each other’s shares. No shareholder may have a Rule 13 disqualification (criminal conviction for moral turpitude, fraud or corruption, insolvency within 5 years, CIB blacklist, office in another broker). A dealer’s corporate founder must pass Rule 14. Collect the source-of-investment details (Schedule 16) for every owner.', refs: [['BR', 'Rule 11(1)–(4)', 4, 'v'], ['BR', 'Rule 7(1), 7(3)', 3, 'v'], ['BR', 'Rules 13–14', 6, 'v'], ['BR', 'Rule 3(2)(घ), Schedule 16', 2, 'v']] },
+          { a: 'ocr', t: 'Get the company name approved online', d: 'Apply to the Office of the Company Registrar (OCR) through its online system for approval of the proposed name.', refs: [['CA', 's.4(1)', 5, 'v']] },
+          { a: 'co', t: 'Upload MoA, AoA and founder documents', d: 'The MoA objectives must cover the securities business you will apply for. Upload the MoA, AoA, founders’ citizenship or registration documents, and any founders’ agreement. A public company needs at least 7 founders (one public company may found another alone).', refs: [['CA', 's.4(2)', 5, 'v'], ['CA', 's.3(2)', 5, 'v']] },
+          { a: 'ocr', t: 'OCR registers the company', d: 'OCR examines the application and issues the registration certificate within 7 days, or gives reasons within 3 days if it cannot register.', refs: [['CA', 's.5(1)', 7, 'v']] },
+          { a: 'ird', t: 'Obtain a PAN from IRD', d: 'Register with the Inland Revenue Department for a Permanent Account Number. It is needed for the SEBON file, bank accounts and the CDSC clearing membership.', refs: [['ITA', 's.78', 94, 'v'], ['CNS', 'Bylaw 4(2)(ङ)', 2, 'v']] },
+          { a: 'co', t: 'Deposit the paid-up capital in a bank', d: 'Keep the bank evidence of paid-up capital and each promoter’s shareholding. Schedule 4 asks for the details of shares taken by founders and the amount paid.', refs: [['BR', 'Schedule 4 (ठ)', 15, 'v']] },
+        ],
+      },
+      {
+        name: 'B. Board, management and the SEBON application', steps: [
+          { a: 'co', t: 'Appoint a qualified chair, CEO and directors', d: 'Chair and CEO: master’s degree (or CA) in economics, commerce, finance, accounts, management, law or IT, plus 5 years’ experience in the securities market, finance or financial management. Directors: bachelor’s degree plus 5 years’ relevant experience. All must be Nepali citizens and free of the Rule 18 disqualifications. A bank subsidiary may appoint bank staff as directors.', refs: [['BR', 'Rule 16(1)', 6, 'v'], ['BR', 'Rule 17', 7, 'v'], ['BR', 'Rule 18', 7, 'v']] },
+          { a: 'co', t: 'Appoint at least one authorised representative', d: 'Qualification: bachelor’s degree in economics, commerce, finance, accounts, management or law plus 2 years’ experience. Take a board decision naming the person and the signing officer, and sign an agreement stating duties, liability and term. A person may represent only one securities business.', refs: [['SA', 's.64(1)', 15, 'v'], ['BR', 'Rule 21(1)', 8, 'v'], ['BR', 'Rules 22–23', 8, 'v'], ['BR', 'Rule 24(2)', 9, 'v']] },
+          { a: 'co', t: 'Board resolution to apply for the licence', d: 'The board decides to apply and authorises the signatories. A copy goes with the application.', refs: [['BR', 'Schedule 4 (छ)', 15, 'v']] },
+          { a: 'co', t: 'Prepare the application file', d: 'Application in the Schedule 1 format plus the Schedule 2 application fee, with: Schedule 3 details of every founder, director, CEO and representative (tax-clearance proof, a declaration of not being on the CIB blacklist, certificates, citizenship); Schedule 4 company documents (registration certificate, MoA/AoA, feasibility study, 3-year business plan with projected financials, list of 5%+ shareholders, financial statements, organisation and systems, representative agreement, office and records security); Schedule 5 for a dealer’s corporate founder; Schedule 16 source of investment.', refs: [['SA', 's.57', 14, 'v'], ['BR', 'Rule 3(2)', 2, 'v'], ['BR', 'Schedules 1–2', 13, 'v'], ['BR', 'Schedule 3', 14, 'v'], ['BR', 'Schedule 4', 15, 'v'], ['BR', 'Schedule 5', 16, 'v']] },
+          { a: 'sebon', t: 'Submit the application within SEBON’s notice period', d: 'SEBON calls for applications by notice and studies market need at least every three years before opening a new round.', refs: [['BR', 'Rule 3(1), 3(5)', 2, 'v']] },
+          { a: 'sebon', t: 'SEBON decides within 35 days', d: 'SEBON checks the file and the conditions of the Act and Regulation. It decides within 35 days after the application deadline, considering the financial standing, education, experience and character of the CEO, directors, officers and representative.', refs: [['BR', 'Rule 3(3)', 2, 'v'], ['SA', 's.58(1)–(2)', 14, 'v']] },
+          { k: 'decision', a: 'sebon', t: 'Can the licence be issued?', yes: 'SEBON informs within 15 days and asks you to prepare infrastructure', no: 'SEBON gives reasons within 7 days (it may also refuse under s.60, for example insolvency or an incomplete file)', refs: [['BR', 'Rule 3(4), 4(1)', 2, 'v'], ['SA', 's.60', 15, 'v']] },
+        ],
+      },
+      {
+        name: 'C. Infrastructure, inspection and licence', steps: [
+          { a: 'co', t: 'Build the minimum infrastructure within 6 months', d: 'Broker head office: at least 1,000 sq ft, at least 3 computers, printer, fax and telephone, at least 5 staff including a graduate (commerce, economics, management, law or CA) compliance officer and IT staff, an organisation structure with division of work, and an office easy for the public to reach. Dealer: at least 500 sq ft, 5 computers, 7 staff (2 graduates) and an organisation structure. Tell SEBON when it is ready.', refs: [['BR', 'Rule 5', 3, 'v'], ['BR', 'Schedule 7 (1)–(2)', 17, 'v']] },
+          { a: 'sebon', t: 'SEBON inspects the infrastructure within 30 days', d: 'SEBON inspects on site within 30 days of your notice.', refs: [['BR', 'Rule 4(2)', 2, 'v']] },
+          { k: 'decision', a: 'sebon', t: 'Is the infrastructure adequate?', yes: 'Pay the licence fee (Schedule 2); SEBON issues the licence in the Schedule 6 format', no: 'SEBON gives up to 3 more months. If it is still not ready in time, the application lapses and is not reconsidered (Rule 4(3क))', refs: [['BR', 'Rule 4(2)–(3क)', 2, 'v'], ['BR', 'Schedule 6', 16, 'v']] },
+          { a: 'sebon', t: 'Licence issued – note the conditions', d: 'SEBON may attach conditions; complying with them is a continuing duty. The licence is valid until the end of the fiscal year in which it is issued.', refs: [['SA', 's.59', 14, 'v'], ['SA', 's.61(1)', 15, 'v']] },
+          { a: 'sebon', t: 'Register the authorised representative with SEBON', d: 'Apply in the Schedule 10 format with the Schedule 3 details, the agreement and the job description. SEBON enters the representative in its register within 15 days and issues the Schedule 11 certificate. No trading may be done until the representative is registered.', refs: [['SA', 's.65(1)–(3)', 16, 'v'], ['BR', 'Rule 21(2)–(5)', 8, 'v']] },
+        ],
+      },
+      {
+        name: 'D. Market access – NEPSE, TMS and CDSC', steps: [
+          { a: 'nepse', t: 'Apply for NEPSE (stock exchange) membership', d: 'Apply with the SEBON licence. The exchange must grant membership within one month. Membership fees and the admission checklist are set by NEPSE (not in our library – collect the current list from NEPSE).', refs: [['SXR', 'Rule 29', 12, 'v'], ['SA', 's.57(2)(ग)', 14, 'v']] },
+          { a: 'nepse', t: 'Place the trading deposit (trading limit)', d: 'Keep the cash deposit or bank guarantee NEPSE fixes. NEPSE may allow trading up to 25 times the deposit. Access to the trading system requires a SEBON licence, NEPSE membership and no suspension.', refs: [['STB', 'Bylaw 15', 4, 'v'], ['STB', 'Bylaw 6(1)', 2, 'v']] },
+          { a: 'nepse', t: 'Apply for TMS (NEPSE’s or your own system)', d: 'Apply to use NEPSE’s TMS or to connect your own or a purchased system. NEPSE inspects the IT infrastructure within 30 days. For your own system: give a technical presentation; NEPSE gives in-principle approval and the API document within one month; sign a vendor agreement covering specification, AMC, business continuity plan and troubleshooting.', refs: [['TMS', 'Clauses 3–7', 2, 'v']] },
+          { a: 'co', t: 'Meet the IT and security standards', d: 'At least one system/network/database administrator (IT bachelor’s + 3 years) and one IT assistant (IT bachelor’s); a data centre and a disaster-recovery site; security monitoring, cyber-incident response, business recovery, and server/storage/firewall as NEPSE specifies. Follow SEBON IT Policy 2083.', refs: [['TMS', 'Clauses 12–14', 4, 'v'], ['ST3', 'Bylaw 21क', 2, 'v'], ['ITP', 'Circular dated 2083-08-03', 1, 'v']] },
+          { a: 'nepse', t: 'Own TMS: third-party audit, then test connection', d: 'Have a recognised third party audit the system and submit the certificate. NEPSE gives the API for a test connection. After at least one month without problems, live operation is allowed. Pay the connection fee half-yearly in advance.', refs: [['TMS', 'Clauses 8–10', 3, 'v']] },
+          { a: 'cdsc', t: 'Get CDSC clearing membership', d: 'Requires the SEBON licence and NEPSE membership. Apply in the Schedule 1 format with Rs 5,000 and: registration certificate, MoA/AoA, SEBON licence, tax-clearance certificate, PAN and directors’ citizenship copies. CDSC grants membership within 7 working days. Place Rs 10 lakh cash or bank guarantee as a settlement deposit.', refs: [['CNS', 'Bylaws 3–7', 2, 'v']] },
+        ],
+      },
+      {
+        name: 'E. Ready to operate – first-day compliance', steps: [
+          { a: 'fiu', t: 'Appoint the AML compliance officer and register with FIU', d: 'Appoint a management-level compliance officer. Send their name, address, qualification and contacts to SEBON and to FIU through FIU’s software (goAML), and update them whenever they change.', refs: [['ALPA', 's.7त(3)–(4)', 31, 'v'], ['AML', 'Internal control clause (2) – verify clause no.', 14, 'x']] },
+          { a: 'co', t: 'Client onboarding documents', d: 'Before trading for a client, keep the full KYC in Schedule 12 (individual) or 13 (institution) and explain price-volatility and other risks. All money must move through banks. Keep each client’s money, securities and documents separate and settle them the same day or the next day. Charge commission only within Schedule 14 / the NEPSE rate.', refs: [['BR', 'Rules 29–32', 10, 'v']] },
+          { a: 'co', t: 'Rules you must follow from the first trade', d: 'Trade only listed or SEBON-allowed securities. Give no brokerage service to your own shareholders, CEO, staff or their families. A dealer gives client orders first priority and reports its own trades to SEBON within 7 working days after each quarter. A bank subsidiary may not trade its parent group’s securities.', refs: [['BR', 'Rule 26', 9, 'v'], ['BR', 'Rule 27(4)–(6)', 9, 'v'], ['BR', 'Rule 7(1) proviso', 3, 'v']] },
+          { a: 'co', t: 'Set up the recurring obligations', d: 'Keep 10% of profit in a reserve fund each year (not distributable as cash dividend). Use a SEBON-listed auditor. Send the quarterly report within 30 days of quarter-end and the audited annual report within 3 months of year-end. Report changes on time: new director or CEO 7 days, representative leaving 7 days, branch closing 3 days, MoA/AoA change before amending.', refs: [['BR', 'Rules 34क–37', 11, 'v'], ['BR', 'Rule 16(2)', 6, 'v']] },
+          { a: 'sebon', t: 'Renew the licence every fiscal year', d: 'Apply in the Schedule 8 format with the annual fee within 3 months after the fiscal year ends. Without renewal you may not trade after that date. The Act allows renewal for 3 more months with a 25% penalty; after that the licence is revoked. SEBON can hold renewal if Rule 35 reports are missing.', refs: [['BR', 'Rule 8', 4, 'v'], ['SA', 's.61(2)–(4)', 15, 'v']] },
+          { a: 'sebon', t: 'Optional: open branches', d: 'Branches need SEBON approval. Each branch needs at least 500 sq ft, a graduate head plus compliance and IT staff (at least 3), 2 computers with power backup, separate trading and display rooms, and CCTV/internet. Trades go through the head office.', refs: [['BR', 'Rule 40', 11, 'v'], ['BR', 'Schedule 7 (3)', 17, 'v'], ['BRD', 'Clause 3 onwards', 1, 'v']] },
+        ],
+      },
+    ],
+  },
+
+  // ===================================================================== 2. DP
+  {
+    id: 'dp',
+    title: 'Depository Participant (DP) – registration, CDSC membership and go-live',
+    short: 'Depository Participant (DP)',
+    summary: 'Register with SEBON as a depository member, then get CDSC membership, build and pass the infrastructure inspection, sign the CDSC–DP agreement, place the deposit and start opening BO accounts.',
+    facts: {
+      head: ['Item', 'Requirement'],
+      rows: [
+        ['Who can be a DP', 'Bank or financial institution, stock broker, registrar & transfer agent, custodian, or other entity SEBON allows'],
+        ['Net worth', 'At least Rs 10 lakh; not on the CIB blacklist'],
+        ['SEBON fees', 'Application Rs 5,000 · registration certificate Rs 50,000 · annual Rs 25,000'],
+        ['CDSC fees', 'Membership Rs 50,000 · renewal Rs 25,000'],
+        ['CDSC cash deposit', 'Rs 1,00,000 before starting (more if CDSC fixes; may be a bank guarantee)'],
+        ['Deposit limit', 'Market value of clients’ securities ≤ 500 × the DP’s net worth'],
+      ],
+      refs: [['CDR', 'Rule 20', 7, 'v'], ['CDR', 'Schedule 12', 19, 'v'], ['CDB', 'Bylaws 17–18', 5, 'v'], ['BR', 'Rule 27(1)(ग) – brokers may act as DP', 9, 'v']],
+    },
+    notes: [
+      'A limited or full service broker may do depository participant work under Rule 27(1)(ग) of the Broker Regulation, but it still needs a separate SEBON registration and CDSC membership.',
+      'If the DP does not start operating within 3 months of SEBON registration, SEBON may cancel the registration (CDS Regulation Rule 21(6)).',
+    ],
+    phases: [
+      {
+        name: 'A. Eligibility and SEBON registration', steps: [
+          { a: 'co', t: 'Check eligibility', d: 'You must be an eligible entity (a stock broker qualifies), with net worth of at least Rs 10 lakh, and not on the CIB blacklist.', refs: [['CDR', 'Rule 20', 7, 'v']] },
+          { a: 'co', t: 'Board decision and plan', d: 'The board decides to become a DP. Prepare the infrastructure plan (DP system, hardware, connectivity) and the manpower plan – both go into the SEBON file.', refs: [['CDR', 'Rule 21(2)(घ)–(ङ)', 7, 'v']] },
+          { a: 'sebon', t: 'Apply to SEBON for registration', d: 'Application in the Schedule 9 format with the Rs 5,000 application fee, MoA/AoA, company registration certificate, last audited financial statements (or management-certified interim statements for a new company), the infrastructure plan and the manpower plan.', refs: [['CDR', 'Rule 21(1)–(2)', 7, 'v'], ['CDR', 'Schedule 12', 19, 'v']] },
+          { k: 'decision', a: 'sebon', t: 'Is SEBON satisfied?', yes: 'SEBON asks for the Rs 50,000 registration fee and issues the certificate (Schedule 10)', no: 'Complete the gaps SEBON points out (SEBON may also exempt items (क)–(ङ))', refs: [['CDR', 'Rule 21(3)–(5)', 7, 'v']] },
+        ],
+      },
+      {
+        name: 'B. CDSC membership', steps: [
+          { a: 'cdsc', t: 'Apply to CDSC for DP membership', d: 'Application in the Schedule 4 format with Schedule 6 (directors and CEO), Schedule 7 details and documents, Schedule 8 (founders) and the SEBON registration certificate.', refs: [['CDB', 'Bylaw 10', 4, 'v']] },
+          { a: 'cdsc', t: 'CDSC checks the file and tells you to build infrastructure', d: 'CDSC may ask for more documents or explanations, then instructs you to prepare the infrastructure.', refs: [['CDB', 'Bylaw 11', 4, 'v']] },
+          { a: 'co', t: 'Prepare the infrastructure within 2 months', d: 'Prepare the DP infrastructure and tell CDSC. CDSC may extend by at most one month. If it is still not ready, CDSC cancels the application and informs SEBON. Technical specifications are set by CDSC (collect the current list).', refs: [['CDB', 'Bylaw 12', 4, 'v']] },
+          { a: 'cdsc', t: 'CDSC inspects within 15 days', d: 'CDSC inspects on site within 15 days of your notice.', refs: [['CDB', 'Bylaw 13(1)', 4, 'v']] },
+          { k: 'decision', a: 'cdsc', t: 'Is the infrastructure adequate?', yes: 'Go to agreement and membership', no: 'CDSC lists what to add and gives up to 30 days; report back when done', refs: [['CDB', 'Bylaw 13(2)–(3)', 4, 'v']] },
+          { a: 'cdsc', t: 'Sign the CDSC–DP agreement and pay the membership fee', d: 'Sign the agreement in the Schedule 9 format and pay the membership fee (Rs 50,000). CDSC issues the DP membership in the Schedule 10 format.', refs: [['CDB', 'Bylaw 14', 4, 'v'], ['CDR', 'Schedule 12 (2)', 19, 'v']] },
+          { a: 'cdsc', t: 'Place the cash deposit before starting', d: 'Deposit Rs 1 lakh in cash with CDSC (interest-free). Any extra amount CDSC fixes may be a bank guarantee.', refs: [['CDB', 'Bylaw 17', 5, 'v'], ['CDR', 'Rule 23', 8, 'v']] },
+        ],
+      },
+      {
+        name: 'C. Go-live and ongoing duties', steps: [
+          { a: 'client', t: 'Open BO accounts correctly', d: 'Open an account only after an agreement with the beneficial owner and identification (KYC) as SEBON/CDSC specify. Keep each BO’s securities separate. Demat or re-mat within 7 days of instruction. Transfer only on the BO’s written or electronic instruction. Send statements as CDSC prescribes. Give no investment advice.', refs: [['CDR', 'Rule 12', 4, 'v'], ['CDR', 'Rule 13', 5, 'v'], ['CDB', 'Bylaw 20', 5, 'v']] },
+          { a: 'co', t: 'Give the compliance officer real authority', d: 'Provide adequate freedom and powers to the compliance officer, and keep high standards of integrity with clients and intermediaries.', refs: [['CDR', 'Rule 12(छ)–(ज)', 4, 'v']] },
+          { a: 'cdsc', t: 'Collect fees and remit CDSC’s share monthly', d: 'Charge BO fees per Schedule 14 of the Bylaws. Pay CDSC its share within 15 days after each month-end. Late payment carries 10% a year and can lead to action after 6 months.', refs: [['CDB', 'Bylaw 16', 4, 'v']] },
+          { a: 'co', t: 'Watch the deposit limit and branches', d: 'The value of clients’ securities may not exceed 500 times your net worth; if it does, place a cash deposit with CDSC or move accounts. Branches or contact offices need CDSC approval.', refs: [['CDB', 'Bylaws 18–19', 5, 'v']] },
+          { a: 'sebon', t: 'Renew every year – SEBON and CDSC', d: 'SEBON registration: renew within one month after the fiscal year starts (Schedule 11 + Rs 25,000). Without it, no new accounts may be opened. CDSC membership: renew within 3 months after the fiscal year ends with Rs 25,000 (Schedule 11 of the Bylaws).', refs: [['CDR', 'Rule 22', 8, 'v'], ['CDB', 'Bylaw 15', 4, 'v']] },
+        ],
+      },
+    ],
+  },
+
+  // ===================================================================== 3. MARGIN
+  {
+    id: 'margin',
+    title: 'Margin trading facility – NEPSE licence and operation',
+    short: 'Margin trading',
+    summary: 'Meet the eligibility, adopt an internal margin procedure, apply to NEPSE, receive NEPSE’s letter of intent and NRB approval, get the NEPSE licence, arrange funding, set up the margin accounts, then run the daily margin, reporting and renewal cycle.',
+    facts: {
+      head: ['Item', 'Requirement'],
+      rows: [
+        ['Eligibility', 'Paid-up capital ≥ Rs 20 crore; CDSC clearing member; DP (or shareholder of a DP company, or parent company is a DP); SEBON licence and NEPSE membership'],
+        ['Eligible shares', '≥ 25 lakh public shares listed (excluding lock-in); net worth ≥ paid-up capital; net profit in 2 of the last 3 years; ≥ 2 years since IPO listing'],
+        ['Initial / maintenance margin', 'At least 30% initial; at least 20% maintenance; daily mark-to-market'],
+        ['Funding limit', 'Bank loans + unsecured loans from shareholders or directors ≤ 4.5 × net worth'],
+        ['Exposure limits', 'Total facility ≤ 5 × certified net worth; one client and family/related ≤ 10% of the total'],
+        ['Tenure', 'Up to 1 year, renewable'],
+      ],
+      refs: [['MTD', 'Clauses 3–4', 2, 'v'], ['MTD', 'Clause 6', 3, 'v'], ['MTD', 'Clauses 8–9', 4, 'v'], ['MTD', 'Clause 11', 6, 'v'], ['NMP', 'Clause 3(3)–(4)', 2, 'v']],
+    },
+    notes: [
+      'Under the NEPSE Work Procedure the licence for margin trading is issued by NEPSE (not SEBON), after NRB approval under s.76 of the Nepal Rastra Bank Act 2058. The NRB Act is not in our library; the step is cited from the NEPSE procedure.',
+      'Brokers that already had NEPSE consent under the old 2074 directive do not need fresh consent, but had to file proof of meeting the 2082 eligibility within one month (Directive clause 5(3)).',
+    ],
+    phases: [
+      {
+        name: 'A. Eligibility and internal set-up', steps: [
+          { a: 'co', t: 'Confirm eligibility', d: 'Paid-up capital at least Rs 20 crore, clearing membership, DP status (yourself, a DP company you hold shares in, or your parent company), SEBON licence and NEPSE membership. Margin trading is within a broker’s permitted work.', refs: [['MTD', 'Clause 4', 2, 'v'], ['NMP', 'Clause 3(3)–(4)', 2, 'v'], ['BR', 'Rule 27(1)(ग)', 9, 'v']] },
+          { a: 'co', t: 'Board approves an internal margin work procedure', d: 'It must cover at least: client identification and credit checks; margin-call method, timing and share sale; required documents; the client agreement format; settlement; how clients repay the loan; and the diversification policy.', refs: [['MTD', 'Clause 14', 7, 'v']] },
+          { a: 'co', t: 'Board decision to provide margin trading', d: 'Attach the board resolution to the NEPSE application.', refs: [['NMP', 'Clause 3(5)', 3, 'v']] },
+        ],
+      },
+      {
+        name: 'B. Licence', steps: [
+          { a: 'nepse', t: 'Apply to NEPSE', d: 'Apply in the Schedule 1 format of the NEPSE procedure, with financial statements certified by the auditor.', refs: [['MTD', 'Clause 5(1)', 2, 'v'], ['NMP', 'Clause 3(1)–(2)', 2, 'v']] },
+          { k: 'decision', a: 'nepse', t: 'Does NEPSE find you eligible?', yes: 'NEPSE gives a letter of intent', no: 'NEPSE refuses and gives the reasons', refs: [['NMP', 'Clauses 4(1)–(2), 5(2)', 3, 'v']] },
+          { a: 'nrb', t: 'NRB approval through NEPSE’s recommendation', d: 'NEPSE recommends the case to Nepal Rastra Bank for the work under NRB Act s.76. Submit the NRB approval letter to NEPSE.', refs: [['NMP', 'Clause 4(3)–(4)', 3, 'v']] },
+          { a: 'nepse', t: 'NEPSE issues the margin licence', d: 'NEPSE issues the licence in its Schedule 2 format and informs SEBON.', refs: [['NMP', 'Clause 5(1)', 3, 'v'], ['MTD', 'Clause 5(2)', 3, 'v']] },
+        ],
+      },
+      {
+        name: 'C. Funding and accounts', steps: [
+          { a: 'co', t: 'Arrange the funding within limits', d: 'Use own funds, bank or financial institution loans, or unsecured loans from shareholders or directors (following company law). Borrowings may not exceed 4.5 × net worth. Never use one client’s cash or shares to finance another client.', refs: [['MTD', 'Clause 8', 4, 'v'], ['NMP', 'Clause 14', 7, 'v']] },
+          { a: 'cdsc', t: 'Open the margin accounts and link them', d: 'For each client: a margin trading account and a margin trading demat account (a separate trading account is not needed if the normal one can carry margin). For the broker as clearing member: a margin trading clearing account at CDSC. Link the client’s margin demat account with both.', refs: [['MTD', 'Clause 10(2)–(4), (7)', 5, 'v']] },
+          { a: 'client', t: 'Onboard each client', d: 'Take the application and KYC, assess credit and risk, and sign the margin agreement. It must state at least initial margin, maintenance margin, margin-call method, fee or interest, shares to be bought, the power of attorney, documents and bond, and other terms. The power of attorney may be used only to sell and settle on default.', refs: [['MTD', 'Clause 13(1)–(2)', 7, 'v'], ['MTD', 'Clause 10(5)–(6)', 6, 'v'], ['NMP', 'Clause 10', 5, 'v']] },
+        ],
+      },
+      {
+        name: 'D. Daily operation, reporting and renewal', steps: [
+          { a: 'co', t: 'Lend only on eligible shares, within limits', d: 'Only shares on NEPSE’s yearly margin-eligible list. Total facility ≤ 5 × certified net worth; one client and family/related ≤ 10% of the total. Diversify.', refs: [['MTD', 'Clause 3', 2, 'v'], ['NMP', 'Clauses 8–9', 4, 'v'], ['MTD', 'Clause 9', 5, 'v']] },
+          { a: 'co', t: 'Collect margin and mark to market daily', d: 'Collect at least 30% initial margin and keep at least 20% maintenance margin. Value shares daily at market; a price rise does not allow extra facility. Keep separate records of margin shares, margin money and the client.', refs: [['MTD', 'Clause 6', 3, 'v'], ['NMP', 'Clauses 11–12', 5, 'v']] },
+          { k: 'decision', a: 'co', t: 'Is the client below maintenance margin?', yes: 'Make a margin call. The client must top up with cash or eligible shares before the next trading day. If still short by the 2nd trading day, sell enough shares. If margin falls to 15% or below, you may sell at once without consent. A/B/G class shares may be taken as collateral at 60% of market value.', no: 'Continue', refs: [['NMP', 'Clause 13(2)–(7)', 6, 'v'], ['MTD', 'Clause 7', 3, 'v']] },
+          { a: 'nepse', t: 'Report every day and every month', d: 'Send the Schedule 1 report of margin purchases to NEPSE the next day, and the monthly report to SEBON at month-end. After a forced sale, settle with the client and inform NEPSE.', refs: [['MTD', 'Clause 12(1)', 6, 'v'], ['MTD', 'Clause 7(4)', 4, 'v']] },
+          { a: 'sebon', t: 'Annual audit of margin accounts', d: 'Have the margin accounts audited every year and send them to SEBON and NEPSE within 3 months after the fiscal year ends.', refs: [['MTD', 'Clause 12(4)', 7, 'v']] },
+          { a: 'nepse', t: 'Renew the NEPSE margin licence every year', d: 'Apply within 3 months after the fiscal year ends. Without renewal the licence lapses automatically and no new licence is given for one year.', refs: [['NMP', 'Clause 6', 3, 'v']] },
+        ],
+      },
+    ],
+  },
+
+  // ===================================================================== 4. PMS
+  {
+    id: 'pms',
+    title: 'Portfolio Management Service (PMS) – SEBON approval and operation',
+    short: 'Portfolio management (PMS)',
+    summary: 'Only a full service broker may offer investment management, with SEBON approval. Upgrade to full service if needed, prepare the PMS framework and contract, get SEBON approval, appoint the compliance officer, then run client accounts under the Portfolio Management Directive.',
+    facts: {
+      head: ['Item', 'Requirement'],
+      rows: [
+        ['Who may offer PMS', 'A full service broker, with SEBON approval (investment management, investment advice, qualified institutional investor)'],
+        ['Capital', 'Full service broker paid-up capital Rs 60 crore'],
+        ['Services', 'Discretionary, non-discretionary, and buy/sell advisory'],
+        ['Minimum per client', 'Rs 3 lakh'],
+        ['Investment areas', 'Listed securities, publicly issued securities, money-market instruments, mutual fund units (others need SEBON approval)'],
+        ['Reports to SEBON', 'Annual within 3 months; half-yearly within 60 days; grievance status half-yearly'],
+      ],
+      refs: [['BR', 'Rule 27(2)', 9, 'v'], ['BR', 'Schedule 9', 18, 'v'], ['PMS', 'Clauses 4–5', 8, 'v'], ['PMS', 'Clause 11', 11, 'v'], ['PMS', 'Clause 18', 13, 'v'], ['PMS', 'Clause 25', 15, 'v']],
+    },
+    notes: [
+      'The Broker Regulation does not prescribe a separate PMS application form for brokers. The application goes to SEBON under Rule 27(2) and Securities Act s.57, and SEBON may impose conditions (s.59). Get SEBON’s current checklist before filing.',
+      'Securities Act s.58(3): a licence for securities business other than brokerage and investment advice is issued only to a public limited company or body corporate. Investment management falls under s.63(1)(घ). Confirm with SEBON whether your company form satisfies this before applying.',
+      'The Portfolio Management Directive 2067 is cited from SEBON’s official Compilation 2080 (page numbers are PDF pages of that compilation).',
+    ],
+    phases: [
+      {
+        name: 'A. Pre-conditions', steps: [
+          { a: 'co', t: 'Be (or become) a full service broker', d: 'Only a full service broker may do investment management. A limited service broker must first raise paid-up capital to Rs 60 crore and obtain full service permission from SEBON (the process is not written in the Regulation – verify with SEBON).', refs: [['BR', 'Rule 27(1)(ख), 27(2)', 9, 'v'], ['BR', 'Schedule 9', 18, 'v'], ['BR', 'Schedule 2 (fees)', 13, 'x']] },
+          { a: 'co', t: 'Check the company form', d: 'Investment management is a securities business (s.63(1)(घ)). Licences other than brokerage and advice are issued only to public companies or bodies corporate (s.58(3)).', refs: [['SA', 's.63(1)(घ)', 15, 'v'], ['SA', 's.58(3)', 14, 'v']] },
+          { a: 'co', t: 'Board approves the PMS framework', d: 'Decide the services: discretionary (full authority, which must be clearly given in the contract), non-discretionary (client’s orders only) and advisory. Approve the investment policy, the conflict-of-interest policy, segregation and record-keeping, and the fee structure.', refs: [['PMS', 'Clause 11', 11, 'v'], ['PMS', 'Clause 2(ज)–(झ)', 7, 'v']] },
+          { a: 'co', t: 'Draft the client contract and account forms', d: 'Client application: Schedule 1 (individual) or Schedule 2 (institution). The contract must contain at least the 26 items of Schedule 3: amount and type of service, custody, term, investment areas and limits, fees, conflicts, confidentiality, risk borne by the client, no return warranty, reports, rights and bonus, disputes and arbitration, governing law, AML declaration, early termination and withdrawal, and so on.', refs: [['PMS', 'Clause 10(1), (3)', 10, 'v'], ['PMS', 'Schedules 1–2', 16, 'v'], ['PMS', 'Schedule 3', 17, 'v']] },
+        ],
+      },
+      {
+        name: 'B. SEBON approval', steps: [
+          { a: 'sebon', t: 'Apply to SEBON for investment management approval', d: 'Apply with the board decision, the PMS framework, staff and systems, and the draft contract. SEBON may impose conditions.', refs: [['BR', 'Rule 27(2)', 9, 'v'], ['SA', 's.57', 14, 'v'], ['SA', 's.59', 14, 'v']] },
+          { a: 'sebon', t: 'Notify SEBON of the contract format before use', d: 'The contract format may be used only after informing SEBON. SEBON may require changes or additions.', refs: [['PMS', 'Clause 10(4)', 10, 'v']] },
+          { k: 'decision', a: 'sebon', t: 'Does SEBON approve?', yes: 'Comply with any conditions and go to the start-up steps', no: 'Address SEBON’s points and re-apply', refs: [['SA', 's.59–60', 14, 'v']] },
+          { a: 'co', t: 'Appoint a PMS compliance officer before starting', d: 'This must be done before investment management starts. The officer reports any non-compliance to the board and to SEBON.', refs: [['PMS', 'Clause 26', 15, 'v']] },
+        ],
+      },
+      {
+        name: 'C. Operating the service', steps: [
+          { a: 'client', t: 'Open each client account', d: 'Disclose the company and the investment risks fully, and take the client’s signed declaration that they received the disclosure. Sign the contract before opening the account. Each client must invest at least Rs 3 lakh.', refs: [['PMS', 'Clause 9', 10, 'v'], ['PMS', 'Clause 10(5)', 10, 'v'], ['PMS', 'Clause 5', 9, 'v']] },
+          { a: 'co', t: 'Invest only as the contract allows', d: 'Invest only in listed securities, publicly issued securities, money-market instruments or mutual fund units; other areas need SEBON approval. Stay within client limits. Trade separately for each client at competitive prices. Do not borrow on the client’s behalf or hold client securities in your own name. Do not pledge client securities without written consent.', refs: [['PMS', 'Clause 4', 8, 'v'], ['PMS', 'Clause 8', 9, 'v']] },
+          { a: 'co', t: 'Manage conflicts and conduct', d: 'Disclose conflicts in writing. Do not buy your own or related entities’ securities for a client without the client’s written order, or securities you underwrote within 3 months. Guarantee no return beyond your net worth. Take no benefit other than the contract fee. Keep each client’s money and securities separate. Directors and the CEO need SEBON’s prior approval for their own trades.', refs: [['PMS', 'Clauses 6–7', 9, 'v'], ['PMS', 'Clause 12', 11, 'v'], ['PMS', 'Clauses 14–15', 12, 'v'], ['PMS', 'Clause 16', 13, 'v']] },
+          { a: 'client', t: 'Report to clients at least every 6 months', d: 'Show portfolio composition, holdings and values, average cost, trades with dates, income (interest, dividend, bonus, rights), costs and risks. Answer reasonable requests at any time. On closure, give the full statement and settle.', refs: [['PMS', 'Clause 20', 13, 'v']] },
+          { a: 'sebon', t: 'Records and SEBON reporting', d: 'Keep client-wise records for at least 5 years, and keep your accounts separate from clients’. Send audited annual financials within 3 months of year-end and half-yearly statements within 60 days. Report grievances and their resolution half-yearly. Give SEBON the client list and amounts when asked, and report changes to the details filed for approval.', refs: [['PMS', 'Clause 17', 13, 'v'], ['PMS', 'Clause 18', 13, 'v'], ['PMS', 'Clause 25', 15, 'v'], ['PMS', 'Clause 21', 14, 'v']] },
+        ],
+      },
+    ],
+  },
+];

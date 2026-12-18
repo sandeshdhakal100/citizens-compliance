@@ -278,3 +278,58 @@ label { display: block; font-size: 12.5px; color: var(--text-2); margin-bottom: 
 .notice.amber { --nc: var(--amber); } .notice.green { --nc: var(--green); } .notice.red { --nc: var(--red); } .notice.blue { --nc: var(--blue); }
 .btn.danger-solid { background: linear-gradient(180deg, #d9463e, #b9312a); border-color: #b9312a; color: #fff; }
 .btn.danger-solid:hover { filter: brightness(1.05); }
+
+/* ------------------------------------------------------------------ Licensing procedures + flowcharts */
+.proc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.proc-card { display: block; color: inherit; text-decoration: none; position: relative; transition: border-color .15s, box-shadow .15s; }
+.proc-card:hover { border-color: var(--accent); box-shadow: var(--shadow-lg); text-decoration: none; }
+.proc-card:hover * { text-decoration: none; }
+.proc-card h2 { margin: 6px 0 8px; font-size: 17px; }
+.proc-no { width: 30px; height: 30px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-weight: 700; }
+.proc-notes { display: grid; gap: 8px; } .proc-notes .cite { display: flex; gap: 8px; align-items: flex-start; } .proc-notes svg { flex: none; margin-top: 1px; }
+table.facts td.t { font-weight: 600; white-space: nowrap; }
+.pref { white-space: normal; }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.tab { border: 1px solid var(--border); background: var(--surface); color: var(--text-2); padding: 8px 14px; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.tab.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.mt-s { margin-top: 6px; }
+.proc-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.proc-step { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 14px; background: var(--surface-2); break-inside: avoid; }
+.ps-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ps-no { width: 26px; height: 26px; border-radius: 50%; background: var(--brand-3); color: #fff; display: grid; place-items: center; font-size: 12px; font-weight: 700; flex: none; }
+.ps-body { margin: 8px 0 0 34px; color: var(--text-2); line-height: 1.55; }
+.ps-refs { margin: 8px 0 0 34px; padding-left: 16px; color: var(--muted); } .ps-refs li { margin: 2px 0; }
+.flow-legend { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+/* flowchart */
+.fc { display: flex; flex-direction: column; align-items: center; padding: 6px 0 10px; }
+.fc-row { display: flex; align-items: center; justify-content: center; gap: 14px; width: 100%; max-width: 860px; }
+.fc-term { padding: 9px 26px; border-radius: 999px; background: var(--brand-3); color: #fff; font-weight: 700; font-size: 13px; }
+.fc-arrow { width: 2px; height: 22px; background: var(--border-strong); position: relative; flex: none; }
+.fc-arrow::after { content: ''; position: absolute; left: -5px; bottom: -2px; border: 6px solid transparent; border-top: 8px solid var(--border-strong); border-bottom: 0; }
+.fc-phase { width: 100%; max-width: 900px; border: 1px dashed var(--border-strong); border-radius: 14px; padding: 30px 12px 14px; position: relative; display: flex; flex-direction: column; align-items: center; }
+.fc-phase-name { position: absolute; top: -11px; left: 16px; background: var(--surface); padding: 0 8px; font-size: 12px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .04em; }
+.fc-box { width: min(420px, 100%); text-align: left; border: 1.5px solid; border-radius: 10px; padding: 9px 12px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; flex-direction: column; gap: 2px; color: var(--text); background: var(--surface); }
+.fc-who { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; opacity: .8; }
+.fc-box:hover, .fc-dec:hover { box-shadow: 0 0 0 3px var(--accent-ring); }
+.fc-dec { width: 230px; height: 130px; border: 0; background: none; cursor: pointer; position: relative; font: inherit; font-size: 12.5px; font-weight: 700; color: var(--text); flex: none; display: grid; place-items: center; padding: 0 34px; text-align: center; }
+.fc-dec::before { content: ''; position: absolute; inset: 0; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); background: var(--dec-bg, var(--grey-soft)); z-index: 0; }
+.fc-dec span { position: relative; z-index: 1; }
+.fc-no { flex: 1; max-width: 300px; font-size: 12px; color: var(--text-2); border-left: 2px solid var(--red); padding: 4px 0 4px 10px; }
+.fc-yes { font-size: 12px; color: var(--text-2); max-width: 420px; text-align: center; margin-top: 6px; }
+.fc-teal { border-color: var(--accent); background: var(--accent-soft); --dec-bg: var(--accent-soft); }
+.fc-blue { border-color: var(--blue); background: var(--blue-soft); --dec-bg: var(--blue-soft); }
+.fc-amber { border-color: var(--amber); background: var(--amber-soft); --dec-bg: var(--amber-soft); }
+.fc-green { border-color: var(--green); background: var(--green-soft); --dec-bg: var(--green-soft); }
+.fc-red { border-color: var(--red); background: var(--red-soft); --dec-bg: var(--red-soft); }
+.fc-grey { border-color: var(--border-strong); background: var(--grey-soft); --dec-bg: var(--grey-soft); }
+.fc-dec.fc-teal, .fc-dec.fc-blue, .fc-dec.fc-amber, .fc-dec.fc-green, .fc-dec.fc-red, .fc-dec.fc-grey { background: none; }
+@media (max-width: 640px) { .fc-row { flex-direction: column; gap: 6px; } .fc-no { max-width: none; } }
+@media print {
+  .tabs { display: none; } #v-flow, #v-steps { display: block !important; }
+  .fc, .proc-step, .fc-phase { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .fc-phase { break-inside: avoid; } .proc-step { break-inside: avoid; }
+  #v-steps { break-before: page; }
+}
+.fc-row.fc-decrow { display: grid; grid-template-columns: 1fr 230px 1fr; gap: 14px; }
+.fc-decrow .fc-no { justify-self: start; }
+@media (max-width: 640px) { .fc-row.fc-decrow { grid-template-columns: 1fr; justify-items: center; } .fc-decrow > div:first-child { display: none; } }
