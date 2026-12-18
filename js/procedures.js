@@ -1,7 +1,7 @@
 // Licensing work procedures + flowcharts (Broker/Dealer licence, DP, Margin trading, PMS).
-import * as api from './api.js?v=20261218182503';
-import { esc, badge, icon, $, $$ } from './ui.js?v=20261218182503';
-import { PROCEDURES, SRC, ACTORS } from './procedures-data.js?v=20261218182503';
+import * as api from './api.js?v=20261218183102';
+import { esc, badge, icon, $, $$ } from './ui.js?v=20261218183102';
+import { PROCEDURES, SRC, ACTORS } from './procedures-data.js?v=20261218183102';
 
 const head = (title, sub, actions = '') => `<div class="pagehead"><div><h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}</div><div class="actions">${actions}</div></div>`;
 let URLS = null;

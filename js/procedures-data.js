@@ -22,6 +22,7 @@ export const SRC = {
   AML: ['SEBON AML-CFT Directive 2083 - NP', 'SEBON AML/CFT Directive 2083'],
   BRD: ['Stock Broker Branch Office Directive 2079 - NP', 'Stock Broker Branch Office Directive 2079'],
   ITP: ['Circular 2083-08 - SEBON IT Policy 2083 implemented', 'SEBON circular 2083-08-03 (IT Policy 2083)'],
+  MAD: ['Securities Business Merger and Acquisition Directive 2081 - NP', 'SEBON Securities Business Merger/Acquisition Directive 2081'],
 };
 
 // Who acts in a step (drives the colour in the flowchart)
@@ -386,7 +387,7 @@ export const PROCEDURES = [
         ['Duplicate licence (torn, damaged, lost)', 'SEBON (approval, Sch 2 fee Rs 25,000)', '—', 'BR Rule 8क'],
         ['Upgrade to full service / investment management, advice, QII', 'SEBON (permission)', '—', 'BR Rule 27(1)–(2)'],
         ['Share sale or transfer by a shareholder', 'SEBON (recording)', 'SEBON 15 days; complete within 1 month; documents 7 working days after', 'BR Rule 12'],
-        ['Merger or acquisition', 'SEBON (approval)', 'At least 6 months before the capital deadline if used to meet capital', 'BR Rules 7क, 10(1क)'],
+        ['Merger or acquisition', 'SEBON (in-principle consent, then final approval)', 'SEBON 15 working days at each stage; finish within 6 months of the preliminary agreement', 'BR Rule 7क; Merger Directive 2081 cl. 4–12'],
         ['Branch office', 'SEBON (approval)', 'Open within 3 months', 'Branch Directive 2079'],
         ['Contact office', 'SEBON (written approval – no rule); CDSC for DP', '—', 'BR Rule 37(1)(क); CDS Bylaw 19'],
         ['Authorised representative', 'SEBON (registration)', 'Before trading; leaving – 7 days', 'Act s.65, s.70; BR Rules 21, 37(1)(ख)'],
@@ -400,7 +401,7 @@ export const PROCEDURES = [
       refs: [['BR', 'Rules 7क–8क', 3, 'v'], ['BR', 'Rule 12', 5, 'v'], ['BR', 'Rules 36–37', 11, 'v'], ['SA', 's.67, s.70', 16, 'v'], ['STB', 'Bylaw 22', 6, 'v'], ['CDB', 'Bylaw 29(7)', 12, 'v']],
     },
     notes: [
-      'SEBON has issued a separate “Securities Business Merger / Acquisition Directive 2081” (SEBON registration no. 74/082). It is not in our Law library – download it from sebon.gov.np (Guidelines) before any merger or acquisition work.',
+      'Merger and acquisition between brokers or dealers follow SEBON’s Securities Business Merger/Acquisition Directive 2081 (registration no. 74/082), now in the Law library. The full steps are in phase C below.',
       'Broker Rule 12 (share transfer) does not apply to securities that have been publicly issued (Rule 12(9)) – a listed broker’s shares move through the market instead.',
       'Licence, DP, margin, PMS and branch approvals have their own detailed procedures on this page.',
     ],
@@ -419,14 +420,27 @@ export const PROCEDURES = [
           { a: 'sebon', t: 'Share transfer: apply through the company', d: 'Apply to SEBON through the broker company, with the buyer’s Schedule 3 and Schedule 16 details and a fee of 0.25% of the sale price. The price may not be below net worth.', refs: [['BR', 'Rule 12(3)–(5)', 5, 'v']] },
           { k: 'decision', a: 'sebon', t: 'Does SEBON record the transfer?', yes: 'SEBON informs within 15 days. Complete the sale within 1 month, settle through the banking system and file the documents within 7 working days', no: 'Provide the extra details SEBON asks for', refs: [['BR', 'Rule 12(6)–(7क)', 5, 'v']] },
           { a: 'sebon', t: 'Dealer shares: notify 15 days before', d: 'For a dealer, submit the buyer’s qualification details (Schedule 3 for a person, Schedule 5 for a company) at least 15 days before the sale.', refs: [['BR', 'Rule 12(8)', 6, 'v']] },
-          { a: 'sebon', t: 'Merger or acquisition', d: 'A broker may acquire, or merge with, another broker only with SEBON approval. Assets and liabilities pass automatically. If parent companies merge, their brokers must merge too. Follow SEBON’s Merger/Acquisition Directive 2081 (not in our library).', refs: [['BR', 'Rule 7क', 3, 'v'], ['BR', 'Rule 10(1क)', 4, 'v']] },
+          { a: 'sebon', t: 'Merger or acquisition', d: 'Needs SEBON approval in two stages under the Merger/Acquisition Directive 2081 – see phase C. Assets and liabilities pass automatically; if parent companies merge, their brokers must merge too.', refs: [['BR', 'Rule 7क', 3, 'v'], ['MAD', 'Clause 3', 2, 'v']] },
           { a: 'sebon', t: 'MoA / AoA amendment', d: 'Inform SEBON of the proposed amendment before amending.', refs: [['BR', 'Rule 37(1)(ग)', 11, 'v']] },
           { a: 'sebon', t: 'New director or CEO', d: 'Appoint only qualified persons. Inform SEBON within 7 days with Schedule 3 details. If someone stops meeting the qualifications, replace them within 30 days.', refs: [['BR', 'Rule 16', 6, 'v'], ['BR', 'Rule 19', 7, 'v']] },
           { a: 'co', t: 'Auditor', d: 'Appoint the auditor only from SEBON’s listed auditors.', refs: [['BR', 'Rule 36', 11, 'v']] },
         ],
       },
       {
-        name: 'C. Trading and settlement – NEPSE and CDSC', steps: [
+        name: 'C. Merger or acquisition – Directive 2081', steps: [
+          { a: 'co', t: 'Board and general meeting decide; sign a preliminary agreement', d: 'Both companies’ boards and general meetings decide; sign the preliminary agreement; form a merger committee and authorise an officer. Only licensed brokers/dealers may merge with or acquire each other.', refs: [['MAD', 'Clauses 3, 4(2)(क)–(ख), (च)', 2, 'v'], ['BR', 'Rule 7क(1)', 3, 'v']] },
+          { a: 'sebon', t: 'Joint application for in-principle consent (Schedule 1)', d: 'Attach: board and general-meeting decisions, preliminary agreement, time-bound action plan, last audited financial statements, staff management plan, authorised officer and merger committee, and the company-law basis for the merger.', refs: [['MAD', 'Clause 4', 2, 'v'], ['MAD', 'Schedule 1', 7, 'v']] },
+          { k: 'decision', a: 'sebon', t: 'In-principle consent?', yes: 'SEBON gives consent with conditions within 15 working days', no: 'SEBON gives reasons within 7 working days of its decision', refs: [['MAD', 'Clauses 5–6', 2, 'v']] },
+          { a: 'co', t: 'Independent due-diligence valuation and swap ratio', d: 'An independent valuer with no conflict of interest values assets, liabilities and business: adjusted net worth 75%, discounted cash flow 15%, another International Valuation Standards method 10%. The swap ratio may be set within ±10% of that value and must be approved by each board.', refs: [['MAD', 'Clause 7', 3, 'v']] },
+          { a: 'co', t: 'Final agreement and general-meeting approval', d: 'The final agreement states: name and address after merger; valuation method; process, time and cost; capital, control, ownership and the first board; staff numbers, levels and benefits; stakeholder grievance handling; a declaration of legal compliance. The general meetings approve it with the swap ratio.', refs: [['MAD', 'Clause 8', 3, 'v']] },
+          { a: 'sebon', t: 'Joint application for final approval within 15 working days (Schedule 2)', d: 'Apply within 15 working days of the general-meeting decision. Attach: general-meeting decision, latest MoA/AoA, valuation report, swap-ratio details, final agreement, last audited annual report, staff after merger, infrastructure, OCR shareholder and director records, branch-adjustment plan under the Branch Office Directive, and the TMS, clearing and DP integration plan.', refs: [['MAD', 'Clause 9(1)–(2)', 4, 'v'], ['MAD', 'Schedule 2', 8, 'v']] },
+          { k: 'decision', a: 'sebon', t: 'Final approval?', yes: 'SEBON approves within 15 working days and issues the licence in the merged company’s name', no: 'Provide the extra details or documents SEBON asks for', refs: [['MAD', 'Clause 9(3)–(5)', 4, 'v']] },
+          { a: 'nepse', t: 'Start integrated trading', d: 'After company-law approval for integrated business, fix the date and inform SEBON, NEPSE and CDSC. Before the start: clear the merging broker’s pool account; NEPSE sets TMS so trades go only through the merged broker; CDSC opens BO accounts only through it and moves existing accounts to it. If trading must be halted for the merger, apply to SEBON at least 3 working days ahead.', refs: [['MAD', 'Clause 10', 5, 'v'], ['MAD', 'Clause 13', 6, 'v']] },
+          { a: 'sebon', t: 'File details within 3 days; finish within 6 months', d: 'Within 3 days of integrated trading, file the updated name, address and contacts; shareholder and director records; authorised representative; staff and infrastructure; and TMS, clearing and DP integration. The whole merger must be completed within 6 months of the preliminary agreement. The merging broker’s head office may continue as a branch; outside Kathmandu Valley, branches in the same local level must be combined into one.', refs: [['MAD', 'Clauses 11–12', 5, 'v'], ['MAD', 'Clause 14', 6, 'v']] },
+        ],
+      },
+      {
+        name: 'D. Trading and settlement – NEPSE and CDSC', steps: [
           { a: 'nepse', t: 'Trading software and terminals', d: 'Use only software and terminals NEPSE has approved – using others is a ground for suspension. For your own or a new system, follow the TMS approval steps (application, IT inspection, audit, test connection).', refs: [['STB', 'Bylaw 22(1)(ज)', 6, 'v'], ['TMS', 'Clauses 3–10', 2, 'v']] },
           { a: 'nepse', t: 'Branch staff and online access', d: 'You may give TMS access to staff, the authorised representative or a branch’s responsible person; and, where online trading is arranged, to investors for entering orders. You remain responsible.', refs: [['STB', 'Bylaw 6(2)–(4)', 2, 'v']] },
           { a: 'nepse', t: 'Trade outside the system', d: 'A trade done outside the trading system with NEPSE approval is entered through a separate session for record.', refs: [['STB', 'Bylaw 11(9)', 4, 'v']] },
@@ -435,7 +449,7 @@ export const PROCEDURES = [
         ],
       },
       {
-        name: 'D. Notices SEBON must get (not approvals, but mandatory)', steps: [
+        name: 'E. Notices SEBON must get (not approvals, but mandatory)', steps: [
           { a: 'sebon', t: 'Immediately', d: 'Change of office address, phone, fax or email; legal action started against a founder, director or CEO; the company, a founder, director or CEO placed on the CIB blacklist; a decision to leave the securities business; inability to keep the minimum capital and financial resources.', refs: [['BR', 'Rule 37(2)', 11, 'v'], ['SA', 's.67(2)', 16, 'v']] },
           { a: 'sebon', t: 'Within 3 days', d: 'Closing a branch or contact office.', refs: [['BR', 'Rule 37(1)(क)', 11, 'v']] },
           { a: 'sebon', t: 'Within 7 days', d: 'New director or CEO (with Schedule 3); a representative leaving; stopping the licensed business; any change in the details in SEBON’s licence register (name, address, conditions, representative, managers, place of records, directors, company secretary, shareholders).', refs: [['BR', 'Rule 16(2)', 6, 'v'], ['BR', 'Rule 37(1)(ख)', 11, 'v'], ['SA', 's.68(2), s.70', 16, 'v']] },
