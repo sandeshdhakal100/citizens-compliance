@@ -273,4 +273,66 @@ export const PROCEDURES = [
       },
     ],
   },
+  // ===================================================================== 5. BRANCH OFFICE
+  {
+    id: 'branch',
+    title: 'Branch office – SEBON approval, set-up and start of operation',
+    short: 'Branch office',
+    summary: 'Check the capital, net worth and location rules, prepare the branch work procedure and feasibility study, get SEBON approval, build the Schedule 3 infrastructure and train staff within 3 months, notify SEBON 7 days before opening, then give TMS access and (for DP services) take CDSC approval.',
+    facts: {
+      head: ['Item', 'Requirement'],
+      rows: [
+        ['Approval', 'SEBON approval needed for every branch; one branch per application'],
+        ['Paid-up capital', 'Rs 1.5 crore for each branch'],
+        ['Net worth', 'More than paid-up capital, certified by a chartered accountant (ICAN member)'],
+        ['Location', 'Not in the district of the head office; only after at least 3 branches outside Kathmandu Valley can a branch be opened inside the Valley; extra branches allowed in remote districts named by the Government'],
+        ['Minimum office', '500 sq ft; separate trading and display rooms'],
+        ['Minimum staff', 'At least 3: branch head (graduate in commerce, economics, management or law, or CA), compliance officer and IT'],
+        ['Equipment', 'At least 2 computers with power backup; dedicated internet (leased line) for trading computers; phone, fax, email, internet, CCTV; furniture'],
+        ['Time limits', 'Open within 3 months of approval; tell SEBON at least 7 days before starting'],
+      ],
+      refs: [['BRD', 'Clause 3', 1, 'v'], ['BRD', 'Branch-number clause (cl. 4)', 2, 'x'], ['BRD', 'Net-worth clause (cl. 5)', 2, 'x'], ['BRD', 'Schedule 3', 7, 'v'], ['BR', 'Rule 40', 11, 'v'], ['BR', 'Schedule 7 (3)', 17, 'v']],
+    },
+    notes: [
+      'The clause numbers 4, 5, 6, 7 and 9 of the Branch Office Directive are not printed clearly in our copy. The text is clear; the numbers are inferred from the order (Schedule 4 refers to clause 8 for closing, which confirms the sequence). Check the number before quoting it in a letter.',
+      'The number of working days SEBON takes to approve (clause 3(3)) is not legible in our copy – verify with the official directive.',
+      'The head office stays responsible for every branch trade, the trading system, clearing and settlement and compliance. All branch trades go through the head office.',
+      'A bar applies: if the broker, a director or the CEO has been punished under Securities Act s.101(1)–(3) or under anti-money-laundering law, no branch may be opened for one year from the punishment. If an approval is cancelled because the branch was not opened, no new application for one year.',
+    ],
+    phases: [
+      {
+        name: 'A. Eligibility and preparation', steps: [
+          { a: 'co', t: 'Check the bars on opening a branch', d: 'No punishment of the company, a director or the CEO under Securities Act s.101(1)–(3) or AML law within the last year, and no branch approval cancelled within the last year for failing to open.', refs: [['BRD', 'Bar clause (cl. 7)', 3, 'x']] },
+          { a: 'co', t: 'Check capital and net worth', d: 'Paid-up capital must cover Rs 1.5 crore for each branch (existing + proposed). Net worth must be more than paid-up capital; get it certified by a chartered accountant who is an ICAN member.', refs: [['BRD', 'Branch-number clause (cl. 4(1))', 2, 'x'], ['BRD', 'Net-worth clause (cl. 5)', 2, 'x']] },
+          { a: 'co', t: 'Choose a location that is allowed', d: 'Not in the head-office district. Inside Kathmandu Valley only after at least 3 branches outside the Valley. Remote districts named by the Government may get extra branches.', refs: [['BRD', 'Branch-number clause (cl. 4(2)–(4))', 2, 'x']] },
+          { a: 'co', t: 'Prepare the branch work procedure and feasibility study', d: 'Before setting up a branch, prepare a procedure for running and managing branch offices and submit it to SEBON. Also prepare a feasibility study for the proposed location.', refs: [['BR', 'Rule 40(3)', 12, 'v'], ['BRD', 'Schedule 2', 6, 'v']] },
+          { a: 'co', t: 'Board decision to open the branch', d: 'The board decides to open the branch at the named place.', refs: [['BRD', 'Schedule 2', 6, 'v']] },
+        ],
+      },
+      {
+        name: 'B. SEBON approval', steps: [
+          { a: 'sebon', t: 'Apply to SEBON (one branch per application)', d: 'Application in the Schedule 1 format signed by the CEO, with the Schedule 2 documents: details of existing branches (number, places, approval dates), the branch operation and management procedure, the feasibility study, proof of net worth and paid-up capital, and the board decision.', refs: [['BRD', 'Clause 3(1)–(2)', 1, 'v'], ['BRD', 'Schedules 1–2', 5, 'v'], ['BR', 'Rule 40(1)', 11, 'v']] },
+          { k: 'decision', a: 'sebon', t: 'Does SEBON approve?', yes: 'SEBON approves within the set number of working days after receiving complete documents and tells you to prepare the Schedule 3 infrastructure', no: 'Complete the missing details or documents SEBON asks for', refs: [['BRD', 'Clause 3(3)', 1, 'x']] },
+        ],
+      },
+      {
+        name: 'C. Set up within 3 months', steps: [
+          { a: 'co', t: 'Build the Schedule 3 infrastructure', d: 'At least 500 sq ft; branch head (graduate in commerce, economics, management or law, or CA), compliance officer and IT, at least 3 staff; trades routed through the head office; at least 2 computers with power backup; dedicated internet (leased line) on trading computers; separate trading and display rooms; phone, fax, email, internet and CCTV; furniture and office supplies.', refs: [['BRD', 'Schedule 3', 7, 'v'], ['BR', 'Schedule 7 (3)', 17, 'v']] },
+          { a: 'co', t: 'Train the branch staff at head office', d: 'Before posting, train branch staff on client management, trading, the trading system, clearing and settlement, risk management, securities-market law and the roles of market institutions. Tell SEBON within 7 days after the training ends.', refs: [['BRD', 'Training clause (cl. 6)', 2, 'x']] },
+          { a: 'co', t: 'Apply the AML risk rating to the branch', d: 'Include the branch in the geographic-zone risk assessment (high, medium or low risk branch) and apply KYC to every branch client in the same format as head office.', refs: [['AML', 'Risk assessment format – geographic zone', 41, 'x']] },
+          { a: 'sebon', t: 'Tell SEBON at least 7 days before opening', d: 'The branch must open and start within 3 months of approval. Inform SEBON at least 7 days before operation starts.', refs: [['BRD', 'Clause 3(4)–(5)', 1, 'v']] },
+          { k: 'decision', a: 'sebon', t: 'SEBON inspection (optional): infrastructure ready?', yes: 'Start operation', no: 'SEBON gives at most 15 days to complete it. If still not done, SEBON may cancel the approval (and no new application for one year)', refs: [['BRD', 'Clause 3(6)–(8)', 2, 'v']] },
+        ],
+      },
+      {
+        name: 'D. Start operation and ongoing duties', steps: [
+          { a: 'nepse', t: 'Give TMS access to the branch', d: 'The broker may give access to the trading system to the responsible person of a branch office. The broker remains responsible for those trades.', refs: [['STB', 'Bylaw 6(2), 6(4)', 2, 'v']] },
+          { a: 'cdsc', t: 'For DP services at the branch, take CDSC approval', d: 'A depository participant may open a branch only with CDSC approval; CDSC informs SEBON.', refs: [['CDB', 'Bylaw 19', 5, 'v']] },
+          { a: 'co', t: 'Head office stays responsible', d: 'Head office is accountable for branch trades, the trading system, clearing and settlement and compliance. Keep records of branch trades at both the branch and the head office.', refs: [['BRD', 'Head-office clause (cl. 9)', 3, 'x']] },
+          { a: 'co', t: 'Moving a branch', d: 'A branch may move only inside the same district for which it was approved, keeping the same infrastructure, after informing SEBON.', refs: [['BRD', 'Clause 3(9)', 2, 'v']] },
+          { a: 'sebon', t: 'Closing a branch', d: 'Apply in the Schedule 4 format with the board decision and reasons. SEBON approves within 15 days if the reason is reasonable. Client service and trades then move to head office. Report the closure to SEBON within 3 days.', refs: [['BRD', 'Clause 8', 3, 'v'], ['BRD', 'Schedule 4', 8, 'v'], ['BR', 'Rule 37(1)(क)', 11, 'v']] },
+        ],
+      },
+    ],
+  },
 ];
