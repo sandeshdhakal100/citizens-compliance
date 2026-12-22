@@ -1,22 +1,23 @@
-import * as api from './api.js?v=20261218183102';
-import { esc, toast, icon, $, modal } from './ui.js?v=20261218183102';
-import { adToBSText, todayAD } from './bs.js?v=20261218183102';
-import * as P from './pages.js?v=20261218183102';
-import * as A from './admin.js?v=20261218183102';
-import { evidenceRegister } from './evidence.js?v=20261218183102';
-import { dailyChecklist, dailyOpenCount } from './daily.js?v=20261218183102';
-import { proceduresIndex, procedureDetail } from './procedures.js?v=20261218183102';
+import * as api from './api.js?v=20261222103543';
+import { esc, toast, icon, $, modal } from './ui.js?v=20261222103543';
+import { adToBSText, todayAD } from './bs.js?v=20261222103543';
+import * as P from './pages.js?v=20261222103543';
+import * as A from './admin.js?v=20261222103543';
+import { evidenceRegister } from './evidence.js?v=20261222103543';
+import { dailyChecklist, dailyOpenCount } from './daily.js?v=20261222103543';
+import { proceduresIndex, procedureDetail, ipoIndex, ipoDetail } from './procedures.js?v=20261222103543';
 
 const root = document.getElementById('root');
 const ROUTES = [
   [/^#?\/?$/, P.dashboard], [/^#\/tasks/, P.tasks], [/^#\/task\/(\d+)/, P.taskDetail], [/^#\/calendar(?:\/(\d+)\/(\d+))?/, P.calendar],
   [/^#\/register/, P.register], [/^#\/obligation\/([\w-]+)/, P.obligationDetail], [/^#\/decisions/, P.decisions], [/^#\/evidence/, evidenceRegister], [/^#\/daily(?:\/(\d{4}-\d{2}-\d{2}))?/, dailyChecklist],
-  [/^#\/calculator/, P.calculator], [/^#\/procedures\/([\w-]+)/, procedureDetail], [/^#\/procedures/, proceduresIndex], [/^#\/ask/, P.ask], [/^#\/laws/, P.lawsPage], [/^#\/coverage/, P.coverage],
+  [/^#\/calculator/, P.calculator], [/^#\/procedures\/([\w-]+)/, procedureDetail], [/^#\/procedures/, proceduresIndex], [/^#\/ipo\/([\w-]+)/, ipoDetail], [/^#\/ipo/, ipoIndex], [/^#\/ask/, P.ask], [/^#\/laws/, P.lawsPage], [/^#\/coverage/, P.coverage],
   [/^#\/admin\/users/, A.users], [/^#\/admin\/tools/, A.tools], [/^#\/admin\/audit/, A.audit], [/^#\/security/, A.security],
 ];
 const NAV = [
   ['Work', [['#/', 'Dashboard', 'dash'], ['#/daily', 'Daily checklist', 'shield'], ['#/tasks', 'Compliance tasks', 'list'], ['#/calendar', 'BS calendar', 'cal'], ['#/decisions', 'Decision tracker', 'gavel'], ['#/evidence', 'Evidence register', 'doc']]],
   ['Knowledge', [['#/ask', 'Ask Compliance', 'ask'], ['#/register', 'Obligation register', 'book'], ['#/coverage', 'Policy coverage', 'shield'], ['#/procedures', 'Licensing procedures', 'flow'], ['#/laws', 'Law library', 'law'], ['#/calculator', 'Deadline calculator', 'calc']]],
+  ['IPO desk', [['#/ipo', 'IPO & issue management', 'flow']]],
 ];
 const ADMIN_NAV = ['Administration', [['#/admin/users', 'Users & roles', 'users'], ['#/admin/tools', 'Import, roll-forward, backup', 'tool'], ['#/admin/audit', 'Audit trail', 'shield']]];
 

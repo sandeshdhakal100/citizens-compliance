@@ -334,3 +334,10 @@ table.facts td { min-width: 110px; }
 .fc-row.fc-decrow { display: grid; grid-template-columns: 1fr 230px 1fr; gap: 14px; }
 .fc-decrow .fc-no { justify-self: start; }
 @media (max-width: 640px) { .fc-row.fc-decrow { grid-template-columns: 1fr; justify-items: center; } .fc-decrow > div:first-child { display: none; } }
+/* Word application samples on procedure steps */
+.ps-forms { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
+.form-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn.small.form-dl { font-size: 12px; padding: 4px 10px; min-height: 30px; white-space: normal; text-align: left; display: inline-flex; align-items: center; gap: 6px; }
+.fc-doc { position: absolute; top: 4px; right: 6px; font-size: 12px; color: var(--accent); }
+.fc-box { position: relative; }
+@media print { .ps-forms, .form-list { display: none; } }

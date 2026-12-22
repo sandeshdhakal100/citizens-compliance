@@ -1,6 +1,6 @@
 // Service worker: caches the app shell only (never API data, so company data is not stored offline).
-const CACHE = 'cc-shell-20261218183102';
-const SHELL = ['./', 'index.html', 'css/app.css?v=20261218183102', 'js/app.js?v=20261218183102', 'js/api.js?v=20261218183102', 'js/ui.js?v=20261218183102', 'js/bs.js?v=20261218183102', 'js/config.js?v=20261218183102', 'js/pages.js?v=20261218183102', 'js/admin.js?v=20261218183102', 'manifest.webmanifest', 'icons/icon.svg', 'vendor/supabase.js'];
+const CACHE = 'cc-shell-20261222103543';
+const SHELL = ['./', 'index.html', 'css/app.css?v=20261222103543', 'js/app.js?v=20261222103543', 'js/api.js?v=20261222103543', 'js/ui.js?v=20261222103543', 'js/bs.js?v=20261222103543', 'js/config.js?v=20261222103543', 'js/pages.js?v=20261222103543', 'js/admin.js?v=20261222103543', 'manifest.webmanifest', 'icons/icon.svg', 'vendor/supabase.js'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
