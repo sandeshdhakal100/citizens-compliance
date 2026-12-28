@@ -1,12 +1,12 @@
-import * as api from './api.js?v=20261228101908';
-import { esc, toast, icon, $, modal } from './ui.js?v=20261228101908';
-import { adToBSText, todayAD } from './bs.js?v=20261228101908';
-import * as P from './pages.js?v=20261228101908';
-import * as A from './admin.js?v=20261228101908';
-import { evidenceRegister } from './evidence.js?v=20261228101908';
-import { dailyChecklist, dailyOpenCount } from './daily.js?v=20261228101908';
-import { proceduresIndex, procedureDetail, ipoIndex, ipoDetail } from './procedures.js?v=20261228101908';
-import { lettersPage } from './letters.js?v=20261228101908';
+import * as api from './api.js?v=20261228120827';
+import { esc, toast, icon, $, modal } from './ui.js?v=20261228120827';
+import { adToBSText, todayAD } from './bs.js?v=20261228120827';
+import * as P from './pages.js?v=20261228120827';
+import * as A from './admin.js?v=20261228120827';
+import { evidenceRegister } from './evidence.js?v=20261228120827';
+import { dailyChecklist, dailyOpenCount } from './daily.js?v=20261228120827';
+import { proceduresIndex, procedureDetail, ipoIndex, ipoDetail } from './procedures.js?v=20261228120827';
+import { lettersPage } from './letters.js?v=20261228120827';
 
 const root = document.getElementById('root');
 const ROUTES = [
