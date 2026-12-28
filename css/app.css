@@ -341,3 +341,10 @@ table.facts td { min-width: 110px; }
 .fc-doc { position: absolute; top: 4px; right: 6px; font-size: 12px; color: var(--accent); }
 .fc-box { position: relative; }
 @media print { .ps-forms, .form-list { display: none; } }
+/* Letter samples page */
+.lt-item{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line,#e5e7eb)}
+.lt-item:first-of-type{border-top:0}
+.lt-main{flex:1;min-width:0}
+.lt-main .s{margin-top:3px}
+.lt-h{font-size:13px;margin:14px 0 2px;color:var(--muted,#6b7280);text-transform:uppercase;letter-spacing:.03em}
+.row.wrap{flex-wrap:wrap;gap:8px}

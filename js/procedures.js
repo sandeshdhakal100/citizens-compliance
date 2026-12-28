@@ -1,9 +1,9 @@
 // Licensing work procedures + flowcharts (Broker/Dealer licence, DP, Margin trading, PMS).
-import * as api from './api.js?v=20261228095347';
-import { esc, badge, icon, $, $$ } from './ui.js?v=20261228095347';
-import * as LIC from './procedures-data.js?v=20261228095347';
-import * as IPO from './ipo-data.js?v=20261228095347';
-import { FORMS } from './forms-index.js?v=20261228095347';
+import * as api from './api.js?v=20261228101703';
+import { esc, badge, icon, $, $$ } from './ui.js?v=20261228101703';
+import * as LIC from './procedures-data.js?v=20261228101703';
+import * as IPO from './ipo-data.js?v=20261228101703';
+import { FORMS } from './forms-index.js?v=20261228101703';
 
 // Two desks share one renderer: licensing (stock broker) and IPO / issue management (kept separate from compliance).
 const DESKS = {

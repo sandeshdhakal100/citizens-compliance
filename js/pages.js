@@ -1,8 +1,9 @@
-import * as api from './api.js?v=20261228095347';
-import { esc, toast, modal, badge, STATUS, downloadFile, toCSV, icon, $, $$ } from './ui.js?v=20261228095347';
-import { MONTHS, CAL, toAD, toBS, fmtBS, adToBSText, todayAD, daysBetween, addDaysAD, addMonthsBS, monthEnd } from './bs.js?v=20261228095347';
-import { dailyOpenCount } from './daily.js?v=20261228095347';
-import { deleteEvidenceDialog } from './evidence.js?v=20261228095347';
+import * as api from './api.js?v=20261228101703';
+import { esc, toast, modal, badge, STATUS, downloadFile, toCSV, icon, $, $$ } from './ui.js?v=20261228101703';
+import { MONTHS, CAL, toAD, toBS, fmtBS, adToBSText, todayAD, daysBetween, addDaysAD, addMonthsBS, monthEnd } from './bs.js?v=20261228101703';
+import { dailyOpenCount } from './daily.js?v=20261228101703';
+import { deleteEvidenceDialog } from './evidence.js?v=20261228101703';
+import { lettersFor } from './letters.js?v=20261228101703';
 
 // ------------------------------------------------------------ helpers
 const isDone = t => ['approved', 'not_applicable'].includes(t.status);
@@ -154,6 +155,7 @@ export async function taskDetail(el, id) {
             ${o.notes ? `<dt>Notes</dt><dd>${esc(o.notes)}</dd>` : ''}
             <dt>Source</dt><dd>${sourceLine(o, law)}</dd>
           </dl></div>
+        ${lettersFor(t.obligation_id)}
         <div class="card mt"><h2>Comments</h2>
           ${C.length ? '<ul class="timeline">' + C.map(c => `<li><b>${esc(personName(c.author))}</b> <span class="small muted">${new Date(c.created_at).toLocaleString()}</span><div>${esc(c.body)}</div></li>`).join('') + '</ul>' : '<div class="muted small">No comments yet.</div>'}
           ${api.isViewer() ? '' : '<div class="row mt"><input id="cm" placeholder="Add a comment" style="flex:1"><button class="btn" id="addc">Post</button></div>'}
@@ -229,7 +231,7 @@ export async function calendar(el, y, m) {
     cells.push(`<div class="d ${ad === todayAD() ? 'today' : ''}"><div class="n">${d}<small>${ad.slice(5).replace('-', '/')}</small></div>${ev.map(t => `<a class="ev ${cls[stateOf(t)] || ''}" href="#/task/${t.id}" title="${esc(t.obligation?.title)}">${esc(t.obligation_id)} ${esc(t.obligation?.title)}</a>`).join('')}</div>`);
   }
   el.innerHTML = head(`${MONTHS[m - 1]} ${y}`, `${first} to ${toAD(y, m, n)} · ${inMonth.length} deadlines`,
-      `${CAL[prev[0]] ? `<a class="btn" href="#/calendar/${prev[0]}/${prev[1]}">←</a>` : ''}<a class="btn" href="#/calendar">Today</a>${CAL[next[0]] ? `<a class="btn" href="#/calendar/${next[0]}/${next[1]}">→</a>` : ''}`) + `
+      `${CAL[prev[0]] ? `<a class="btn" href="#/calendar/${prev[0]}/${prev[1]}">←</a>` : ''}<a class="btn" href="#/calendar">Today</a><a class="btn" href="#/letters">Letter samples</a>${CAL[next[0]] ? `<a class="btn" href="#/calendar/${next[0]}/${next[1]}">→</a>` : ''}`) + `
     <div class="cal">${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => `<div class="dh">${d}</div>`).join('')}${cells.join('')}</div>
     <p class="small muted mt">Red = date passed and not confirmed · Amber = due within 30 days or awaiting approval · Green = completed · Blue = upcoming.</p>`;
 }
@@ -272,7 +274,7 @@ export async function obligationDetail(el, id) {
       <dt>If not done</dt><dd>${esc(o.consequence)}</dd><dt>Department</dt><dd>${esc(deptName(o.department_id))}</dd><dt>Evidence</dt><dd>${esc(o.evidence_required)}</dd>
       ${o.notes ? `<dt>Notes</dt><dd>${esc(o.notes)}</dd>` : ''}${o.event_rule ? `<dt>Event rule</dt><dd>${esc(o.event_rule.event)} ${o.event_rule.offset > 0 ? '+' : ''}${o.event_rule.offset} ${esc(o.event_rule.unit)} · <a href="#/calculator?o=${o.id}">open calculator</a></dd>` : ''}
       <dt>Source</dt><dd>${sourceLine(o, law)}</dd></dl></div>
-    <div class="card mt"><h2>Dated tasks</h2>${mine.length ? `<div class="tablewrap"><table><tbody>${mine.map(t => `<tr class="click" data-href="#/task/${t.id}"><td style="width:150px">${dueTxt(t)}</td><td>${esc(t.instance_label)}</td><td>${badge(...STATUS[t.status])}</td></tr>`).join('')}</tbody></table></div>` : '<div class="muted small">Event-based or ongoing – no fixed date. Use the deadline calculator when the event happens.</div>'}</div>`;
+    <div class="card mt"><h2>Dated tasks</h2>${mine.length ? `<div class="tablewrap"><table><tbody>${mine.map(t => `<tr class="click" data-href="#/task/${t.id}"><td style="width:150px">${dueTxt(t)}</td><td>${esc(t.instance_label)}</td><td>${badge(...STATUS[t.status])}</td></tr>`).join('')}</tbody></table></div>` : '<div class="muted small">Event-based or ongoing – no fixed date. Use the deadline calculator when the event happens.</div>'}</div>${lettersFor(o.id)}`;
   $$('[data-href]', el).forEach(r => r.onclick = () => location.hash = r.dataset.href);
 }
 
