@@ -1,11 +1,11 @@
-import * as api from './api.js?v=20261222103543';
-import { esc, toast, icon, $, modal } from './ui.js?v=20261222103543';
-import { adToBSText, todayAD } from './bs.js?v=20261222103543';
-import * as P from './pages.js?v=20261222103543';
-import * as A from './admin.js?v=20261222103543';
-import { evidenceRegister } from './evidence.js?v=20261222103543';
-import { dailyChecklist, dailyOpenCount } from './daily.js?v=20261222103543';
-import { proceduresIndex, procedureDetail, ipoIndex, ipoDetail } from './procedures.js?v=20261222103543';
+import * as api from './api.js?v=20261228095347';
+import { esc, toast, icon, $, modal } from './ui.js?v=20261228095347';
+import { adToBSText, todayAD } from './bs.js?v=20261228095347';
+import * as P from './pages.js?v=20261228095347';
+import * as A from './admin.js?v=20261228095347';
+import { evidenceRegister } from './evidence.js?v=20261228095347';
+import { dailyChecklist, dailyOpenCount } from './daily.js?v=20261228095347';
+import { proceduresIndex, procedureDetail, ipoIndex, ipoDetail } from './procedures.js?v=20261228095347';
 
 const root = document.getElementById('root');
 const ROUTES = [
