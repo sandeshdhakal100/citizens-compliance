@@ -2,7 +2,7 @@
 export const FORMS = {
  "ipo-board-decision": {
   "title": "Board / general-meeting decision extract for IPO",
-  "file": "forms/ipo-board-decision.docx?v=20261228101703",
+  "file": "forms/ipo-board-decision.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Issue Regulation 2073, Rule 3(2) and 9 (p.1–3); Companies Act 2063, s.13 (conversion); Book Building: Issue Reg. r.25ग (AGM decision).",
   "cat": "other",
   "grp": "ipo",
@@ -10,7 +10,7 @@ export const FORMS = {
  },
  "ipo-ocr-conversion": {
   "title": "OCR – private to public company conversion",
-  "file": "forms/ipo-ocr-conversion.docx?v=20261228101703",
+  "file": "forms/ipo-ocr-conversion.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Companies Act 2063, s.13 (p.10–11): apply within 30 days of the special resolution. OCR’s online system and its checklist apply.",
   "cat": "ocr",
   "grp": "ipo",
@@ -18,7 +18,7 @@ export const FORMS = {
  },
  "ipo-im-appointment": {
   "title": "Request / appointment of issue manager",
-  "file": "forms/ipo-im-appointment.docx?v=20261228101703",
+  "file": "forms/ipo-im-appointment.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Issue Regulation 2073, Rule 45 (p.19); Merchant Banker Regulation 2064, Rules 17 and 19 (p.7); Directive 16 (Compilation p.61).",
   "cat": "other",
   "grp": "ipo",
@@ -26,7 +26,7 @@ export const FORMS = {
  },
  "ipo-sebon-agreement": {
   "title": "Issue-management agreement copy to SEBON (within 15 days)",
-  "file": "forms/ipo-sebon-agreement.docx?v=20261228101703",
+  "file": "forms/ipo-sebon-agreement.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Merchant Banker Regulation 2064, Rule 17(2) (p.7); Issue Regulation 2073, Rule 45 (p.19).",
   "cat": "sebon",
   "grp": "ipo",
@@ -34,7 +34,7 @@ export const FORMS = {
  },
  "ipo-rating-request": {
   "title": "Credit rating request for the IPO",
-  "file": "forms/ipo-rating-request.docx?v=20261228101703",
+  "file": "forms/ipo-rating-request.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Issue Regulation 2073, Rule 9ख (p.5); Issue & Allotment Directive 2074, Directive 3(2क) (Compilation p.51); Credit Rating Regulation 2068.",
   "cat": "other",
   "grp": "ipo",
@@ -42,7 +42,7 @@ export const FORMS = {
  },
  "ipo-erc-approval": {
   "title": "ERC prior approval for public issue (hydropower)",
-  "file": "forms/ipo-erc-approval.docx?v=20261228101703",
+  "file": "forms/ipo-erc-approval.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – SEBON press release 2076-02-08: hydropower companies need the Electricity Regulatory Commission’s prior approval (ERC Regulation 2075).",
   "cat": "other",
   "grp": "ipo",
@@ -50,7 +50,7 @@ export const FORMS = {
  },
  "ipo-sebon-registration": {
   "title": "SEBON securities registration (Issue Reg. Sch-1)",
-  "file": "forms/ipo-sebon-registration.docx?v=20261228101703",
+  "file": "forms/ipo-sebon-registration.docx?v=20261228101908",
   "basis": "Prescribed format – Securities Registration and Issue Regulation 2073, Rule 3(1), Schedule 1 (p.23–24); fee Schedule 2 (p.25); Securities Act s.27.",
   "cat": "sebon",
   "grp": "ipo",
@@ -58,7 +58,7 @@ export const FORMS = {
  },
  "ipo-sebon-prospectus": {
   "title": "SEBON prospectus approval (Issue Reg. Sch-6)",
-  "file": "forms/ipo-sebon-prospectus.docx?v=20261228101703",
+  "file": "forms/ipo-sebon-prospectus.docx?v=20261228101908",
   "basis": "Prescribed format – Securities Registration and Issue Regulation 2073, Rule 11(2)–(3), Schedule 6 (p.37); processing fee Rule 43 (p.19); documents Rule 11(3).",
   "cat": "sebon",
   "grp": "ipo",
@@ -66,7 +66,7 @@ export const FORMS = {
  },
  "ipo-nepse-prospectus": {
   "title": "Copy of prospectus to NEPSE",
-  "file": "forms/ipo-nepse-prospectus.docx?v=20261228101703",
+  "file": "forms/ipo-nepse-prospectus.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Securities Registration and Issue Regulation 2073, Rule 47 (p.21): NEPSE may comment within 7 working days.",
   "cat": "nepse",
   "grp": "ipo",
@@ -74,7 +74,7 @@ export const FORMS = {
  },
  "ipo-ocr-prospectus": {
   "title": "Register the approved prospectus with OCR",
-  "file": "forms/ipo-ocr-prospectus.docx?v=20261228101703",
+  "file": "forms/ipo-ocr-prospectus.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Companies Act 2063, s.23 (p.21–22).",
   "cat": "ocr",
   "grp": "ipo",
@@ -82,7 +82,7 @@ export const FORMS = {
  },
  "ipo-cdsc-issuer": {
   "title": "CDSC registration of shares for demat (CDS Bylaws Sch-1)",
-  "file": "forms/ipo-cdsc-issuer.docx?v=20261228101703",
+  "file": "forms/ipo-cdsc-issuer.docx?v=20261228101908",
   "basis": "Prescribed format – CDS Bylaws 2068, Bylaw 3, Schedule 1 (p.1, p.20); Issue & Allotment Directive 6 (within 7 working days of approval).",
   "cat": "cdsc",
   "grp": "ipo",
@@ -90,7 +90,7 @@ export const FORMS = {
  },
  "ipo-financial-closure": {
   "title": "Financial-closure notice to SEBON (3 working days before public notice)",
-  "file": "forms/ipo-financial-closure.docx?v=20261228101703",
+  "file": "forms/ipo-financial-closure.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Issue & Allotment Directive 2074, Directive 20 (Compilation p.63).",
   "cat": "sebon",
   "grp": "ipo",
@@ -98,7 +98,7 @@ export const FORMS = {
  },
  "ipo-sebon-offer-notice": {
   "title": "Offer-letter publication notice to SEBON (1 working day before)",
-  "file": "forms/ipo-sebon-offer-notice.docx?v=20261228101703",
+  "file": "forms/ipo-sebon-offer-notice.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Issue Regulation 2073, Rule 15 (p.7) and Schedule 8 (p.39): publish at least 7 working days before opening; inform SEBON one working day before; open within 2 months of approval (Rule 44).",
   "cat": "sebon",
   "grp": "ipo",
@@ -106,7 +106,7 @@ export const FORMS = {
  },
  "ipo-allotment-table": {
   "title": "Allotment table to SEBON (2 working days before allotment)",
-  "file": "forms/ipo-allotment-table.docx?v=20261228101703",
+  "file": "forms/ipo-allotment-table.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Issue & Allotment Directive 2074, Directive 28(2)–(3) as amended by the 9th amendment 2082 (p.2) and model allotment table Schedule 2 (Compilation p.76).",
   "cat": "sebon",
   "grp": "ipo",
@@ -114,7 +114,7 @@ export const FORMS = {
  },
  "ipo-lockin-cdsc": {
   "title": "Lock-in of promoter / QII shares at CDSC",
-  "file": "forms/ipo-lockin-cdsc.docx?v=20261228101703",
+  "file": "forms/ipo-lockin-cdsc.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Issue Regulation 2073, Rules 38–39 (p.17–18) and 25ग (QII 6 months); NEPSE Listing Bylaws 2075, Bylaw 10 (p.3).",
   "cat": "cdsc",
   "grp": "ipo",
@@ -122,7 +122,7 @@ export const FORMS = {
  },
  "ipo-sebon-allotment-report": {
   "title": "Allotment report to SEBON (within 7 days)",
-  "file": "forms/ipo-sebon-allotment-report.docx?v=20261228101703",
+  "file": "forms/ipo-sebon-allotment-report.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Securities Act 2063, s.28(1) (p.8); Issue Regulation 2073, Rule 8 (p.3).",
   "cat": "sebon",
   "grp": "ipo",
@@ -130,7 +130,7 @@ export const FORMS = {
  },
  "ipo-ocr-allotment-return": {
   "title": "Share-allotment return to OCR (within 30 days)",
-  "file": "forms/ipo-ocr-allotment-return.docx?v=20261228101703",
+  "file": "forms/ipo-ocr-allotment-return.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Companies Act 2063 – share-allotment return section (p.27, verify section number). OCR’s own form applies if prescribed.",
   "cat": "ocr",
   "grp": "ipo",
@@ -138,7 +138,7 @@ export const FORMS = {
  },
  "ipo-nepse-listing": {
   "title": "NEPSE listing application (Listing Bylaws Sch-1)",
-  "file": "forms/ipo-nepse-listing.docx?v=20261228101703",
+  "file": "forms/ipo-nepse-listing.docx?v=20261228101908",
   "basis": "Prescribed format – NEPSE Securities Listing Bylaws 2075, Bylaw 4(2)–(3), Schedule 1 (p.9); documents Schedule 2 (p.10); fee Schedule 3 (p.14).",
   "cat": "nepse",
   "grp": "ipo",
@@ -146,7 +146,7 @@ export const FORMS = {
  },
  "bb-nepse-ebidding": {
   "title": "Book building – NEPSE e-bidding agreement request",
-  "file": "forms/bb-nepse-ebidding.docx?v=20261228101703",
+  "file": "forms/bb-nepse-ebidding.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Book Building Directive 2077, clauses 5 and 12 (EN p.3, p.7).",
   "cat": "nepse",
   "grp": "ipo",
@@ -154,7 +154,7 @@ export const FORMS = {
  },
  "bb-sebon-application": {
   "title": "Book building – application to SEBON",
-  "file": "forms/bb-sebon-application.docx?v=20261228101703",
+  "file": "forms/bb-sebon-application.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Book Building Directive 2077, clause 10 (EN p.5–6); Issue Regulation 2073, Rule 25ग (p.12).",
   "cat": "sebon",
   "grp": "ipo",
@@ -162,7 +162,7 @@ export const FORMS = {
  },
  "bb-amended-prospectus": {
   "title": "Book building – amended prospectus for the public portion",
-  "file": "forms/bb-amended-prospectus.docx?v=20261228101703",
+  "file": "forms/bb-amended-prospectus.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Book Building Directive 2077, clauses 14–15 (EN p.8–9).",
   "cat": "sebon",
   "grp": "ipo",
@@ -170,7 +170,7 @@ export const FORMS = {
  },
  "mb-licence": {
   "title": "Merchant banker licence application (MB Reg. Sch-1)",
-  "file": "forms/mb-licence.docx?v=20261228101703",
+  "file": "forms/mb-licence.docx?v=20261228101908",
   "basis": "Prescribed format – Merchant Banker Regulation 2064 (2nd amd.), Rule 3(1), Schedule 1 (p.11); fee Schedule 2; documents Schedules 3–5.",
   "cat": "sebon",
   "grp": "ipo",
@@ -178,7 +178,7 @@ export const FORMS = {
  },
  "mb-renewal": {
   "title": "Merchant banker licence renewal (MB Reg. Sch-8)",
-  "file": "forms/mb-renewal.docx?v=20261228101703",
+  "file": "forms/mb-renewal.docx?v=20261228101908",
   "basis": "Prescribed format – Merchant Banker Regulation 2064 (2nd amd.), Rule 7(1), Schedule 8 (p.16).",
   "cat": "sebon",
   "grp": "ipo",
@@ -186,7 +186,7 @@ export const FORMS = {
  },
  "br-licence": {
   "title": "SEBON licence application (Broker Reg. Sch-1)",
-  "file": "forms/br-licence.docx?v=20261228101703",
+  "file": "forms/br-licence.docx?v=20261228101908",
   "basis": "Prescribed format – Stock Broker & Dealer Regulation 2064, Rule 3(1), Schedule 1 (p.13); documents per Rule 3(3) and Schedules 3–4.",
   "cat": "sebon",
   "grp": "licence",
@@ -194,7 +194,7 @@ export const FORMS = {
  },
  "br-sch3": {
   "title": "Founder / director / CEO / representative details (Broker Reg. Sch-3)",
-  "file": "forms/br-sch3.docx?v=20261228101703",
+  "file": "forms/br-sch3.docx?v=20261228101908",
   "basis": "Prescribed format – Stock Broker & Dealer Regulation 2064, Schedule 3 (p.14) – used for the licence, new directors/CEO (Rule 16(2)), share buyers (Rule 12) and representatives (Rule 21).",
   "cat": "sebon",
   "grp": "licence",
@@ -202,7 +202,7 @@ export const FORMS = {
  },
  "br-infra-ready": {
   "title": "Infrastructure ready – request SEBON inspection",
-  "file": "forms/br-infra-ready.docx?v=20261228101703",
+  "file": "forms/br-infra-ready.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Broker Regulation 2064, Rule 4(1)–(2) (p.2) and Schedule 7 (p.17): inform SEBON when infrastructure is ready; SEBON inspects within 30 days.",
   "cat": "sebon",
   "grp": "licence",
@@ -210,7 +210,7 @@ export const FORMS = {
  },
  "br-representative": {
   "title": "Authorised representative registration (Broker Reg. Sch-10)",
-  "file": "forms/br-representative.docx?v=20261228101703",
+  "file": "forms/br-representative.docx?v=20261228101908",
   "basis": "Prescribed format – Stock Broker & Dealer Regulation 2064, Rule 21(3), Schedule 10 (p.19); Securities Act s.65. Signed by the representative.",
   "cat": "sebon",
   "grp": "licence",
@@ -218,7 +218,7 @@ export const FORMS = {
  },
  "br-nepse-membership": {
   "title": "NEPSE membership application",
-  "file": "forms/br-nepse-membership.docx?v=20261228101703",
+  "file": "forms/br-nepse-membership.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Securities Act s.59–61; Stock Exchange Operation Regulation 2064 (membership within one month). NEPSE’s own checklist and fees apply.",
   "cat": "nepse",
   "grp": "licence",
@@ -226,7 +226,7 @@ export const FORMS = {
  },
  "br-tms": {
   "title": "NEPSE – TMS access / own trading system approval",
-  "file": "forms/br-tms.docx?v=20261228101703",
+  "file": "forms/br-tms.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – NEPSE TMS Operation Procedure 2079, clauses 3–10 (p.2); Transaction Bylaws 2075, Bylaw 22(1)(ज).",
   "cat": "nepse",
   "grp": "licence",
@@ -234,7 +234,7 @@ export const FORMS = {
  },
  "br-clearing": {
   "title": "CDSC clearing membership (C&S Bylaws Sch-1)",
-  "file": "forms/br-clearing.docx?v=20261228101703",
+  "file": "forms/br-clearing.docx?v=20261228101908",
   "basis": "Prescribed format – Securities Clearing and Settlement Bylaws 2069, Bylaw 3–4, Schedule 1 (p.12).",
   "cat": "cdsc",
   "grp": "licence",
@@ -242,7 +242,7 @@ export const FORMS = {
  },
  "br-compliance-officer": {
   "title": "Compliance officer appointment notice (SEBON / FIU)",
-  "file": "forms/br-compliance-officer.docx?v=20261228101703",
+  "file": "forms/br-compliance-officer.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – ALPA 2064 s.7ञ; SEBON AML/CFT Directive 2083 (compliance officer details to SEBON and FIU via goAML).",
   "cat": "sebon",
   "grp": "event",
@@ -252,7 +252,7 @@ export const FORMS = {
  },
  "br-renewal": {
   "title": "Licence renewal (Broker Reg. Sch-8)",
-  "file": "forms/br-renewal.docx?v=20261228101703",
+  "file": "forms/br-renewal.docx?v=20261228101908",
   "basis": "Prescribed format – Stock Broker & Dealer Regulation 2064, Rule 8, Schedule 8 (p.18); Securities Act s.61. Within 3 months after the fiscal year ends.",
   "cat": "sebon",
   "grp": "licence",
@@ -262,7 +262,7 @@ export const FORMS = {
  },
  "dp-sebon": {
   "title": "SEBON DP registration (CDS Reg. Sch-9)",
-  "file": "forms/dp-sebon.docx?v=20261228101703",
+  "file": "forms/dp-sebon.docx?v=20261228101908",
   "basis": "Prescribed format – Central Depository Service Regulation 2067, Rule 21(2), Schedule 9 (p.18). Signed by the CEO and directors.",
   "cat": "sebon",
   "grp": "licence",
@@ -270,7 +270,7 @@ export const FORMS = {
  },
  "dp-cdsc": {
   "title": "CDSC DP membership (CDS Bylaws Sch-4)",
-  "file": "forms/dp-cdsc.docx?v=20261228101703",
+  "file": "forms/dp-cdsc.docx?v=20261228101908",
   "basis": "Prescribed format – CDS Bylaws 2068, Bylaw 10, Schedule 4 (p.29); details in Schedules 6–8.",
   "cat": "cdsc",
   "grp": "licence",
@@ -278,7 +278,7 @@ export const FORMS = {
  },
  "dp-infra-ready": {
   "title": "DP infrastructure ready – request CDSC inspection",
-  "file": "forms/dp-infra-ready.docx?v=20261228101703",
+  "file": "forms/dp-infra-ready.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – CDS Bylaws 2068, Bylaws 12–13 (p.4): prepare infrastructure within 2 months; CDSC inspects within 15 days.",
   "cat": "cdsc",
   "grp": "licence",
@@ -286,7 +286,7 @@ export const FORMS = {
  },
  "dp-sebon-renewal": {
   "title": "SEBON DP registration renewal (CDS Reg. Sch-11)",
-  "file": "forms/dp-sebon-renewal.docx?v=20261228101703",
+  "file": "forms/dp-sebon-renewal.docx?v=20261228101908",
   "basis": "Prescribed format – Central Depository Service Regulation 2067, Rule 22(3), Schedule 11 (p.19). Within one month after the fiscal year starts.",
   "cat": "sebon",
   "grp": "licence",
@@ -296,7 +296,7 @@ export const FORMS = {
  },
  "dp-cdsc-renewal": {
   "title": "CDSC membership renewal (CDS Bylaws Sch-11)",
-  "file": "forms/dp-cdsc-renewal.docx?v=20261228101703",
+  "file": "forms/dp-cdsc-renewal.docx?v=20261228101908",
   "basis": "Prescribed format – CDS Bylaws 2068, Bylaw 15, Schedule 11 (p.42). Within 3 months after the fiscal year ends.",
   "cat": "cdsc",
   "grp": "licence",
@@ -306,7 +306,7 @@ export const FORMS = {
  },
  "mg-nepse": {
   "title": "NEPSE margin trading licence application (NEPSE Procedure Sch-1)",
-  "file": "forms/mg-nepse.docx?v=20261228101703",
+  "file": "forms/mg-nepse.docx?v=20261228101908",
   "basis": "Prescribed format – NEPSE Margin Trading Facility Work Procedure 2082, clause 3(2), Schedule 1 (p.11); SEBON Margin Directive 2082 clause 5(1).",
   "cat": "nepse",
   "grp": "licence",
@@ -316,7 +316,7 @@ export const FORMS = {
  },
  "mg-nrb": {
   "title": "Forward NRB approval to NEPSE (margin)",
-  "file": "forms/mg-nrb.docx?v=20261228101703",
+  "file": "forms/mg-nrb.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – NEPSE Margin Work Procedure 2082, clause 4 (p.3): NEPSE recommends to NRB; submit NRB’s approval to NEPSE.",
   "cat": "nepse",
   "grp": "licence",
@@ -324,7 +324,7 @@ export const FORMS = {
  },
  "mg-bo-account": {
   "title": "Margin settlement BO account request to DP (CDS Bylaws Sch-28)",
-  "file": "forms/mg-bo-account.docx?v=20261228101703",
+  "file": "forms/mg-bo-account.docx?v=20261228101908",
   "basis": "Prescribed format – CDS Bylaws 2068, Bylaw 21क(3), Schedule 28 (p.85).",
   "cat": "cdsc",
   "grp": "licence",
@@ -332,7 +332,7 @@ export const FORMS = {
  },
  "mg-daily-report": {
   "title": "Margin daily report to NEPSE (Procedure Sch-4 / Directive Sch-1)",
-  "file": "forms/mg-daily-report.docx?v=20261228101703",
+  "file": "forms/mg-daily-report.docx?v=20261228101908",
   "basis": "Prescribed format – NEPSE Margin Work Procedure 2082, clause 21(1), Schedule 4 (p.15) and SEBON Margin Directive 2082, clause 12, Schedule 1 (p.9). By 12 noon on the next trading day; monthly to SEBON.",
   "cat": "nepse",
   "grp": "periodic",
@@ -342,7 +342,7 @@ export const FORMS = {
  },
  "mg-renewal": {
   "title": "NEPSE margin licence renewal",
-  "file": "forms/mg-renewal.docx?v=20261228101703",
+  "file": "forms/mg-renewal.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – NEPSE Margin Work Procedure 2082, clause 6 (p.3): within 3 months after the fiscal year ends, else the licence lapses.",
   "cat": "nepse",
   "grp": "licence",
@@ -352,7 +352,7 @@ export const FORMS = {
  },
  "mg-audit": {
   "title": "Annual audited margin accounts to SEBON and NEPSE",
-  "file": "forms/mg-audit.docx?v=20261228101703",
+  "file": "forms/mg-audit.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – SEBON Margin Directive 2082, clause 12(4) (p.7); NEPSE Margin Work Procedure 2082, clause 22 (p.9). Within 3 months after the fiscal year ends.",
   "cat": "sebon",
   "grp": "periodic",
@@ -362,7 +362,7 @@ export const FORMS = {
  },
  "pms-approval": {
   "title": "SEBON approval for investment management (PMS)",
-  "file": "forms/pms-approval.docx?v=20261228101703",
+  "file": "forms/pms-approval.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Stock Broker & Dealer Regulation 2064, Rule 27(2) (p.9); Securities Act s.57–59; Investment Management Directive 2067.",
   "cat": "sebon",
   "grp": "licence",
@@ -370,7 +370,7 @@ export const FORMS = {
  },
  "pms-contract-notice": {
   "title": "Notify SEBON of the PMS contract format",
-  "file": "forms/pms-contract-notice.docx?v=20261228101703",
+  "file": "forms/pms-contract-notice.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Investment Management Directive 2067, clause 10(4) (SEBON Compilation 2080 p.10).",
   "cat": "sebon",
   "grp": "event",
@@ -378,7 +378,7 @@ export const FORMS = {
  },
  "pms-compliance-officer": {
   "title": "PMS compliance officer appointment notice",
-  "file": "forms/pms-compliance-officer.docx?v=20261228101703",
+  "file": "forms/pms-compliance-officer.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Investment Management Directive 2067, clause 26 (SEBON Compilation 2080 p.15).",
   "cat": "sebon",
   "grp": "event",
@@ -386,7 +386,7 @@ export const FORMS = {
  },
  "pms-report": {
   "title": "PMS periodic report to SEBON (annual / half-yearly)",
-  "file": "forms/pms-report.docx?v=20261228101703",
+  "file": "forms/pms-report.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Investment Management Directive 2067, clauses 18, 21 and 25 (SEBON Compilation 2080 p.13–15): audited annual within 3 months; half-yearly within 60 days; grievances half-yearly.",
   "cat": "sebon",
   "grp": "periodic",
@@ -394,7 +394,7 @@ export const FORMS = {
  },
  "brn-apply": {
   "title": "Branch office approval (Branch Directive Sch-1)",
-  "file": "forms/brn-apply.docx?v=20261228101703",
+  "file": "forms/brn-apply.docx?v=20261228101908",
   "basis": "Prescribed format – Stock Broker Branch Office Directive 2079, clause 3(1)–(2), Schedules 1–2 (p.5–6); Broker Regulation Rule 40.",
   "cat": "sebon",
   "grp": "licence",
@@ -404,7 +404,7 @@ export const FORMS = {
  },
  "brn-training": {
   "title": "Branch staff training completed – notice to SEBON",
-  "file": "forms/brn-training.docx?v=20261228101703",
+  "file": "forms/brn-training.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Stock Broker Branch Office Directive 2079, training clause (cl.6 – verify number) (p.2): tell SEBON within 7 days after training ends.",
   "cat": "sebon",
   "grp": "event",
@@ -414,7 +414,7 @@ export const FORMS = {
  },
  "brn-opening": {
   "title": "Branch opening notice – at least 7 days before",
-  "file": "forms/brn-opening.docx?v=20261228101703",
+  "file": "forms/brn-opening.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Stock Broker Branch Office Directive 2079, clause 3(4)–(5) (p.1): open within 3 months of approval; inform SEBON at least 7 days before operation.",
   "cat": "sebon",
   "grp": "event",
@@ -422,7 +422,7 @@ export const FORMS = {
  },
  "brn-cdsc": {
   "title": "CDSC approval for DP services at a branch / contact office",
-  "file": "forms/brn-cdsc.docx?v=20261228101703",
+  "file": "forms/brn-cdsc.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – CDS Bylaws 2068, Bylaw 19(2)–(3) (p.5): a DP may open a branch or contact office only with CDSC approval.",
   "cat": "cdsc",
   "grp": "licence",
@@ -430,7 +430,7 @@ export const FORMS = {
  },
  "brn-shift": {
   "title": "Branch relocation notice (same district)",
-  "file": "forms/brn-shift.docx?v=20261228101703",
+  "file": "forms/brn-shift.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Stock Broker Branch Office Directive 2079, clause 3(9) (p.2): move only within the same district with the same infrastructure, after informing SEBON.",
   "cat": "sebon",
   "grp": "event",
@@ -438,7 +438,7 @@ export const FORMS = {
  },
  "brn-close": {
   "title": "Branch closure approval (Branch Directive Sch-4)",
-  "file": "forms/brn-close.docx?v=20261228101703",
+  "file": "forms/brn-close.docx?v=20261228101908",
   "basis": "Prescribed format – Stock Broker Branch Office Directive 2079, clause 8(1), Schedule 4 (p.8).",
   "cat": "sebon",
   "grp": "licence",
@@ -446,7 +446,7 @@ export const FORMS = {
  },
  "office-closed": {
   "title": "Branch / contact office closed – report within 3 days",
-  "file": "forms/office-closed.docx?v=20261228101703",
+  "file": "forms/office-closed.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Stock Broker & Dealer Regulation 2064, Rule 37(1)(क) (p.11).",
   "cat": "sebon",
   "grp": "event",
@@ -456,7 +456,7 @@ export const FORMS = {
  },
  "ct-sebon": {
   "title": "Contact office – request SEBON approval and conditions",
-  "file": "forms/ct-sebon.docx?v=20261228101703",
+  "file": "forms/ct-sebon.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – No opening rule prescribed. Stock Broker & Dealer Regulation 2064, Rule 37(1)(क) recognises contact offices; ask SEBON in writing.",
   "cat": "sebon",
   "grp": "licence",
@@ -464,7 +464,7 @@ export const FORMS = {
  },
  "ap-duplicate": {
   "title": "Duplicate licence request",
-  "file": "forms/ap-duplicate.docx?v=20261228101703",
+  "file": "forms/ap-duplicate.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Stock Broker & Dealer Regulation 2064, Rule 8क (p.4) and Schedule 2 copy fee (p.13).",
   "cat": "sebon",
   "grp": "licence",
@@ -472,7 +472,7 @@ export const FORMS = {
  },
  "ap-upgrade": {
   "title": "Upgrade service type / add services – SEBON permission",
-  "file": "forms/ap-upgrade.docx?v=20261228101703",
+  "file": "forms/ap-upgrade.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Stock Broker & Dealer Regulation 2064, Rule 27(1)–(2) (p.9) and Schedule 9 capital (p.18). Process not written in the Regulation.",
   "cat": "sebon",
   "grp": "licence",
@@ -480,7 +480,7 @@ export const FORMS = {
  },
  "ap-rep-left": {
   "title": "Authorised representative left / removed – notice within 7 days",
-  "file": "forms/ap-rep-left.docx?v=20261228101703",
+  "file": "forms/ap-rep-left.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Stock Broker & Dealer Regulation 2064, Rule 37(1)(ख) (p.11); Securities Act s.70(ख).",
   "cat": "sebon",
   "grp": "event",
@@ -491,7 +491,7 @@ export const FORMS = {
  },
  "ap-share-transfer": {
   "title": "Share sale / transfer recording application",
-  "file": "forms/ap-share-transfer.docx?v=20261228101703",
+  "file": "forms/ap-share-transfer.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Stock Broker & Dealer Regulation 2064, Rule 12(3)–(5) (p.5): apply through the company with the buyer’s Schedule 3 and Schedule 16 details and a fee of 0.25% of the sale price.",
   "cat": "sebon",
   "grp": "licence",
@@ -501,7 +501,7 @@ export const FORMS = {
  },
  "ap-share-transfer-done": {
   "title": "Share transfer completed – documents to SEBON",
-  "file": "forms/ap-share-transfer-done.docx?v=20261228101703",
+  "file": "forms/ap-share-transfer-done.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Stock Broker & Dealer Regulation 2064, Rule 12(6)–(7क) (p.5): complete within 1 month through the banking system; file documents within 7 working days.",
   "cat": "sebon",
   "grp": "event",
@@ -511,7 +511,7 @@ export const FORMS = {
  },
  "ap-moa": {
   "title": "MoA / AoA amendment – prior notice to SEBON",
-  "file": "forms/ap-moa.docx?v=20261228101703",
+  "file": "forms/ap-moa.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Stock Broker & Dealer Regulation 2064, Rule 37(1)(ग) (p.11).",
   "cat": "sebon",
   "grp": "event",
@@ -521,7 +521,7 @@ export const FORMS = {
  },
  "ap-director": {
   "title": "New director / CEO – notice within 7 days (with Sch-3)",
-  "file": "forms/ap-director.docx?v=20261228101703",
+  "file": "forms/ap-director.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Stock Broker & Dealer Regulation 2064, Rule 16(2) (p.6) and Rule 19; Schedule 3.",
   "cat": "sebon",
   "grp": "event",
@@ -533,7 +533,7 @@ export const FORMS = {
  },
  "ap-software": {
   "title": "NEPSE approval – trading software / terminal",
-  "file": "forms/ap-software.docx?v=20261228101703",
+  "file": "forms/ap-software.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – NEPSE Transaction Bylaws 2075, Bylaw 22(1)(ज) (p.6); TMS Operation Procedure 2079, clauses 3–10 (p.2).",
   "cat": "nepse",
   "grp": "licence",
@@ -541,7 +541,7 @@ export const FORMS = {
  },
  "ap-payout": {
   "title": "CDSC approval – direct pay-out to client BO accounts",
-  "file": "forms/ap-payout.docx?v=20261228101703",
+  "file": "forms/ap-payout.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – CDS Bylaws 2068, Bylaw 29(7) (p.12).",
   "cat": "cdsc",
   "grp": "licence",
@@ -549,7 +549,7 @@ export const FORMS = {
  },
  "ap-notice-immediate": {
   "title": "Immediate notice to SEBON (address, legal action, CIB, capital)",
-  "file": "forms/ap-notice-immediate.docx?v=20261228101703",
+  "file": "forms/ap-notice-immediate.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Stock Broker & Dealer Regulation 2064, Rule 37(2) (p.11); Securities Act s.67(2).",
   "cat": "sebon",
   "grp": "event",
@@ -559,7 +559,7 @@ export const FORMS = {
  },
  "ap-notice-7days": {
   "title": "Notice within 7 days – change in SEBON licence-register details",
-  "file": "forms/ap-notice-7days.docx?v=20261228101703",
+  "file": "forms/ap-notice-7days.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Securities Act s.68(2) and s.70 (p.16–17); Stock Broker & Dealer Regulation 2064, Rule 37(1)(ख).",
   "cat": "sebon",
   "grp": "event",
@@ -569,7 +569,7 @@ export const FORMS = {
  },
  "mad-consent": {
   "title": "Merger / acquisition – in-principle consent (MAD Sch-1, joint)",
-  "file": "forms/mad-consent.docx?v=20261228101703",
+  "file": "forms/mad-consent.docx?v=20261228101908",
   "basis": "Prescribed format – Securities Business Merger and Acquisition Directive 2081, clause 4(1), Schedule 1 (p.7). Signed by both companies.",
   "cat": "sebon",
   "grp": "licence",
@@ -577,7 +577,7 @@ export const FORMS = {
  },
  "mad-final": {
   "title": "Merger / acquisition – final approval (MAD Sch-2, joint)",
-  "file": "forms/mad-final.docx?v=20261228101703",
+  "file": "forms/mad-final.docx?v=20261228101908",
   "basis": "Prescribed format – Securities Business Merger and Acquisition Directive 2081, clause 9(1), Schedule 2 (p.8). Within 15 working days of the general-meeting decision.",
   "cat": "sebon",
   "grp": "licence",
@@ -585,7 +585,7 @@ export const FORMS = {
  },
  "mad-integration": {
   "title": "Merger – integrated trading start date (SEBON / NEPSE / CDSC)",
-  "file": "forms/mad-integration.docx?v=20261228101703",
+  "file": "forms/mad-integration.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Securities Business Merger and Acquisition Directive 2081, clauses 10 and 13 (p.5–6): fix the date and inform; trading halt request at least 3 working days ahead.",
   "cat": "sebon",
   "grp": "event",
@@ -593,7 +593,7 @@ export const FORMS = {
  },
  "mad-post-details": {
   "title": "Merger – details within 3 days of integrated trading",
-  "file": "forms/mad-post-details.docx?v=20261228101703",
+  "file": "forms/mad-post-details.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Securities Business Merger and Acquisition Directive 2081, clauses 11–12 (p.5).",
   "cat": "sebon",
   "grp": "event",
@@ -601,7 +601,7 @@ export const FORMS = {
  },
  "sb-annual-report": {
   "title": "Annual report with audited financial statements to SEBON (within 3 months)",
-  "file": "forms/sb-annual-report.docx?v=20261228101703",
+  "file": "forms/sb-annual-report.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Stock Broker & Dealer Regulation 2064, Rule 35(1) (p.11); Securities Act 2063 s.82(1). Due within 3 months after the FY ends.",
   "cat": "sebon",
   "grp": "periodic",
@@ -611,7 +611,7 @@ export const FORMS = {
  },
  "sb-quarterly-report": {
   "title": "Quarterly report to SEBON (within 30 days of quarter end)",
-  "file": "forms/sb-quarterly-report.docx?v=20261228101703",
+  "file": "forms/sb-quarterly-report.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Stock Broker & Dealer Regulation 2064, Rule 35(2) (p.11): within 30 days after each quarter, in the format SEBON sets from time to time, with changes since the previous quarter. No format is set in the Regulation – use SEBON's current format if one has been issued.",
   "cat": "sebon",
   "grp": "periodic",
@@ -622,7 +622,7 @@ export const FORMS = {
  },
  "sb-reg-fee": {
   "title": "SEBON regulatory fee – 0.6% of service fees (within 1 month of FY end)",
-  "file": "forms/sb-reg-fee.docx?v=20261228101703",
+  "file": "forms/sb-reg-fee.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Stock Broker & Dealer Regulation 2064, Schedule 14, item 5 (p.31): 0.6% of total service fees received in the FY (brokerage + investment management/advisory), within one month after the FY ends.",
   "cat": "sebon",
   "grp": "periodic",
@@ -632,7 +632,7 @@ export const FORMS = {
  },
  "sb-aml-annual": {
   "title": "Annual AML/CFT/CPF report to SEBON (AML Directive Sch-6, within 2 months)",
-  "file": "forms/sb-aml-annual.docx?v=20261228101703",
+  "file": "forms/sb-aml-annual.docx?v=20261228101908",
   "basis": "Prescribed format – SEBON AML/CFT Directive 2083, clause 18(1), Schedule 6 (p.14, p.37–38); ALPA s.44ज(1). Within 2 months after the FY ends; also by electronic means if SEBON says so (cl.18(3)). The report outline is prescribed in English.",
   "cat": "sebon",
   "grp": "periodic",
@@ -642,7 +642,7 @@ export const FORMS = {
  },
  "sb-aml-halfyear": {
   "title": "Half-yearly AML report to SEBON (AML Directive Sch-7, within 15 days)",
-  "file": "forms/sb-aml-halfyear.docx?v=20261228101703",
+  "file": "forms/sb-aml-halfyear.docx?v=20261228101908",
   "basis": "Prescribed format – SEBON AML/CFT Directive 2083, clause 18(2), Schedule 7 (p.14, p.39–42). Within 15 days after each half-year ends.",
   "cat": "sebon",
   "grp": "periodic",
@@ -652,7 +652,7 @@ export const FORMS = {
  },
  "sb-dp-annual": {
   "title": "DP annual report with audited financial statements (SEBON and CDSC, within 3 months)",
-  "file": "forms/sb-dp-annual.docx?v=20261228101703",
+  "file": "forms/sb-dp-annual.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Central Depository Service Regulation 2067, Rule 28(2) (p.10): to SEBON and CDSC within 3 months after the FY ends.",
   "cat": "sebon",
   "grp": "periodic",
@@ -662,7 +662,7 @@ export const FORMS = {
  },
  "sb-dp-fee": {
   "title": "DP fee – 5% of monthly DP fees to SEBON (within 1 month)",
-  "file": "forms/sb-dp-fee.docx?v=20261228101703",
+  "file": "forms/sb-dp-fee.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Central Depository Service Regulation 2067, Rule 33(2) (p.11): 5% of fees received each month, within one month after the month ends.",
   "cat": "sebon",
   "grp": "periodic",
@@ -672,7 +672,7 @@ export const FORMS = {
  },
  "sb-margin-monthly": {
   "title": "Monthly margin trading report to SEBON (Margin Directive Sch-1)",
-  "file": "forms/sb-margin-monthly.docx?v=20261228101703",
+  "file": "forms/sb-margin-monthly.docx?v=20261228101908",
   "basis": "Prescribed format – SEBON Margin Trading Facility Directive 2082, clause 12(1), Schedule 1 (p.6, p.9): at the end of every month. Attach the month's data in the Schedule-1 columns.",
   "cat": "sebon",
   "grp": "periodic",
@@ -682,7 +682,7 @@ export const FORMS = {
  },
  "sb-labour-audit": {
   "title": "Copy of labour audit report to SEBON (licensing body)",
-  "file": "forms/sb-labour-audit.docx?v=20261228101703",
+  "file": "forms/sb-labour-audit.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Labour Rules 2075, Rule 56(1)–(4)(घ) (p.31–32): labour audit by end of Poush each year in the Schedule-10 format; copy to the Labour Relations Committee and to the body that licensed the business (SEBON for a broker).",
   "cat": "sebon",
   "grp": "periodic",
@@ -692,7 +692,7 @@ export const FORMS = {
  },
  "sb-cyber-monthly": {
   "title": "Monthly report of suspected electronic attacks (company IT Policy)",
-  "file": "forms/sb-cyber-monthly.docx?v=20261228101703",
+  "file": "forms/sb-cyber-monthly.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Company IT Policy – fraud management measures (p.40): report logs of suspected electronic attacks to the supervising authority every month. SEBON IT Policy 2083 (Circular 2083-08) para 8.3 – cyber incident reporting.",
   "cat": "sebon",
   "grp": "periodic",
@@ -702,7 +702,7 @@ export const FORMS = {
  },
  "sb-auditor": {
   "title": "Auditor appointed / removed – notice to SEBON (7 days; DP 15 days)",
-  "file": "forms/sb-auditor.docx?v=20261228101703",
+  "file": "forms/sb-auditor.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Securities Act 2063 s.80(3)–(4) (p.20): within 7 days of appointment or removal; Central Depository Service Regulation 2067 Rule 29(2) (p.10): DP auditor within 15 days. Auditor must be on SEBON's listed-auditor panel (Broker Reg. Rule 36).",
   "cat": "sebon",
   "grp": "event",
@@ -713,7 +713,7 @@ export const FORMS = {
  },
  "sb-freeze": {
   "title": "Assets / account frozen – notice to SEBON within 3 days (AML Directive Sch-3), copy FIU",
-  "file": "forms/sb-freeze.docx?v=20261228101703",
+  "file": "forms/sb-freeze.docx?v=20261228101908",
   "basis": "Prescribed format – SEBON AML/CFT Directive 2083, listed-persons clause sub-clause (3) (p.5) and Schedule 3 (p.34): freeze – Schedule 3, unfreeze – Schedule 4, to SEBON within 3 days with a copy to FIU. ALPA s.29छ(5) (p.73).",
   "cat": "sebon",
   "grp": "event",
@@ -724,7 +724,7 @@ export const FORMS = {
  },
  "sb-unfreeze": {
   "title": "Freeze / release of assets – notice to SEBON (AML Directive Sch-4), copy FIU",
-  "file": "forms/sb-unfreeze.docx?v=20261228101703",
+  "file": "forms/sb-unfreeze.docx?v=20261228101908",
   "basis": "Prescribed format – SEBON AML/CFT Directive 2083, listed-persons clause sub-clause (3) (p.5) and Schedule 4 (p.35): within 3 days, copy to FIU.",
   "cat": "sebon",
   "grp": "event",
@@ -734,7 +734,7 @@ export const FORMS = {
  },
  "sb-bo-change": {
   "title": "Change in the company's own beneficial owners – notice to SEBON / OCR",
-  "file": "forms/sb-bo-change.docx?v=20261228101703",
+  "file": "forms/sb-bo-change.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – AML Rules (ALPR) 2081, Rule 76(3) (p.53): keep beneficial-owner details updated and inform the regulator / registrar immediately on any change.",
   "cat": "sebon",
   "grp": "event",
@@ -744,7 +744,7 @@ export const FORMS = {
  },
  "sb-it-incident": {
   "title": "Cyber / IT incident notice to SEBON (72 hours) and root-cause report (30 days)",
-  "file": "forms/sb-it-incident.docx?v=20261228101703",
+  "file": "forms/sb-it-incident.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – SEBON IT Policy 2083 (Circular 2083-08), para 9.3 (p.13): notify significant incidents within 72 hours and submit a root-cause analysis within 30 days (verify para number). Company IT Policy – incident handling (p.29).",
   "cat": "sebon",
   "grp": "event",
@@ -755,7 +755,7 @@ export const FORMS = {
  },
  "sb-invest-policy": {
   "title": "Investment Policy / amendment – information to SEBON before use",
-  "file": "forms/sb-invest-policy.docx?v=20261228101703",
+  "file": "forms/sb-invest-policy.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Company Investment Policy – introduction (p.5): inform SEBON (and other regulators as needed) before implementing the policy or its amendments.",
   "cat": "sebon",
   "grp": "event",
@@ -765,7 +765,7 @@ export const FORMS = {
  },
  "sb-csr": {
   "title": "CSR / investor-awareness activity – voluntary information to SEBON",
-  "file": "forms/sb-csr.docx?v=20261228101703",
+  "file": "forms/sb-csr.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Voluntary – no law requires a broker to report CSR spending. (Only merchant bankers must: Merchant Banker Regulation 2064 Rule 30क(3), within 7 days.)",
   "cat": "sebon",
   "grp": "event",
@@ -773,7 +773,7 @@ export const FORMS = {
  },
  "np-membership-renewal": {
   "title": "NEPSE trading membership renewal",
-  "file": "forms/np-membership-renewal.docx?v=20261228101703",
+  "file": "forms/np-membership-renewal.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Securities Transaction Operation Bylaws 2075 (2nd amd.) – membership renewal / suspension for non-renewal (p.6, verify bylaw number); Securities Act s.61. Usually with the SEBON licence renewal.",
   "cat": "nepse",
   "grp": "licence",
@@ -783,7 +783,7 @@ export const FORMS = {
  },
  "np-is-audit": {
   "title": "Information System (IS) audit report to NEPSE",
-  "file": "forms/np-is-audit.docx?v=20261228101703",
+  "file": "forms/np-is-audit.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – NEPSE IT Audit Guidelines for Trading Members (cl.6(घ) as cited in the 66th/68th Board minutes – verify clause): IS audit by a qualified IT auditor and report to NEPSE.",
   "cat": "nepse",
   "grp": "periodic",
@@ -793,7 +793,7 @@ export const FORMS = {
  },
  "np-tms-incident": {
   "title": "TMS error / misuse / unauthorised access – report to NEPSE",
-  "file": "forms/np-tms-incident.docx?v=20261228101703",
+  "file": "forms/np-tms-incident.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – NEPSE TMS agreement (company copy, p.1–2) and TMS Operation Procedure 2079: no change to TMS without NEPSE approval; report any error, misuse or attempt to gain unauthorised access immediately.",
   "cat": "nepse",
   "grp": "event",
@@ -803,7 +803,7 @@ export const FORMS = {
  },
  "np-tms-fee": {
   "title": "NEPSE TMS technical service fee – quarterly payment",
-  "file": "forms/np-tms-fee.docx?v=20261228101703",
+  "file": "forms/np-tms-fee.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Securities Transaction Operation (3rd amd.) Bylaws 2079 – TMS fee, sub-bylaw (4) (p.8, verify bylaw number): by the 7th of the first month of each quarter.",
   "cat": "nepse",
   "grp": "periodic",
@@ -813,7 +813,7 @@ export const FORMS = {
  },
  "cd-clearing-renewal": {
   "title": "CDSC clearing membership renewal (15 days before expiry)",
-  "file": "forms/cd-clearing-renewal.docx?v=20261228101703",
+  "file": "forms/cd-clearing-renewal.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Securities Clearing and Settlement Bylaws 2069 (5th amd.) – clearing membership renewal; company Operations By-Laws (p.9): pay the renewal fee at least 15 days before expiry (verify clause).",
   "cat": "cdsc",
   "grp": "licence",
@@ -823,7 +823,7 @@ export const FORMS = {
  },
  "cd-dp-fee": {
   "title": "CDSC share of DP fees and MeroShare fees – monthly remittance (15 days)",
-  "file": "forms/cd-dp-fee.docx?v=20261228101703",
+  "file": "forms/cd-dp-fee.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – CDS Bylaws 2068 (7th amd.), Bylaw 16(2) (p.5): CDSC share of DP fees within 15 days after each month; CDSC–DP MeroShare agreement (2080-05-04) duties 3–4 (p.2): MeroShare annual fee within 15 days after each month.",
   "cat": "cdsc",
   "grp": "periodic",
@@ -834,7 +834,7 @@ export const FORMS = {
  },
  "fiu-ttr-sch5": {
   "title": "Threshold transaction report (TTR) details – AML Directive Sch-5 (working format for goAML)",
-  "file": "forms/fiu-ttr-sch5.docx?v=20261228101703",
+  "file": "forms/fiu-ttr-sch5.docx?v=20261228101908",
   "basis": "Prescribed format – SEBON AML/CFT Directive 2083, TTR clause sub-clause (1) (p.11), Schedule 5 (p.36); ALPA s.10क: Rs 10 lakh or more in a day (single or multiple), within 14 days, through FIU's software (goAML). Use this sheet to prepare / keep the record.",
   "cat": "fiu",
   "grp": "periodic",
@@ -845,7 +845,7 @@ export const FORMS = {
  },
  "fiu-risk-quarterly": {
   "title": "Quarterly AML/CFT risk-assessment report (within 15 days of quarter end)",
-  "file": "forms/fiu-risk-quarterly.docx?v=20261228101703",
+  "file": "forms/fiu-risk-quarterly.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Company AML/CFT Policy – AML/CFT department duty (4) (p.17): risk-assessment report in the prescribed format within 15 days after each quarter (send to SEBON / FIU as the policy says).",
   "cat": "fiu",
   "grp": "periodic",
@@ -855,7 +855,7 @@ export const FORMS = {
  },
  "fiu-self-assessment": {
   "title": "Annual AML/CFT self-assessment questionnaire – cover letter (by end of Shrawan)",
-  "file": "forms/fiu-self-assessment.docx?v=20261228101703",
+  "file": "forms/fiu-self-assessment.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Company AML/CFT Policy – AML/CFT department duty (3) (p.17): fill and send the annual self-assessment questionnaire to the authorities by the end of Shrawan.",
   "cat": "fiu",
   "grp": "periodic",
@@ -865,7 +865,7 @@ export const FORMS = {
  },
  "fiu-info-response": {
   "title": "Reply to an FIU / investigating-agency information request",
-  "file": "forms/fiu-info-response.docx?v=20261228101703",
+  "file": "forms/fiu-info-response.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – ALPA 2064 s.7ढ(3) (p.29): produce customer and transaction records immediately when asked; company AML/CFT Policy – duties (2), (6) (p.17, p.20).",
   "cat": "fiu",
   "grp": "event",
@@ -876,7 +876,7 @@ export const FORMS = {
  },
  "ocr-s78-report": {
   "title": "Annual report to OCR before the AGM (Companies Act s.78, 21 days before AGM)",
-  "file": "forms/ocr-s78-report.docx?v=20261228101703",
+  "file": "forms/ocr-s78-report.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Companies Act 2063 s.78 (p.64–65): public company, at least 21 days before the AGM, Board-approved and certified by the auditor, covering items (क)–(त); Company Directive 2072 cl.86(1)–(2) (p.41): include the compliance declaration.",
   "cat": "ocr",
   "grp": "periodic",
@@ -887,7 +887,7 @@ export const FORMS = {
  },
  "ocr-agm-return": {
   "title": "AGM details, decisions and shareholder register to OCR (within 30 days of AGM)",
-  "file": "forms/ocr-agm-return.docx?v=20261228101703",
+  "file": "forms/ocr-agm-return.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Companies Act 2063 s.80(1) (p.66) and s.51(3) (p.40): within 30 days of the AGM; Company Directive 2072 cl.86(4) (p.41): compliance declaration with the AGM details. (Section number of the annual-return section: verify – it follows s.79 on p.66.)",
   "cat": "ocr",
   "grp": "periodic",
@@ -899,7 +899,7 @@ export const FORMS = {
  },
  "ocr-annual-fs": {
   "title": "Audited annual financial statements to OCR (within 6 months of FY end)",
-  "file": "forms/ocr-annual-fs.docx?v=20261228101703",
+  "file": "forms/ocr-annual-fs.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Companies Act 2063 s.80(2) (p.66): auditor-certified annual financial statements with the audit report, within 6 months after the FY ends; may be uploaded electronically (s.80(3)).",
   "cat": "ocr",
   "grp": "periodic",
@@ -909,7 +909,7 @@ export const FORMS = {
  },
  "ocr-auditor": {
   "title": "Auditor appointment – name to OCR (within 15 days)",
-  "file": "forms/ocr-auditor.docx?v=20261228101703",
+  "file": "forms/ocr-auditor.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Companies Act 2063 s.111(1) (p.92): send the auditor's name within 15 days of appointment.",
   "cat": "ocr",
   "grp": "event",
@@ -919,7 +919,7 @@ export const FORMS = {
  },
  "ocr-moa-amend": {
   "title": "MoA / AoA amendment – information to OCR (within 30 days)",
-  "file": "forms/ocr-moa-amend.docx?v=20261228101703",
+  "file": "forms/ocr-moa-amend.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Companies Act 2063 s.21(2) (p.19): inform OCR within 30 days of the special resolution; a name change needs OCR's prior approval (s.21(3)). SEBON must also be told before the amendment (Broker Reg. Rule 37(1)) – see the \"MoA / AoA amendment – prior notice to SEBON\" letter.",
   "cat": "ocr",
   "grp": "event",
@@ -930,7 +930,7 @@ export const FORMS = {
  },
  "ocr-secretary": {
   "title": "Company secretary appointed – details to OCR (within 15 days)",
-  "file": "forms/ocr-secretary.docx?v=20261228101703",
+  "file": "forms/ocr-secretary.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Company Directive 2072, clause 85(3) (p.40): name, address, qualification and experience within 15 days of appointment.",
   "cat": "ocr",
   "grp": "event",
@@ -940,7 +940,7 @@ export const FORMS = {
  },
  "ocr-office-contact": {
   "title": "Registered office contact / address change – OCR (7 days)",
-  "file": "forms/ocr-office-contact.docx?v=20261228101703",
+  "file": "forms/ocr-office-contact.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Company Directive 2072, clause 88(3)–(4) (p.41): contact details changed – within 7 days; office moving – at least 7 days before, with the Board decision. Also tell SEBON immediately (Broker Reg. Rule 37(2)).",
   "cat": "ocr",
   "grp": "event",
@@ -950,7 +950,7 @@ export const FORMS = {
  },
  "ocr-director-change": {
   "title": "Change of directors – notice to OCR (with SEBON copy)",
-  "file": "forms/ocr-director-change.docx?v=20261228101703",
+  "file": "forms/ocr-director-change.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Company Board-meeting bylaws – notice of director change (p.9): inform SEBON and OCR within 15 days; Broker Reg. Rule 16(2) – SEBON within 7 days with Schedule 3 (use the \"New director / CEO\" letter for SEBON).",
   "cat": "ocr",
   "grp": "event",
@@ -960,7 +960,7 @@ export const FORMS = {
  },
  "ird-return-extension": {
   "title": "Request for extension of time to file the income tax return",
-  "file": "forms/ird-return-extension.docx?v=20261228101703",
+  "file": "forms/ird-return-extension.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Income Tax Act 2058, s.96(1) and the extension provision (p.119, p.122): the tax officer may extend the filing date up to 3 months on written application.",
   "cat": "ird",
   "grp": "event",
@@ -970,7 +970,7 @@ export const FORMS = {
  },
  "ird-pan-change": {
   "title": "Change in PAN registration details – notice to IRD (15 days)",
-  "file": "forms/ird-pan-change.docx?v=20261228101703",
+  "file": "forms/ird-pan-change.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Income Tax Rules 2059, Rule 24(1) (p.10): inform the tax office of a change in PAN-certificate details within 15 days.",
   "cat": "ird",
   "grp": "event",
@@ -980,7 +980,7 @@ export const FORMS = {
  },
  "lab-accident": {
   "title": "Workplace accident / injury / death – notice to Labour Office (7 days)",
-  "file": "forms/lab-accident.docx?v=20261228101703",
+  "file": "forms/lab-accident.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Labour Rules 2075, Rule 50(1)–(2) (p.29): within 7 days; not needed for minor injuries healed by first aid. Contents prescribed in Rule 50(2).",
   "cat": "labour",
   "grp": "event",
@@ -990,7 +990,7 @@ export const FORMS = {
  },
  "lab-balance-sheet": {
   "title": "Certified balance sheet and P&L to Labour Office (within 6 months, Bonus Rules)",
-  "file": "forms/lab-balance-sheet.docx?v=20261228101703",
+  "file": "forms/lab-balance-sheet.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Bonus Rules 2039, Rule 3(1)–(2) (p.1–2): certified balance sheet and P&L within 6 months after the FY ends, with the details listed in Rule 3(2); the Labour Office may extend on request.",
   "cat": "labour",
   "grp": "periodic",
@@ -1000,7 +1000,7 @@ export const FORMS = {
  },
  "lab-bonus-statement": {
   "title": "Bonus distribution statement to Labour Office (Bonus Rules Schedule, 7 days)",
-  "file": "forms/lab-bonus-statement.docx?v=20261228101703",
+  "file": "forms/lab-bonus-statement.docx?v=20261228101908",
   "basis": "Prescribed format – Bonus Rules 2039, Rule 12 and Schedule (p.7, p.9–10): within 7 days of distributing the bonus; 30% welfare-fund share deposited within one month (Rule 12क / Bonus Act s.13).",
   "cat": "labour",
   "grp": "periodic",
@@ -1010,7 +1010,7 @@ export const FORMS = {
  },
  "lab-audit-report": {
   "title": "Labour audit report (Labour Rules Schedule 10, by end of Poush)",
-  "file": "forms/lab-audit-report.docx?v=20261228101703",
+  "file": "forms/lab-audit-report.docx?v=20261228101908",
   "basis": "Prescribed format – Labour Rules 2075, Rule 56(1)–(4) and Schedule 10 (p.31–32, p.67–73): labour audit by end of Poush; keep the report in Schedule-10 format; give it to the labour inspector, the Labour Relations Committee and SEBON (licensing body).",
   "cat": "labour",
   "grp": "periodic",
@@ -1020,7 +1020,7 @@ export const FORMS = {
  },
  "ssf-enrolment": {
   "title": "Employer enrolment with the Social Security Fund (SSF Rules Sch-1)",
-  "file": "forms/ssf-enrolment.docx?v=20261228101703",
+  "file": "forms/ssf-enrolment.docx?v=20261228101908",
   "basis": "Prescribed format – Contribution Based Social Security Act 2074 s.19(2); Contribution Based Social Security Rules 2075, Rule 13(1), Schedule 1 (p.16–19).",
   "cat": "labour",
   "grp": "licence",
@@ -1030,7 +1030,7 @@ export const FORMS = {
  },
  "epf-monthly": {
   "title": "Employees Provident Fund – monthly contribution and loan-instalment schedule",
-  "file": "forms/epf-monthly.docx?v=20261228101703",
+  "file": "forms/epf-monthly.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Employees Provident Fund Act 2019, s.12 and 12(ख); company–EPF agreement clause 2 (p.1): contributions and loan instalments with the schedule (fund ID numbers) within 7 days of salary distribution.",
   "cat": "labour",
   "grp": "periodic",
@@ -1041,7 +1041,7 @@ export const FORMS = {
  },
  "cit-monthly": {
   "title": "Citizen Investment Trust – gratuity / savings fund deposit",
-  "file": "forms/cit-monthly.docx?v=20261228101703",
+  "file": "forms/cit-monthly.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – CIT Gratuity (Upadan) Fund Procedure (1st amd. 2080), clause 7(1) (p.4): deposit the gratuity / pension provision within one month of making it.",
   "cat": "labour",
   "grp": "periodic",
@@ -1051,7 +1051,7 @@ export const FORMS = {
  },
  "loc-renewal": {
   "title": "Business registration renewal and business tax – metropolitan / sub-metropolitan city",
-  "file": "forms/loc-renewal.docx?v=20261228101703",
+  "file": "forms/loc-renewal.docx?v=20261228101908",
   "basis": "Sample letter (no format is prescribed) – Local Government Operation Act 2074, s.11 (local business registration and tax); Lalitpur Metropolitan City business certificate, condition 2 (company legal bundle p.20): renew and pay business tax each FY (Shrawan–Ashadh). Same letter for the Butwal branch.",
   "cat": "local",
   "grp": "licence",
